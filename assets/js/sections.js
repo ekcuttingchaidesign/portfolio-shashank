@@ -390,7 +390,7 @@
     /* Sheet URLs resolve against the DOCUMENT (this file is loaded from the
        page, not from the stylesheet), so they are written here rather than
        lifted out of a custom property the way the mascot's is. */
-    const sheetURL = file => new URL('../public/img/' + file, location.href).href;
+    const sheetURL = file => new URL('public/img/' + file, location.href).href;
 
     /* --- keeping the sheets warm ---------------------------------------
        An <img> per reel, retained for the life of the page. Retained matters:
@@ -1453,7 +1453,10 @@
     /* The frame's furniture, on the ground the field just laid down. The
        portrait is no longer among it — it lives in the nav now. */
     ['.sx-mark',                 .22, .44],
-    ['.sx-nav',                  .24, .46],
+    /* The nav is no longer on this list. It used to arrive here, which meant
+       it was invisible and unclickable for the whole film: a reader who wanted
+       the work had no way to it but the scrollbar. It is on screen from first
+       paint now (brief C1), and its pointer gate below goes with it. */
     /* Last of the periphery: it is the only coloured thing on the frame, so it
        lands after the greys have settled rather than leading them in. */
     ['.sx-mascot',               .28, .52],
@@ -1618,7 +1621,7 @@
         rotator stands down and hands them back.
      ====================================================================== */
 
-  const SWAP_HOLD = 2600;   // ms a sentence holds, fully arrived and readable
+  const SWAP_HOLD = 2000;   // was 2600; shorter hold above (brief C15), so all three sentences show sooner   // ms a sentence holds, fully arrived and readable
   const SWAP_MS   = 950;    // ms the change itself takes
   /* The two halves overlap: the incoming words are already rising while the
      outgoing ones are still leaving, so the line is never empty and the eye is
@@ -1817,8 +1820,15 @@
 
   function paintHero(p) {
     if (!heroLayer || !heroDepth) return;
-    const k = reduced ? 1 : clamp01(p);
+    /* Under reduced motion there is no arrival, only a cut: nothing at the
+       top of the page, so the first screen is the monitor with the name, the
+       role and the two buttons on it, and the finished hero the moment the
+       reader scrolls into it. It used to be 1 at every position, which laid
+       the hero over the first screen and hid the name and both buttons from
+       exactly the readers who cannot use the dive to get past them. */
+    const k = reduced ? (p > 0 ? 1 : 0) : clamp01(p);
     const e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+    heroLayer.style.visibility = reduced && k === 0 ? 'hidden' : '';
 
     /* The group's own travel along Z. Shorter now than the pieces' windows, so
        the camera settles first and the composition assembles into a frame that

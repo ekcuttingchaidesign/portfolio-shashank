@@ -6,8 +6,10 @@ Personal design portfolio.
 
 **https://ekcuttingchaidesign.github.io/portfolio-shashank/**
 
-The root URL forwards to the current prototype at
-[`/prototype/`](https://ekcuttingchaidesign.github.io/portfolio-shashank/prototype/).
+The page is served at the root URL itself, so a link preview or anything
+that fetches without JavaScript gets the real page: the name, the role and
+Featured Work. Old `/prototype/` links forward to the root and keep their
+`?query` and `#hash`.
 
 ## What's here
 
@@ -19,14 +21,14 @@ just dived into.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Root page; forwards to `prototype/`. Replace once a real landing page exists. |
-| `prototype/index.html` | The page. Hero markup and the whole scrub engine are inline here; the sections below it are markup only. |
+| `index.html` | The page. Hero markup and the whole scrub engine are inline here; the sections below it are markup only. |
+| `prototype/index.html` | Forwards old `/prototype/` links to the root, query and hash included. |
 | `assets/css/sections.css` | Every style on the page except the scrub engine's own. The `:root` block at the top holds the palette and type scale. |
 | `assets/js/sections.js` | Hero arrival, the headline rotator, the scroll reveals, the Experience reels, and the hand-off. Uses Motion. |
 | `assets/vendor/motion.js` | [Motion](https://motion.dev) 13.1.0, vendored as a UMD bundle so there is no build step. |
 | `assets/fonts/` | Satoshi, as woff2. The two weights the hero needs are preloaded. |
 | `public/video/` | The two source films (`into-the-screen`, `out-of-the-screen`). |
-| `public/video/motion/` | The thirteen films on the Things That Move reel, plus a poster each. Built from `assets/motion_videos/` (masters, not committed) by `tools/prep-motion.py`. |
+| `public/video/motion/` | The films on the Things That Move reel (eleven are on it; Send Button Concept and Starwars Cinematic Scene were taken off and their files kept), plus a poster each. Built from `assets/motion_videos/` (masters, not committed) by `tools/prep-motion.py`. |
 | `public/img/` | The portrait, the three headline objects, and project covers. |
 | `docs/pending-art.md` | What each More Stories slot holds, the brief for the projectionist mascot, and how to drop films into the reel. |
 | `work/hitman-cricket/index.html` | The Hitman Cricket overview: the game, its numbers, its seven case studies and the build week by week. Featured Work's first card links to it. |
@@ -46,6 +48,11 @@ just dived into.
 
 ## The page, top to bottom
 
+0. **First paint.** The monitor carries the name, the role label, a second role
+   line and two buttons: **See the work** jumps to `#sx-work` (instantly under
+   reduced motion), **Dive in** plays the film. The nav is on screen from the
+   first frame. Under reduced motion this screen comes first and the hero is a
+   cut on the next one.
 1. **The dive** (`#s-enter`) — one sticky stage that holds three beats on a
    single scroll timeline: the film scrubs the camera into the monitor, the
    approach copy bridges the end of it, and then the hero *arrives along Z* —
@@ -60,8 +67,8 @@ just dived into.
    sentences and the objects crossfade inside it as it travels.
 3. **`#sx-work`** — Featured work. Three case studies stacked in Z on one
    sticky line, each receding as the next climbs over it.
-   Hitman Cricket links to its case study; Airtel Gaming and UPI Motion are
-   client work under NDA.
+   In order: Hitman Cricket (links to its case study), UPI Motion, Airtel
+   Gaming. The last two are client work under NDA.
 4. **`#sx-stories`** — More Stories. Four smaller projects on one shelf, which
    assembles from its own edges as the block comes up the screen. All four are
    under NDA.
@@ -155,7 +162,7 @@ the same way the page's accent was sampled from the portrait.
 
 | What | Where |
 | --- | --- |
-| Length of the hero's arrival, and the hold after it | `HERO_VH` / `HERO_HOLD_VH` in the inline script in `prototype/index.html` |
+| Length of the hero's arrival, and the hold after it | `HERO_VH` / `HERO_HOLD_VH` in the inline script in `index.html` |
 | How long each Experience stop stays on the stage | `.sx-xp-stop`'s `padding-bottom` in `sections.css` — the gap between two stop tops IS the time a company holds |
 | The gaps around Experience | `.sx-seam-exp` (down off the level) and `.sx-seam-out` (up to the hand-off line) |
 | Which sheet, how many frames and how fast, per company | `REELS` in `sections.js` |
@@ -171,7 +178,7 @@ reserved frames. Swapping one for an `<img>` or `<video>` needs no other change.
 
 Six projects are client work under NDA: Airtel Gaming and UPI Motion in
 Featured Work, and all four More Stories cards. Each card says so and opens a
-small dialog (`#sx-nda`, at the foot of `prototype/index.html`) with a password
+small dialog (`#sx-nda`, at the foot of `index.html`) with a password
 field, a **Request access on Gmail** button that opens Gmail's compose window in
 a new tab pre-filled with the project's name, and a plain mailto underneath for
 anyone not on Gmail.
@@ -192,7 +199,7 @@ cards' `data-nda` values.
 ## Running it locally
 
 There is no build step, but the page must be served over HTTP — opening
-`prototype/index.html` from the filesystem breaks video scrubbing.
+`index.html` from the filesystem breaks video scrubbing.
 
 **`python3 -m http.server` is not enough.** It does not answer HTTP Range
 requests. The films keep their `moov` atom at the end of the file, so Chrome
@@ -249,6 +256,45 @@ GitHub Pages is configured to **deploy from a branch**: `main`, folder
 `/ (root)`. Pushing to `main` republishes the site within a minute or so; there
 is no workflow or build to wait on.
 
-Because the site is served from the repo root, `prototype/index.html` reaches
-its films as `../public/video/…` and its images as `../public/img/…`. Moving
-either directory means fixing those paths.
+Because the site is served from the repo root, `index.html` reaches its films
+as `public/video/…` and its images as `public/img/…`, and the case studies link
+home as `../../` (or `../../../`). Moving either directory means fixing those
+paths, and the two image paths built in script: `IMG` in `assets/js/outside.js`
+and `sheetURL` in `assets/js/sections.js`.
+## Provenance tags
+
+Every piece of work carries one tag saying how it was made, with its year:
+**Made by hand**, **Designed by hand, prototyped with AI** or **Directed, built
+with AI**, worded exactly so. It is one component, `.sx-prov` in
+`sections.css`, with `data-prov="hand" | "hybrid" | "directed"`:
+
+```html
+<span class="sx-prov" data-prov="hand"><i class="sx-prov-pip" aria-hidden="true"><b></b><b></b><b></b></i><span class="sx-prov-l">Made by hand</span><span class="sx-prov-y">2021–23</span></span>
+```
+
+The pip is a three-step staircase with one, two or three steps filled, so the
+stage reads by shape as well as by the words, without colour. On the featured
+cards the tag is the `Made` row and replaces the old `Year` row.
+
+## Pending placeholders
+
+Anything the update brief marks blocked on an answer from Shashank shows a
+dashed, monospaced placeholder (`.sx-pending`, or `.pending` on the case-study
+pages) instead of invented content. Each one carries `data-pending` with the
+brief's item id, so the full list is:
+
+```sh
+grep -rn 'data-pending' index.html work/
+```
+
+Replace the placeholder with the real content and remove the element or its
+classes. None of them should reach `main`.
+
+## The share card
+
+`public/img/og-card.jpg` (1200 x 630) is the page at scroll 0 with the nav,
+buttons, prompts and placeholders hidden: the dive's poster frame with the name
+and role on the monitor. Re-render it if the hero copy or the poster frame
+changes, by screenshotting the page at a 1200 x 630 viewport with those
+elements hidden. The `og:` and `twitter:` tags in `<head>` point at it by
+absolute URL.

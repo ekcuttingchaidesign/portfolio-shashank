@@ -3,47 +3,3170 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shashank — portfolio</title>
+<title>Shashank — Product designer who ships</title>
+<meta name="description" content="Product designer with ten years in entertainment products at Airtel and Gamezop. Motion specialist. Designs in Figma, ships with Claude Code.">
+<link rel="canonical" href="https://ekcuttingchaidesign.github.io/portfolio-shashank/">
+<!-- Link previews. Absolute URLs, because a scraper resolves nothing relative.
+     The card is the dive's poster frame with the name on the monitor, rendered
+     at 1200 x 630 — see README, "The share card". -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shashank">
+<meta property="og:title" content="Shashank — Product designer who ships">
+<meta property="og:description" content="Product designer with ten years in entertainment products at Airtel and Gamezop. Motion specialist. Designs in Figma, ships with Claude Code.">
+<meta property="og:url" content="https://ekcuttingchaidesign.github.io/portfolio-shashank/">
+<meta property="og:image" content="https://ekcuttingchaidesign.github.io/portfolio-shashank/public/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shashank's name on a monitor in a dim room, the opening frame of his portfolio.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shashank — Product designer who ships">
+<meta name="twitter:description" content="Product designer with ten years in entertainment products at Airtel and Gamezop. Motion specialist. Designs in Figma, ships with Claude Code.">
+<meta name="twitter:image" content="https://ekcuttingchaidesign.github.io/portfolio-shashank/public/img/og-card.jpg">
 
-<!-- The site currently is the scroll-scrub landing prototype. This root page
-     forwards to it so the bare Pages URL works; replace it once the real
-     landing page lands here. -->
-<link rel="canonical" href="prototype/">
+<!-- Figma faces: Instrument Serif (name), Manrope (eyebrow + role), IBM Plex Sans (CTA).
+     Devanagari partners: Noto Serif Devanagari pairs with the serif name, Noto Sans
+     Devanagari with the Manrope lines. Instrument Serif has no Devanagari coverage,
+     so the Hindi name needs its own serif or it silently falls back to a system sans. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400&family=Noto+Sans+Devanagari:wght@400&family=Noto+Serif+Devanagari:wght@400&display=swap" rel="stylesheet">
+<!-- Satoshi is self-hosted from assets/fonts (woff2, 259KB for ten cuts). -->
+<!-- The room, before the film that shows it has arrived. See #v-enter. -->
+<link rel="preload" as="image" type="image/webp" href="public/video/into-the-screen_poster.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Satoshi-Light.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Satoshi-BlackItalic.woff2" crossorigin>
 
-<!-- ORDER MATTERS HERE, and it is the whole reason this is three lines rather
-     than one.
+<!-- Work · Archive · the hand-off. Kept out of this file so the hero above
+     stays readable — the two never share a selector (everything below is `sx-`). -->
+<link rel="stylesheet" href="assets/css/sections.css">
 
-     The script carries the query and hash across: without it a link like
-     ?autoscrub=1 or #sx-work is silently dropped on the way to the prototype,
-     which makes every parameter the page reads unreachable from the bare Pages
-     URL. A meta refresh cannot do that — its target is a static string.
+<!-- Outside Work. Its own file for the same reason sections.css is: the two
+     never share a selector, so neither can surprise the other. -->
+<link rel="stylesheet" href="assets/css/outside.css">
 
-     So the script has to WIN, and it only wins if it is parsed first. A
-     `refresh` of 0 is acted on the moment it is parsed, which beat this script
-     to the navigation and landed on the bare path with the parameter gone.
-     Putting the script above the meta fixes the order; giving the meta a 1s
-     delay removes the race entirely rather than relying on winning it.
+<!-- The closing card's layout switch, read here in the head rather than with
+     the rest of the scripts at the foot of the body.
 
-     The meta therefore does one job only: redirecting a browser with JS turned
-     off, a second later. With JS on it never fires, because the script has
-     already navigated. The body's own link is the third fallback, for anyone
-     the meta does not reach either. -->
-<script>location.replace("prototype/" + location.search + location.hash);</script>
-<meta http-equiv="refresh" content="1; url=prototype/">
+     The centred card is what ships now — reviewed and kept — so the attribute
+     is set unless the URL opts OUT of it. ?contact=0 (or off / indent /
+     indented / left) restores the indented column, which is both the way to
+     compare the two on the live site and the rollback if the centred one wears
+     badly.
+
+     It is one attribute because CSS cannot read a URL, and it is set BEFORE the
+     stylesheet has anything to lay out — from the foot of the body it would be
+     a layout switch applied after first paint, which is a visible jump on any
+     page that reloads deep enough to have the card on screen. -->
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('contact');
+    var off = (q === '0' || q === 'off' || q === 'indent' || q === 'indented' || q === 'left');
+    if (!off) document.documentElement.setAttribute('data-sx-contact', 'centre');
+  })();
+</script>
+
+<!-- The Outside Work boot gate.
+
+     .lw-stage is `position: fixed; inset: 0` — it covers the window at EVERY
+     scroll position, scroll 0 included, so it is over the hero from the first
+     frame. Its four stations are absolutely positioned at one spot and are only
+     pulled apart, and faded down, by outside.js writing opacity per frame.
+
+     That means the hidden state lived only in JS. Between the stylesheet
+     landing and the deferred modules running, the browser painted the raw CSS
+     state: a full-window panel with all four stations stacked on top of each
+     other, over the hero. On a warm cache the gap is invisible; on a cold one
+     — a fresh machine, an incognito window — it is the first thing a visitor
+     sees.
+
+     So the un-revealed state gets a gate, the same principle .sx-js already
+     applies to the sections below: it exists only while something is around to
+     undo it. Set here rather than in the modules because this is synchronous
+     in <head> and they are deferred — by the time a deferred script runs, the
+     paint this is preventing has already happened. Set from script rather than
+     written into the markup so that with scripting off the attribute never
+     appears at all, and no-JS keeps whatever it had.
+
+     Removed by outside.js at the end of its first render, and on its
+     reduced-motion path. VISIBILITY, not opacity, and that is not a
+     preference: setReveal clears the stage's inline opacity at full strength
+     rather than setting it to 1 (an offscreen composite that size costs a
+     frame), so an `opacity: 0` default here would make the stage vanish at
+     full reveal instead of at boot. -->
+<script>document.documentElement.setAttribute('data-lw-boot', '');</script>
+<style>html[data-lw-boot] .lw-stage { visibility: hidden; }</style>
+
+<!-- With no script the Experience stage would be an empty box: its two cels are
+     handed their sheets by JS, on purpose, so that four sprite sheets are not
+     all fetched at page load. This puts the first character on the stage,
+     standing, for readers with scripting off — the same courtesy the mascot in
+     Things That Move gets from its own frame 0.
+
+     In <noscript> rather than behind a :not(.sx-js) selector because that class
+     is added by a DEFERRED script: the browser can lay the page out and start
+     fetching the background before the class arrives, which would cost every
+     visitor 277KB to serve the few who need it. Inside <noscript> the rule does
+     not exist at all unless scripting is off. -->
+<noscript><style>
+  .sx-xp-cel[data-cel="a"] {
+    opacity: 1;
+    background-image: url("public/img/fresher.webp");
+    background-size: 500% 100%;
+    background-position: 0% 50%;
+  }
+</style></noscript>
 
 <style>
-  html { background: #000; color-scheme: dark; }
-  body {
-    margin: 0; min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    background: #000; color: #8b8781;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: .9rem; letter-spacing: .02em;
+  :root {
+    /* Straight off the Figma frame */
+    --ink:     #ffffff;   /* Shashank */
+    --eyebrow: #cecece;   /* HEY THERE! I AM */
+    --role:    #aeaeae;   /* Product & Motion Designer */
+    --cta-bg:     rgba(255,255,255,.10);
+    --cta-border: #505050;
+    --hint:       rgba(242,240,236,.52);
+    --bg: #000;
+
+    /* The monitor glass, measured off frame 0 of into-the-screen.mp4. These are in the
+       screen's own FLAT coordinate space — the homography's source rect — not where
+       the edges land on screen after projection. Offsets from them are therefore real
+       distances "on the monitor", which is what you want when positioning against an
+       edge; measuring against the rendered edge instead loses part of the inset to the
+       perspective. The person's head rises into the screen from y ~505 flat, so the
+       clean band for anything unobstructed is roughly 210-505. */
+    --glass-top:    210px;
+    --glass-left:   484px;
+    --glass-clear:  505px;   /* where the head starts intruding */
+
+    /* Placeholder-panel greys. Nothing below the hero is designed yet, so these are
+       deliberately neutral — the old orange accent wasn't in the Figma. */
+    --dim:  #8b8781;
+    --tag:  #8a8a8a;
+
+    /* One dial for the whole hero. 1.0 = the Claude Design type scale as measured
+       against its own viewport. 0.83 is what makes the copy sit in the same
+       proportion to the monitor in OUR film, which frames the room wider than
+       theirs does — see the note on .hero-block. Every size and gap below derives
+       from this, so nudge here and the whole block stays in proportion. */
+    --hero-scale: 0.83;
+
+    --font-sans:  "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --font-cta:   "IBM Plex Sans", var(--font-sans);
+    --font-mono:  "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-deva-sans:  "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", var(--font-sans);
+    --font-deva-serif: "Noto Serif Devanagari", "Nirmala UI", "Kohinoor Devanagari", var(--font-serif);
   }
-  a { color: #ff5c2b; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- film layer ---------- */
+  .film { position: fixed; inset: 0; z-index: 0; background: #000; overflow: hidden; }
+  /* Everything below the film starts on this exact black, so the first section
+     rises out of the last frame instead of sliding over it like a sheet. */
+  body { background: #000; }
+  .film video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0; will-change: opacity;
+  }
+  .film video.live { opacity: 1; }
+  /* The dive's first frame, as a still behind the film that plays it.
+
+     Until the film has decoded a frame a <video> paints nothing, so on a slow
+     connection the page opened on the name floating in black, with no room,
+     for however long 3.6MB took. This is that same frame at 46KB. It is the
+     element's own background and sized the way object-fit sizes the film, so
+     the two land on the same pixels and the first real frame simply replaces
+     it. It is only ever visible while #v-enter is .live and has nothing to
+     show. Re-export it if the film is re-rendered (README, The poster frame). */
+  #v-enter { background: #000 url("public/video/into-the-screen_poster.webp") center / cover no-repeat; }
+
+  .track { position: relative; z-index: 1; }
+
+  /* Scrub travel = height - 100vh, so these are (100vh + film length x SCRUB_VH_PER_SEC).
+     JS overwrites them from the real durations once metadata lands; these values are
+     the no-JS fallback, sized for the clips we currently ship (3.0s and 3.7s). */
+  /* 100vh + film (3.0s x 90) + HERO_VH + HERO_HOLD_VH. JS overwrites this from
+     the real duration once metadata lands; this is the no-JS / pre-metadata
+     fallback and it has to include the boot tail or the terminal types at the
+     wrong rate. Keep it in step with HERO_HOLD_VH below. */
+  /* 100 + 3.033s x 55 + 100 + 30, and 100 + 3.7s x 55. */
+  #s-enter { height: 397vh; }
+  #s-exit  { height: 304vh; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: sticky; top: 0;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;            /* film stays scrollable... */
+  }
+  .hero .cta { pointer-events: auto; }   /* ...but the buttons are clickable */
+
+  /* The stage is a 1920x1080 canvas laid out in exact Figma pixels, then scaled and
+     offset by JS to sit precisely on top of the video's object-fit:cover rect. That
+     keeps the copy locked inside the monitor at any window aspect ratio, instead of
+     drifting off the screen the moment the window isn't 16:9. */
+  .stage {
+    position: absolute; top: 0; left: 0;
+    width: 1920px; height: 1080px;
+    transform-origin: 0 0;
+  }
+
+  /* The four lines that animate out on scroll. */
+  .eyebrow, .name, .role, .cta { will-change: opacity, transform, filter; }
+
+  /* Everything that should read as being ON the monitor lives in here. JS projects it
+     onto the glass quad with a matrix3d homography (see GLASS in the script), so the
+     copy leans with the screen instead of sitting flat on top of the frame. */
+  .screen { position: absolute; inset: 0; transform-origin: 0 0; }
+
+  /* Laid out in flow and centred as a block rather than pinned to the Figma's absolute
+     y-coordinates — those were spaced for a 150px name, and at 172px the name would
+     collide with the designation. The block's optical centre still sits where the
+     Figma put it (472.5 of 1080), so the copy holds the same monitor eye-line, and
+     the spacing (16 / 18 / 36) comes from the Claude Design build. */
+  .hero-block {
+    position: absolute;
+    left: 0; right: 0;
+    top: 405px;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+  }
+
+  /* Fixed-height swap boxes — Devanagari is taller than Latin, so without this the
+     layout jumps every time the language flips. */
+  .swap { position: relative; display: block; width: 100%; }
+  .swap > span {
+    position: absolute; left: 50%; top: 0;
+    display: block;
+    opacity: 0;
+    transform: translate(-50%, .22em);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.22,1,.36,1);
+    white-space: nowrap;
+  }
+  .swap > span.on { opacity: 1; transform: translate(-50%, 0); }
+
+  .eyebrow {
+    height: 2em; margin-bottom: calc(16px * var(--hero-scale));
+    font-size: calc(11px * var(--hero-scale)); line-height: 2;
+    letter-spacing: .24em; text-transform: uppercase;
+    color: var(--eyebrow);
+  }
+  /* Baseline-aligned, not ink-aligned: this line's vowel signs (ू, े) hang above and
+     below, so matching ink bounds would shove the base body off the Latin's line.
+     Devanagari baseline sits 2.5px high at 16px, hence the nudge. Tracking goes to
+     zero — spacing Devanagari breaks the shirorekha that joins the letters. */
+  .eyebrow [lang="hi"] {
+    font-family: var(--font-deva-sans);
+    font-size: calc(13px * var(--hero-scale));   /* 11 Latin : 13 Deva, per the source */
+    letter-spacing: 0;
+    margin-top: -.077em;                 /* 1px up: the 13px Deva line box sits a touch low */
+  }
+
+  .name {
+    height: .88em; margin-bottom: calc(18px * var(--hero-scale));
+    font-family: var(--font-serif);
+    font-size: calc(172px * var(--hero-scale)); font-weight: 400; line-height: .88;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+  /* Both of these are measured, not eyeballed.
+     0.90em: at 135px, "शशांक" has an ink height of 113px — identical to "Shashank"
+     at 150px, so the two languages read at the same optical size.
+     Re-measured for the 172px Latin: 155px Devanagari (0.901em) gives an ink height of
+     130px against the Latin's 129px.
+     0.2742em: Noto Serif Devanagari reserves a deep descent for hanging vowel signs
+     (ु, ृ) that this name doesn't use. That empty reserve pushes the glyphs up inside
+     the line box, opening a gap above the designation on the Hindi state only. Pushing
+     back down by 42.5px lands both languages on the same ink bounds. */
+  .name [lang="hi"] {
+    font-family: var(--font-deva-serif);
+    font-size: .901em;
+    letter-spacing: 0;
+    margin-top: .2742em;
+  }
+
+  /* 24 rather than the Figma's 21: at 1440 x 900 the stage scales by .83, and
+     21 came out at 14.5px on screen. 24 lands at 16.6px (brief C3: 16px or
+     larger at 1440 x 900). */
+  .role {
+    margin: 0;
+    font-size: calc(24px * var(--hero-scale)); font-weight: 300; line-height: 1.4;
+    letter-spacing: .04em;
+    color: var(--role);
+    white-space: nowrap;
+  }
+
+  /* The second role line, under the label. Same size as the label so both
+     clear 16px at 1440 x 900; set apart by weight and ink rather than size. */
+  .role-flair {
+    margin: calc(4px * var(--hero-scale)) 0 0;
+    font-size: calc(24px * var(--hero-scale)); font-weight: 400; line-height: 1.4;
+    letter-spacing: .02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* The two buttons sit on one line. The row carries the exit transform; each
+     button keeps its own pointer gate. */
+  .cta-row {
+    margin-top: calc(36px * var(--hero-scale));
+    display: flex; align-items: center; justify-content: center;
+    gap: calc(14px * var(--hero-scale));
+    will-change: opacity, transform;
+  }
+  .cta-row .cta { margin-top: 0; text-decoration: none; }
+  /* The way straight to the work leads, so it is the lit one. */
+
+  /* Sized by padding rather than a fixed 200x60 box: at this type scale a fixed box
+     leaves the label marooned in the middle. Same approach as the source. */
+  .cta {
+    margin-top: calc(36px * var(--hero-scale));
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: .74em;
+    padding: calc(15px * var(--hero-scale)) calc(26px * var(--hero-scale));
+    font-family: var(--font-cta);
+    font-size: calc(17px * var(--hero-scale)); font-weight: 500; line-height: 1;
+    letter-spacing: .04em;
+    color: #fff;
+    background: var(--cta-bg);
+    border: 2px solid var(--cta-border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .25s ease, border-color .25s ease;
+  }
+  /* Figma shows one state only — this hover is a neutral guess, not a spec. */
+  .cta:hover, .cta:focus-visible { background: rgba(255,255,255,.18); border-color: #7a7a7a; }
+  .cta[disabled] { opacity: .45; cursor: default; }
+  /* em-sized so the arrow tracks the label through --hero-scale */
+  .cta svg { width: 1.26em; height: .6em; transition: transform .25s ease; }
+  .cta:hover svg { transform: translateX(4px); }
+
+  /* The way straight to the work leads, so it is the lit one. After .cta so it
+     wins on equal specificity. */
+  .cta.cta-work { background: #f4f1ec; border-color: #f4f1ec; color: #0b0b0b; }
+  .cta.cta-work:hover, .cta.cta-work:focus-visible { background: #fff; border-color: #fff; }
+  .cta.cta-work svg { width: .6em; height: .9em; }
+  .cta.cta-work:hover svg { transform: translateY(3px); }
+  /* The placeholder is a little smaller than the line it stands in for. */
+  .role-flair.sx-pending { font-size: calc(19px * var(--hero-scale)); }
+
+  /* ---------- hero, narrow screens ----------
+     The Figma is a 1920 desktop frame. Below 900px the 1:1 scale would blow the name
+     past the viewport, so the stage unpins into a normal centred column. */
+  @media (max-width: 899px) {
+    .stage {
+      position: absolute; inset: 0;
+      width: auto; height: 100%;
+      transform: none !important;
+    }
+    /* No film-locked composition on narrow screens, so no perspective either. */
+    .screen { transform: none !important; }
+    .hero-block { top: 50%; padding: 0 6vw; }
+    .eyebrow { font-size: clamp(9px, 2.6vw, calc(11px * var(--hero-scale))); }
+    .name    { font-size: clamp(52px, 15vw, calc(172px * var(--hero-scale))); }
+    .role    { font-size: clamp(15px, 4vw, calc(24px * var(--hero-scale))); white-space: normal; }
+    .role-flair { font-size: clamp(15px, 4vw, calc(24px * var(--hero-scale))); white-space: normal; }
+    .cta     { font-size: clamp(12px, 3vw, calc(13.5px * var(--hero-scale))); }
+  }
+
+  /* ---------- terminal hint ----------
+     Lives INSIDE .stage, in design pixels, so it rides the monitor: the stage is
+     locked to the film's cover rect, so as the camera pushes in, the hint scales and
+     tracks with the screen exactly like the rest of the copy.
+
+     It sits in the clean band at the TOP of the glass, not the bottom. The bottom of
+     the screen is where the person's head is (from y 514), so a hint down there would
+     be printed across their hair. The copy block below starts at y 339, leaving a
+     comfortable gap.
+
+     Left-aligned to the glass, not centred: a command prompt starts at the left edge
+     of its terminal. The 40px is the screen's own padding. */
+  .hint {
+    position: absolute;
+    left: calc(var(--glass-left) + 40px);
+    top: calc(var(--glass-top) + 36px);
+    display: inline-flex; align-items: center;
+    margin: 0;   /* a <p>'s default 1em would fight the `top` above */
+    font-family: var(--font-mono);
+    font-size: calc(15px * var(--hero-scale));
+    font-weight: 400;
+    letter-spacing: .14em;
+    color: var(--hint);
+    white-space: nowrap;
+    will-change: opacity;
+  }
+  .hint .prompt { color: #f2f0ec; margin-right: .75em; }
+  /* A block caret sized off the text, so it tracks the font rather than being a
+     magic pixel value. steps(1) gives the hard on/off of a real terminal — a
+     smooth fade reads as a pulsing dot, not a cursor. */
+  .hint .caret {
+    display: inline-block;
+    width: .58em; height: 1.15em;
+    margin-left: .5em;
+    background: currentColor;
+    animation: caret 1.06s steps(1) infinite;
+  }
+  @keyframes caret { 0%, 50% { opacity: 1 } 50.01%, 100% { opacity: 0 } }
+
+  /* ---------- scroll cue ----------
+     Deliberately NOT inside .stage. The terminal hint is printed on the monitor and
+     rides the glass with everything else; this one belongs to the room, so it stays
+     anchored to the viewport's bottom-centre where a scroll cue is expected to be —
+     and it stays there whatever the window aspect does to the film's cover rect.
+
+     A mouse outline with its wheel rolling: down, back to centre, up, back to centre.
+     The wheel starts at the body's midpoint rather than the top so it has equal room
+     to travel both ways — which is the point, since the entry now takes either
+     direction. The body stays still and dim; only the wheel moves. */
+  .scroll-cue {
+    position: absolute;
+    left: 50%; bottom: clamp(20px, 4.5vh, 44px);
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 10px;
+    color: var(--hint);
+    pointer-events: none;
+    will-change: opacity;
+  }
+  .scroll-cue .label {
+    font-size: 10px; font-weight: 400; line-height: 1;
+    letter-spacing: .3em; text-transform: uppercase;
+    padding-left: .3em;   /* optical: the tracking leaves a trailing gap on the last letter */
+    opacity: .8;
+  }
+  /* 1:1 with each viewBox, so the keyframe translations below are real pixels. */
+  .scroll-cue .icon { display: none; }
+  .scroll-cue .icon-mouse,
+  .scroll-cue .icon-touch    { width: 24px; height: 38px; }
+  /* Padded to the 38px of the portrait icons so the label sits at the same height
+     whichever cue renders. */
+  .scroll-cue .icon-trackpad { width: 34px; height: 26px; margin: 6px 0; }
+  .scroll-cue[data-cue="mouse"]    .icon-mouse,
+  .scroll-cue[data-cue="trackpad"] .icon-trackpad,
+  .scroll-cue[data-cue="touch"]    .icon-touch { display: block; }
+  .scroll-cue .body { opacity: .45; }
+
+  /* Each marker travels the way its own hardware does to go DOWN the page: a wheel
+     rolls down, trackpad fingers and a touch swipe rise. One instruction, three
+     different hands — which is the whole reason the icon is picked at runtime. */
+  .scroll-cue .wheel                     { animation: cue-down 3s cubic-bezier(.45,0,.25,1) infinite; }
+  .scroll-cue .fingers, .scroll-cue .dot { animation: cue-up   3s cubic-bezier(.45,0,.25,1) infinite; }
+  @keyframes cue-down {
+    0%, 100% { transform: translateY(0);      opacity: .35 }
+    30%      { transform: translateY(5.5px);  opacity: 1   }
+    62%      { transform: translateY(0);      opacity: .35 }
+  }
+  @keyframes cue-up {
+    0%, 100% { transform: translateY(0);      opacity: .35 }
+    30%      { transform: translateY(-5.5px); opacity: 1   }
+    62%      { transform: translateY(0);      opacity: .35 }
+  }
+
+  /* ---------- content ----------
+     The Work and Experience placeholders that used to live here are gone: Work
+     is a real section now, styled by assets/css/sections.css, and Experience
+     has since been taken out of the page altogether. What's left belongs to
+     #s-connect alone, and is SCOPED to it: the bare `h2` this block used to
+     carry would otherwise have reached into every heading in those real
+     sections and quietly overridden their type scale. */
+  #s-connect { min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+               padding: 0 6vw; gap: 1.25rem; background: transparent; }
+  #s-connect .tag { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .7rem;
+         letter-spacing: .2em; text-transform: uppercase; color: var(--tag); }
+  #s-connect h2 { font-family: var(--font-serif); font-weight: 400;
+       font-size: clamp(2rem, 5.5vw, 3.4rem); margin: 0; letter-spacing: -.01em; }
+  #s-connect .note { color: var(--dim); max-width: 46ch; line-height: 1.6; margin: 0; font-size: .95rem; }
+
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* Dev readout. Hidden by default — it was rendering on the live page —
+     and brought back with ?debug when the scrub needs inspecting. */
+  .hud { display: none; }
+  body[data-debug] .hud { display: block; }
+  .hud { position: fixed; right: 10px; bottom: 10px; z-index: 20;
+         font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.5;
+         color: #7cf; background: rgba(0,0,0,.7); border: 1px solid #234; border-radius: 3px;
+         padding: 6px 8px; white-space: pre; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #s-exit { height: 100vh; }
+    /* Two screens rather than one: the first is the monitor (name, role, both
+       buttons), the second the finished hero, cut in rather than flown in.
+       See paintHero in sections.js. */
+    #s-enter { height: 200vh; }
+    .film video { opacity: 0 !important; }
+    .film { background: #0a0a0a; }
+    .swap > span { transition: none; }
+    .hint .caret { animation: none; }   /* a blinking cursor is exactly what this setting means */
+    /* Cue stays — it's the only thing telling you the page moves — but whichever
+       marker it draws parks at centre instead of travelling. */
+    .scroll-cue .wheel,
+    .scroll-cue .fingers,
+    .scroll-cue .dot { animation: none; opacity: .8; }
+  }
 </style>
 </head>
 <body>
-  <p>Loading the <a href="prototype/">prototype</a>&hellip;</p>
+
+<!-- No nav yet — the full-width bar is gone and the floating version isn't decided.
+     Sections are reachable by scrolling; goTo('sx-work') below wires up a nav in one
+     line whenever you land on a treatment. -->
+
+<div class="film" aria-hidden="true">
+  <!-- preload="auto", and for a scrub asset that is not a default — it is the
+       requirement.
+
+       BOTH films are ALL-INTRA: every frame is a keyframe (91 of 91, and 111 of
+       111). That is what makes a scrub possible. `currentTime = t` on an
+       all-intra clip decodes exactly one frame; on an ordinary clip with a long
+       GOP it decodes the whole chain from the last keyframe, so seeking near
+       the end of a three-second film means decoding three seconds of video for
+       one frame, and the further in the reader scrubs the worse it gets.
+
+       This is also why the files look heavy at 9.5 Mbps. That is the price of
+       all-intra, not a bad export, and it must not be "optimised" away: a
+       normal-GOP re-encode at CRF 20 makes the file a third of the size and the
+       scrub unusable. Measured, an all-intra re-encode at the same CRF comes out
+       LARGER than the delivered master (3.57MB against 3.45MB) — there is no
+       saving here to take. If these are ever re-exported, keep every frame a
+       keyframe and check it:
+
+           ffprobe -select_streams v -show_frames -show_entries frame=key_frame \
+                   -of csv=p=0 in.mp4 | grep -c "^1"     # must equal frame count
+
+       And `auto` rather than `metadata` because an all-intra seek needs the
+       BYTES for its frame, even though it needs no decode chain. Holding the
+       films at `metadata` leaves the reader scrubbing against on-demand range
+       requests, which is the same stutter arriving by a different route. The
+       eager download is the feature.
+
+       It was `metadata` for a while, to keep 6.2MB from racing the deferred
+       modules on a cold load. That race is real but it is not this element's
+       problem to solve: the Outside Work boot gate in <head> holds its stage
+       hidden until its module has placed it, and the gate does not care how
+       long the modules take. Starving the film bought nothing the gate was not
+       already covering, and cost the scrub.
+
+       Both films are faststart — `moov` sits at offset 32, ahead of `mdat` — so
+       reading metadata is one small leading read rather than an open-ended
+       request followed by a second seek to the tail for the moov atom. The
+       thirteen reel films under public/video/motion already shipped that way;
+       these two were the exception. Preserve it on any re-export:
+
+           ffmpeg -i in.mp4 -c copy -map 0 -movflags +faststart out.mp4 -->
+  <video id="v-enter" src="public/video/into-the-screen.mp4"   muted playsinline preload="auto"></video>
+  <video id="v-exit"  src="public/video/out-of-the-screen.mp4" muted playsinline preload="auto"></video>
+</div>
+
+<div class="track">
+
+  <section id="s-enter" class="scrub">
+    <div class="hero" id="hero">
+      <!-- Screen readers get one clean sentence; the flipping copy is decorative. -->
+      <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">
+        Hey there! I am Shashank — Product &amp; Motion Designer
+      </h1>
+
+      <!-- Not aria-hidden as a whole any more: the two buttons live in here and
+           a focusable control inside an aria-hidden subtree is announced as
+           nothing. The decorative lines carry aria-hidden themselves instead;
+           the h1 above is what a screen reader reads. -->
+      <div class="stage" id="stage">
+       <div class="screen" id="screen">
+        <div class="hero-block">
+        <span class="swap eyebrow" aria-hidden="true">
+          <span lang="en" class="on">HEY THERE! I AM</span>
+          <span lang="hi">नमस्ते! मैं हूँ</span>
+        </span>
+
+        <span class="swap name" aria-hidden="true">
+          <span lang="en" class="on">Shashank</span>
+          <span lang="hi">शशांक</span>
+        </span>
+
+        <p class="role" id="role" aria-hidden="true">Product &amp; Motion Designer</p>
+        <!-- C3, BLOCKED: the second role line is Shashank's pick from the five
+             options in the brief. Replace this element's text and drop
+             data-pending / .sx-pending once it is chosen. -->
+        <p class="role-flair sx-pending" id="role-flair" data-pending="C3">Second role line &middot; waiting on Shashank</p>
+
+        <!-- Two ways in. "See the work" is a plain link to #sx-work, so it
+             works with scripting off; with it on, the inline script below takes
+             the click and runs goTo(), which jumps instantly under reduced
+             motion. "Dive in" keeps diveIn(), the film. -->
+        <div class="cta-row" id="cta-row">
+          <a class="cta cta-work" id="cta-work" href="#sx-work">
+            <span>See the work</span>
+            <svg width="8" height="12" viewBox="0 0 8 12" fill="none" aria-hidden="true">
+              <path d="M4 0v10.4M1 7.6 4 11l3-3.4" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </a>
+          <button class="cta" id="cta" type="button">
+            <span id="cta-label">Dive in</span>
+            <svg width="17" height="8" viewBox="0 0 17 8" fill="none" aria-hidden="true">
+              <path d="M0 4h15.4M12.6 1 16 4l-3.4 3" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </button>
+        </div>
+        </div>
+
+        <p class="hint" id="hint" aria-hidden="true">
+          <span class="prompt" aria-hidden="true">&gt;</span>scroll to enter<span class="caret" aria-hidden="true"></span>
+        </p>
+       </div>
+      </div>
+
+      <!-- Room-level, so it's a sibling of .stage rather than a child. -->
+      <!-- All three icons ship; JS sets data-cue and CSS reveals one. Defaults to
+           the mouse so it still reads correctly before, or without, scripting. -->
+      <div class="scroll-cue" id="scroll-cue" data-cue="mouse" aria-hidden="true">
+        <!-- Wheel rolls down: what a wheel user does to go down the page. -->
+        <svg class="icon icon-mouse" viewBox="0 0 24 38" fill="none">
+          <rect class="body" x=".8" y=".8" width="22.4" height="36.4" rx="11.2"
+                stroke="currentColor" stroke-width="1.4"/>
+          <rect class="wheel" x="10.75" y="15.5" width="2.5" height="7" rx="1.25"
+                fill="currentColor"/>
+        </svg>
+        <!-- Two fingers rise: macOS natural scrolling, where up is down the page. -->
+        <svg class="icon icon-trackpad" viewBox="0 0 34 26" fill="none">
+          <rect class="body" x=".8" y=".8" width="32.4" height="24.4" rx="3.4"
+                stroke="currentColor" stroke-width="1.4"/>
+          <g class="fingers" fill="currentColor">
+            <circle cx="13.4" cy="16" r="1.9"/>
+            <circle cx="20.6" cy="16" r="1.9"/>
+          </g>
+        </svg>
+        <!-- One finger rises: a swipe up is a page down on every touch device. -->
+        <svg class="icon icon-touch" viewBox="0 0 24 38" fill="none">
+          <rect class="body" x=".8" y=".8" width="22.4" height="36.4" rx="3.6"
+                stroke="currentColor" stroke-width="1.4"/>
+          <circle class="dot" cx="12" cy="21.5" r="2.1" fill="currentColor"/>
+        </svg>
+        <span class="label">Scroll</span>
+      </div>
+
+      <!-- ---------- THE APPROACH ----------
+           The film's camera travels along Z and then stops dead at the glass.
+           This carries that motion past the end of the film: specks keep coming
+           at you while the hero assembles behind them, so the seam between a
+           video and a DOM section has something moving across it instead of a
+           cut. It replaces the boot terminal, which was a second thing to read
+           at the exact moment there was already something to look at.
+
+           Canvas rather than elements: a few hundred of these redrawn every
+           frame is nothing for a canvas and a great deal of compositor work for
+           the DOM. Behaviour lives in assets/js/sections.js. -->
+      <canvas class="sx-dust" id="sx-dust" aria-hidden="true"></canvas>
+
+      <!-- ---------- HERO ----------
+           Inside the film's own sticky stage, not in a section below it. The
+           camera in the film travels along Z; the hero therefore ARRIVES along
+           Z — it starts small and far, blurred, and comes forward to meet you
+           as the scroll continues. A section scrolling up from the bottom is a
+           Y move, which is what made it read as a sheet, and it also meant
+           scrolling back showed the hero's own black instead of the film.
+
+           Being a layer here makes the whole thing reversible: scroll back and
+           the hero recedes along Z and the frames come back underneath it. -->
+      <div class="sx-hero-layer" id="sx-hero-layer">
+        <!-- Background field, back to front: a warm-grey wash falling to black, a
+           wide bloom bleeding in from above the top edge, and a real 60px grid.
+
+           OUTSIDE .sx-hero-depth, and that placement is the whole point. The
+           depth layer travels translateZ(-560 -> 0) under a 1100px perspective,
+           so it spends the arrival rendering at about two-thirds scale with a
+           blur on it. That is invisible while it is transparent — you only see
+           the type it carries. Paint a background on it and you see the element
+           itself: a shrunken, soft-edged board flying at the camera, which
+           reads as a Figma frame arriving rather than as a page.
+
+           So the field sits still and full-bleed, and the hero flies in on top
+           of it. It also fades as ONE thing on one window, rather than three
+           layers on three, because it is one surface and should arrive like
+           one. -->
+      <div class="sx-hero-field" id="sx-hero-field" aria-hidden="true">
+        <div class="sx-hero-wash"></div>
+        <div class="sx-hero-glow"></div>
+        <div class="sx-rules">
+          <!-- The same grid again, brighter, revealed only through a soft disc
+               that follows the pointer. Two static layers and one moving mask
+               composite in a single paint; lighting real cells would cost a
+               node per cell and a layout read per frame, for the same picture. -->
+          <span class="sx-rules-lit"></span>
+        </div>
+      </div>
+
+      <div class="sx-hero-depth" id="sx-hero-depth">
+      <span class="sx-mark" style="left:25%; top:26%" aria-hidden="true"></span>
+      <span class="sx-mark" style="left:75%; top:26%" aria-hidden="true"></span>
+      <span class="sx-mark" style="left:50%; top:74%" aria-hidden="true"></span>
+
+
+      <!-- The mascot, perched on the corner exactly where the Figma puts it.
+           Two exported pieces, both placed by the numbers the Figma group gives
+           them rather than by eye — see the percentages in sections.css. The
+           ledge is behind the robot in the DOM because the robot sits ON it;
+           its shoes overlap the top edge by about a ninth of the group.
+
+           If the render isn't on disk the whole group hides itself rather than
+           leaving a ledge with nobody sitting on it — see sx-mascot in
+           sections.js. The corner simply goes back to being empty, which is a
+           state the rest of the hero already handles. -->
+      <div class="sx-mascot" id="sx-mascot" data-art="pending">
+        <img class="sx-mascot-ledge" src="public/img/right_side_ledge.svg"
+             alt="" width="219" height="370" decoding="async">
+
+        <img class="sx-mascot-bot" src="public/img/mascot.webp" alt=""
+             width="450" height="436" decoding="async">
+
+        <!-- Antenna ping and the thing it says. Both are hover-only and both
+             are empty until then, so nothing here is on screen at rest. -->
+        <span class="sx-mascot-ping" aria-hidden="true"></span>
+        <span class="sx-mascot-say" id="sx-mascot-say" aria-hidden="true"></span>
+      </div>
+
+      <!-- The counterweight, top-right. Placed at its natural size against the
+           Figma's own box: left 88.39% of 1920 is 1697, and 1697 + 223 lands
+           exactly on the right edge, just as 58 + 362 lands on the frame's own
+           bottom inset. (The -135deg in Figma's generated code is its internal
+           bookkeeping for a rotated frame; the export already has it baked in,
+           which those two sums confirm.) The paths overflow the viewBox on the
+           right — that is the part which was off-canvas anyway, and the SVG
+           clips it for us. -->
+      <img class="sx-ushape" src="public/img/ushape_ledge.svg" alt=""
+           width="223" height="362" decoding="async" aria-hidden="true">
+
+      <!-- The shard that broke off it. Same plane, same greens, placed by the
+           Figma's own numbers: 101 x 88 at (1657, 285) in the 1920 x 1080
+           frame, which puts it just inside and below the U-shape's lower left.
+           It shares the counterweight's depth vars deliberately — two pieces of
+           one object at one distance, so the pair parts under the dolly instead
+           of sliding past each other. -->
+      <img class="sx-side-block" src="public/img/right_side_block.svg" alt=""
+           width="101" height="88" decoding="async" aria-hidden="true">
+
+      <div class="sx-wrap">
+        <!-- Three sentences, STACKED in one grid cell rather than swapped in
+             and out of one. Nothing here ever reflows: each copy has its own
+             static layout and the transition only ever touches opacity and
+             transform, which is the whole reason it can be smooth. Retyping one
+             element would relayout a 112px display face every frame.
+
+             Line breaks are structural, not wrapped — "I <verb>" has to stay on
+             the first line in all three, and letting text-wrap decide that would
+             put "capture" on line two the moment the viewport got narrow. -->
+        <div class="sx-copies" id="sx-copies">
+          <h1 class="sx-line-1 sx-copy" data-copy="0">
+            <span class="sx-l1"><span class="sx-w1">I</span> <span class="sx-w1">craft</span><span class="sx-face-slot" aria-hidden="true"></span></span>
+            <span class="sx-l2"><span class="sx-w2">ideas</span> <span class="sx-w3">into</span> <em class="sx-em"><i>e</i><i>x</i><i>p</i><i>e</i><i>r</i><i>i</i><i>e</i><i>n</i><i>c</i><i>e</i><i>s</i></em></span>
+          </h1>
+
+          <p class="sx-line-1 sx-copy" aria-hidden="true" data-copy="1">
+            <span class="sx-l1"><span class="sx-w1">I</span> <span class="sx-w1">make</span><span class="sx-face-slot" aria-hidden="true"></span></span>
+            <span class="sx-l2"><span class="sx-w2">pixels</span> <span class="sx-w3">come</span> <em class="sx-em"><i>a</i><i>l</i><i>i</i><i>v</i><i>e</i></em></span>
+          </p>
+
+          <p class="sx-line-1 sx-copy" aria-hidden="true" data-copy="2">
+            <span class="sx-l1"><span class="sx-w1">I</span> <span class="sx-w1">capture</span><span class="sx-face-slot" aria-hidden="true"></span></span>
+            <span class="sx-l2"><span class="sx-w2">moments</span> <span class="sx-w3">that</span> <em class="sx-em"><i>s</i><i>t</i><i>a</i><i>y</i></em></span>
+          </p>
+
+          <!-- ONE gliding box, three objects. The box is what moves: it is
+               inline in the sentence, so its place changes as the words do, and
+               each copy carries an invisible slot marking where. The objects
+               stacked inside it crossfade as it travels, so a change reads as
+               one thing turning into another on the way rather than as three
+               images cutting in and out at three different places.
+
+               Not cropped and not masked — these are objects, not portraits. A
+               circle would take the camera's strap, the monitor's corners and
+               the spark marks off the first one. -->
+          <span class="sx-face" id="sx-face" aria-hidden="true">
+            <img src="public/img/craft_ideas.webp" data-face="0"
+                 alt="" width="512" height="512" decoding="async">
+            <img src="public/img/pixels_move.webp" data-face="1"
+                 alt="" width="512" height="512" decoding="async">
+            <img src="public/img/capture_moments.webp" data-face="2"
+                 alt="" width="512" height="512" decoding="async">
+          </span>
+        </div>
+        <p class="sx-hero-sub">Ten years designing. Most of it for products people
+          open when they want to be entertained. Lately I build them too, with
+          Claude Code. The rest of the time I'm the audience.<span class="sx-flourish" aria-hidden="true">
+            <svg viewBox="0 0 109 29" fill="none" preserveAspectRatio="none">
+              <!-- Drawn on once the sub has arrived, and only once: a mark that
+                   redraws itself on every rotation would be a tic. -->
+              <path d="M2 20C18 6 34 25 51 12 66 1 82 22 107 8"
+                    stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </span></p>
+      </div>
+
+      <button class="sx-stamp" id="sx-to-work" type="button" aria-label="Go to the work">
+        <svg class="sx-stamp-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <defs><path id="sx-ring" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs>
+          <text font-size="9.4" letter-spacing="2.5">
+            <textPath href="#sx-ring">SELECTED WORK · SCROLL DOWN · SELECTED WORK · </textPath>
+          </text>
+        </svg>
+        <span class="sx-stamp-dot" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" stroke="currentColor"
+                  stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       Everything from the black frame to the pull-out. Styles live in
+       assets/css/sections.css, behaviour in assets/js/sections.js —
+       the hero's scrub engine below is untouched by all of it.
+       =================================================================== -->
+  <div id="sx" class="sx">
+
+  <!-- ---------- 1 · THE BOOT ----------
+       No background: the black you are reading against is the dive's last
+       frame, still on screen behind this section. -->
+
+  <!-- ---------- 2 · WORK ---------- -->
+  <section id="sx-work">
+    <div class="sx-wrap">
+
+      <!-- ---------- THE MARQUEE ----------
+           Centred, and the only centred heading below the hero. That is what
+           makes it read as a marquee over a cabinet rather than as another
+           section label: the two marks are lit, the wordmark is not, and the
+           card below sits in the light they cast.
+
+           The marks are one file mirrored, so the pair stays symmetrical at
+           every width instead of two files drifting apart. -->
+      <header class="sx-feat-head" data-reveal>
+        <img class="sx-feat-pix sx-feat-pix-l" src="public/img/featured_pixels.svg" alt=""
+             width="58" height="87" decoding="async" aria-hidden="true">
+        <h2 class="sx-feat-title">Featured Work</h2>
+        <img class="sx-feat-pix sx-feat-pix-r" src="public/img/featured_pixels.svg" alt=""
+             width="58" height="87" decoding="async" aria-hidden="true">
+      </header>
+
+      <!-- ---------- THE FEATURED CARDS ----------
+           Three projects, one card design, stacked in Z. Every card is the same
+           two panels — 928 : 501 with a 14px gap inside a 12px margin, the
+           Figma's own numbers held as grid fractions — and only the content
+           changes between them.
+
+           The stack is the section's whole interaction, which is why the cards
+           carry no [data-reveal] of their own. A reveal writes a transform, the
+           recession writes a transform, and the recession has to MEASURE an
+           untransformed box to know how far the next card has come. Two systems
+           on one element would have fought over both.
+
+           That measurement is also why the transform lives on .sx-feat-3d and
+           not on .sx-feat: the article stays untransformed so its sticky rect
+           reads true, and the child does the moving.
+           ------------------------------------------------------------------ -->
+      <div class="sx-feat-stack" id="sx-feat-stack">
+      <!-- Order (brief C6): Hitman Cricket, UPI Motion, Airtel Gaming — made
+           with AI, then the bridge piece, then made by hand. My own product, so
+           it leads. The only card whose View is a link: its case study is the
+           first page under /work/ that exists. -->
+      <article class="sx-feat">
+        <div class="sx-feat-3d">
+          <span class="sx-feat-bloom" aria-hidden="true"></span>
+
+          <div class="sx-feat-shell">
+
+            <div class="sx-feat-cover" data-tile data-art="pending"
+                 data-empty="Key visual — Hitman Cricket&#10;three phones">
+              <img class="sx-feat-art" src="public/img/hitman/cover-card.webp"
+                   alt="" width="1856" height="1436" decoding="async" loading="lazy">
+              <span class="sx-feat-scrim" aria-hidden="true"></span>
+              <div class="sx-feat-cover-foot">
+                <span class="sx-feat-logo" data-art="pending" style="--sx-logo-h:96">
+                  <img src="public/img/hitman/title.webp" alt="Hitman Cricket"
+                       width="1100" height="399" decoding="async">
+                  <b class="sx-feat-logo-fb">Hitman <i>CRICKET</i></b>
+                </span>
+                <p class="sx-feat-claim">A cricket game I designed, built and shipped on my own.</p>
+              </div>
+            </div>
+
+            <div class="sx-feat-side" data-tile>
+              <p class="sx-mono sx-feat-kicker">My own product · 0 → 1</p>
+
+              <p class="sx-feat-body">A two-minute cricket game for the phone browser that grew into three modes, rival matches with friends and a 3D dressing room. Designed in Figma, built with Claude Code, and shipped with no sign-up &mdash; which made identity the hardest problem in it.</p>
+
+              <p class="sx-feat-note">479 players, and a third of play-days come
+                from players on their 11th day or later.</p>
+
+              <!-- The provenance tag (brief A1) takes the Year row's place: it
+                   carries the year itself, so the card states it once. -->
+              <dl class="sx-feat-facts">
+                <div class="sx-feat-prov"><dt>Made</dt><dd><span class="sx-prov" data-prov="directed"><i class="sx-prov-pip" aria-hidden="true"><b></b><b></b><b></b></i><span class="sx-prov-l">Directed, built with AI</span><span class="sx-prov-y">2026</span></span></dd></div>
+                <div><dt>Role</dt><dd>Solo</dd></div>
+                <div><dt>Case studies</dt><dd>7</dd></div>
+                <!-- C11, BLOCKED: this card lists three ready studies, the
+                     overview says five. Both change once Shashank says which are
+                     final. -->
+                <div><dt>Ready</dt><dd>Dressing Room, The batter, User profiles <span class="sx-pending sx-pending--s" data-pending="C11">count to confirm</span></dd></div>
+              </dl>
+              <!-- A3, BLOCKED: the 3-5 minute workflow clip (Claude's first pass,
+                   the correction, the phone test) goes in a slot straight after
+                   this card, with a poster frame, once it is recorded. -->
+              <p class="sx-feat-pending"><span class="sx-pending sx-pending--s" data-pending="A3">workflow clip, 3&ndash;5 min, recorded on Hitman Cricket files</span></p>
+
+              <a class="sx-feat-view" href="work/hitman-cricket/">
+                <span class="sx-cta-l">View</span>
+                <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+                  <path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor"
+                        stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <article class="sx-feat">
+        <div class="sx-feat-3d">
+          <span class="sx-feat-bloom" aria-hidden="true"></span>
+
+          <div class="sx-feat-shell">
+
+            <div class="sx-feat-cover" data-tile data-art="pending"
+                 data-empty="Key visual — Airtel UPI&#10;payment-confirmation motion">
+              <img class="sx-feat-art" src="public/img/airtel_upi_cover.webp"
+                   alt="" width="928" height="718" decoding="async" loading="lazy">
+              <span class="sx-feat-scrim" aria-hidden="true"></span>
+              <div class="sx-feat-cover-foot">
+                <span class="sx-feat-logo" data-art="pending" style="--sx-logo-h:38">
+                  <img src="public/img/airtel_logo.svg" alt="Airtel"
+                       width="145" height="38" decoding="async">
+                  <b class="sx-feat-logo-fb">airtel</b>
+                </span>
+                <p class="sx-feat-claim">Speed Over Silence: Designing Motion for Airtel&rsquo;s UPI Payment Flow</p>
+              </div>
+            </div>
+
+            <div class="sx-feat-side" data-tile>
+              <p class="sx-mono sx-feat-kicker">Motion interaction</p>
+
+              <p class="sx-feat-body">The network decides how long a UPI payment takes. So the animation can resolve to success at any frame and never stalls. Ten directions explored, one chosen: a road of faux-3D coins.</p>
+
+              <dl class="sx-feat-facts">
+                <!-- C7, BLOCKED: the year and role here were copied from the
+                     Gaming card (2021-2023, Sr. PD); Experience places this work
+                     in the 2024 motion pod. Both wait for Shashank. -->
+                <div class="sx-feat-prov"><dt>Made</dt><dd><span class="sx-prov" data-prov="hybrid"><i class="sx-prov-pip" aria-hidden="true"><b></b><b></b><b></b></i><span class="sx-prov-l">Designed by hand, prototyped with AI</span><span class="sx-prov-y sx-pending sx-pending--s" data-pending="C7">year</span></span></dd></div>
+                <div><dt>Role</dt><dd><span class="sx-pending sx-pending--s" data-pending="C7">role</span></dd></div>
+              </dl>
+
+              <!-- Client work under NDA: View opens the password gate rather
+                   than the page. See the gate's markup at the foot of <body>. -->
+              <p class="sx-feat-nda"><svg class="sx-lock" width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 6V4.3a2.6 2.6 0 0 1 5.2 0V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Under NDA · password protected</p>
+              <button class="sx-feat-view" type="button" data-nda="upi-motion" data-nda-title="UPI Motion Interaction"
+                      aria-haspopup="dialog">
+                <span class="sx-cta-l">View</span>
+                <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+                  <path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor"
+                        stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </article>
+      <article class="sx-feat">
+        <div class="sx-feat-3d">
+          <span class="sx-feat-bloom" aria-hidden="true"></span>
+
+          <div class="sx-feat-shell">
+
+            <div class="sx-feat-cover" data-tile data-art="pending"
+                 data-empty="Key visual — Airtel Gaming&#10;three shipped surfaces">
+              <img class="sx-feat-art" src="public/img/airtel_gaming_cover.webp"
+                   alt="" width="928" height="718" decoding="async" loading="lazy">
+              <span class="sx-feat-scrim" aria-hidden="true"></span>
+              <div class="sx-feat-cover-foot">
+                <span class="sx-feat-logo" data-art="pending" style="--sx-logo-h:67">
+                  <img src="public/img/airtel_gaming_logo.svg" alt="Airtel Gaming"
+                       width="191" height="67" decoding="async">
+                  <b class="sx-feat-logo-fb">airtel <i>GAMING</i></b>
+                </span>
+                <p class="sx-feat-claim">A live game-streaming platform built for gamers and aspiring streamers.</p>
+              </div>
+            </div>
+
+            <div class="sx-feat-side" data-tile>
+              <p class="sx-mono sx-feat-kicker">0 → 1 product</p>
+
+              <p class="sx-feat-body">Airtel Gaming connected gamers with live gameplay and emerging streamers. Users could discover and engage with live streams, while aspiring creators could stream their gameplay, connect with viewers, and build an audience of their own.</p>
+
+              <p class="sx-feat-note">Designed by hand in 2021&ndash;22, every screen and every state. Airtel shut it down in 2023; its design language still runs in Xstream and Wynk.</p>
+
+              <dl class="sx-feat-facts">
+                <div class="sx-feat-prov"><dt>Made</dt><dd><span class="sx-prov" data-prov="hand"><i class="sx-prov-pip" aria-hidden="true"><b></b><b></b><b></b></i><span class="sx-prov-l">Made by hand</span><span class="sx-prov-y">2021&ndash;23</span></span></dd></div>
+                <div><dt>Role</dt><dd>Sr. PD</dd></div>
+              </dl>
+
+              <!-- Client work under NDA: View opens the password gate rather
+                   than the page. See the gate's markup at the foot of <body>. -->
+              <p class="sx-feat-nda"><svg class="sx-lock" width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 6V4.3a2.6 2.6 0 0 1 5.2 0V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Under NDA · password protected</p>
+              <button class="sx-feat-view" type="button" data-nda="airtel-gaming" data-nda-title="Airtel Gaming"
+                      aria-haspopup="dialog">
+                <span class="sx-cta-l">View</span>
+                <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+                  <path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor"
+                        stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </article>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ---------- 2b · MORE STORIES ----------
+       The counterpart to the stack above. Featured Work is one card at a time,
+       held in depth; this is everything at once, laid flat — four smaller
+       projects on one shelf, which is the only honest way to show work that
+       never earned a full case study.
+
+       Four cards, three column widths, two rows: the tall card holds the left
+       edge for the whole block and the other three assemble against it. The
+       proportions are the Figma's own (489 / 488 / 412 on 1461, rows 274 and
+       442, 36 between), held as fractions of the grid's own width so the whole
+       bento scales as one object instead of being redrawn per breakpoint.
+       ------------------------------------------------------------------ */ -->
+  <section id="sx-stories">
+    <!-- The cone hangs off the SECTION, not off the wrap: in the design it
+         runs past the right edge of the frame itself, and the wrap stops well
+         short of that on a wide screen. Measured in vw for the same reason —
+         it is placed against the window, and the section clips what leaves. -->
+    <span class="sx-st-cone-hold" id="sx-st-cone" aria-hidden="true"><img
+      class="sx-st-cone" src="public/img/conical_green.svg"
+      alt="" width="272" height="266" decoding="async"></span>
+
+    <div class="sx-wrap">
+
+      <header class="sx-st-head" data-reveal>
+        <h2 class="sx-st-h2">More Stories</h2>
+      </header>
+
+      <!-- The shelf exists so the grid can measure itself. An element is never
+           its own container query container, so the row heights and the gap —
+           which are fractions of the grid's WIDTH — have to be read off a
+           parent, or they silently resolve against the viewport instead. -->
+      <div class="sx-st-shelf">
+        <span class="sx-st-bloom" aria-hidden="true"></span>
+        <div class="sx-st-grid" id="sx-st-grid">
+
+        <!-- Two boxes per card, for the same reason the featured cards have
+             two: the scroll assembly writes a transform on .sx-st and the
+             pointer writes another on .sx-st-lift. One element cannot hold
+             both — whichever wrote last would erase the other. -->
+        <article class="sx-st sx-st--coins" data-st>
+          <div class="sx-st-lift">
+            <!-- The whole card opens the NDA gate; the tag says why. -->
+            <button class="sx-st-nda" type="button" data-nda="airtel-coins" data-nda-title="Airtel Coins"
+                    aria-haspopup="dialog" aria-label="Airtel Coins, under NDA: unlock to view">
+              <span class="sx-nda-tag"><svg class="sx-lock" width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 6V4.3a2.6 2.6 0 0 1 5.2 0V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>NDA</span>
+            </button>
+            <span class="sx-st-art" data-art="pending"
+                  data-empty="Airtel Coins&#10;interaction render">
+              <img src="public/img/stories_airtel_coins.webp" alt=""
+                   width="978" height="1504" decoding="async" loading="lazy">
+            </span>
+            <div class="sx-st-copy">
+              <!-- A1 + C10, BLOCKED: tag and year, and what Airtel allows as a public teaser. -->
+              <p class="sx-st-prov"><span class="sx-pending sx-pending--s" data-pending="A1 C10">tag, year, public teaser</span></p>
+              <p class="sx-st-kicker">Airtel Coins</p>
+              <h3 class="sx-st-title">Interaction</h3>
+            </div>
+          </div>
+        </article>
+
+        <article class="sx-st sx-st--iptv" data-st>
+          <div class="sx-st-lift">
+            <!-- The whole card opens the NDA gate; the tag says why. -->
+            <button class="sx-st-nda" type="button" data-nda="self-serve-iptv" data-nda-title="Self-Serve IPTV"
+                    aria-haspopup="dialog" aria-label="Self-Serve IPTV, under NDA: unlock to view">
+              <span class="sx-nda-tag"><svg class="sx-lock" width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 6V4.3a2.6 2.6 0 0 1 5.2 0V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>NDA</span>
+            </button>
+            <span class="sx-st-art" data-art="pending"
+                  data-empty="Self-Serve IPTV&#10;set-top box render">
+              <img src="public/img/stories_iptv_selfserve.webp" alt=""
+                   width="1872" height="548" decoding="async" loading="lazy">
+            </span>
+            <div class="sx-st-copy">
+              <!-- A1 + C10, BLOCKED: tag and year, and what Airtel allows as a public teaser. -->
+              <p class="sx-st-prov"><span class="sx-pending sx-pending--s" data-pending="A1 C10">tag, year, public teaser</span></p>
+              <h3 class="sx-st-title">Self-Serve IPTV</h3>
+              <p class="sx-st-sub">Reducing SR tickets via self serve experience</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="sx-st sx-st--wynk" data-st>
+          <div class="sx-st-lift">
+            <!-- The whole card opens the NDA gate; the tag says why. -->
+            <button class="sx-st-nda" type="button" data-nda="wynk-rewind" data-nda-title="Wynk Rewind"
+                    aria-haspopup="dialog" aria-label="Wynk Rewind, under NDA: unlock to view">
+              <span class="sx-nda-tag"><svg class="sx-lock" width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 6V4.3a2.6 2.6 0 0 1 5.2 0V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>NDA</span>
+            </button>
+            <span class="sx-st-art" data-art="pending"
+                  data-empty="Wynk Rewind&#10;2021 numerals">
+              <img src="public/img/stories_wynk_rewind.webp" alt=""
+                   width="976" height="884" decoding="async" loading="lazy">
+            </span>
+            <div class="sx-st-copy">
+              <!-- A1 + C10, BLOCKED: tag and year, and what Airtel allows as a public teaser. -->
+              <p class="sx-st-prov"><span class="sx-pending sx-pending--s" data-pending="A1 C10">tag, year, public teaser</span></p>
+              <h3 class="sx-st-title">Wynk<br>Rewind</h3>
+            </div>
+          </div>
+        </article>
+
+        <article class="sx-st sx-st--parental" data-st>
+          <div class="sx-st-lift">
+            <!-- The whole card opens the NDA gate; the tag says why. -->
+            <button class="sx-st-nda" type="button" data-nda="parental-controls" data-nda-title="Parental Controls"
+                    aria-haspopup="dialog" aria-label="Parental Controls, under NDA: unlock to view">
+              <span class="sx-nda-tag"><svg class="sx-lock" width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 6V4.3a2.6 2.6 0 0 1 5.2 0V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>NDA</span>
+            </button>
+            <span class="sx-st-art" data-art="pending"
+                  data-empty="Parental Controls&#10;set-top box render">
+              <img src="public/img/stories_parental_controls.webp" alt=""
+                   width="824" height="884" decoding="async" loading="lazy">
+            </span>
+            <div class="sx-st-copy">
+              <!-- A1 + C10, BLOCKED: tag and year, and what Airtel allows as a public teaser. -->
+              <p class="sx-st-prov"><span class="sx-pending sx-pending--s" data-pending="A1 C10">tag, year, public teaser</span></p>
+              <p class="sx-st-kicker sx-st-kicker--lg">Parental</p>
+              <h3 class="sx-st-title">Controls</h3>
+            </div>
+          </div>
+        </article>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 3 · ARCHIVE ----------
+       The only crowded moment on the site, and the density is doing a job:
+       framed as "the rest of it", ten years of output reads as catalogue depth
+       rather than clutter. -->
+  <!-- ---------- 4 · THINGS THAT MOVE ----------
+       Every section above this one assembles out of stillness and then stops:
+       the hero arrives, the stack parks, the shelf lands. This one is the
+       inversion, and the inversion is the point — you meet it ALREADY RUNNING
+       and it decelerates into legibility as you arrive. A reel does not build
+       itself; it spins up, and you catch it at speed.
+
+       It is also the only section on the page about time rather than about
+       space. The hero dives into a screen; this is the screen finally playing
+       what is on it.
+       -------------------------------------------------------------------- -->
+  <section id="sx-move">
+    <div class="sx-wrap sx-mv-lede">
+      <header class="sx-mv-head" data-reveal>
+        <p class="sx-mono">The moving half</p>
+        <h2 class="sx-mv-title">Things that <em class="sx-mv-kin"><span>m</span><span>o</span><span>v</span><span>e</span></em></h2>
+        <!-- The hero's ledge again, mirrored the same way it is up there, so
+             the two corners of the page rhyme rather than repeat. -->
+        <img class="sx-mv-ledge" src="public/img/right_side_ledge.svg" alt=""
+             width="219" height="370" decoding="async" aria-hidden="true">
+        <p class="sx-lede">Keyed by hand, frame by frame. The AI came later. The eye came from here.</p>
+      </header>
+      <!-- Two sheets, one window, a layer each. The box clips to a single cell
+           and the sheet behind it steps; data-pose says which LAYER is visible,
+           never which file to go and fetch. Vibing is the resting state, the
+           moonwalk is a one-shot it returns from. Frame 0 of the vibe is a
+           standing pose, so with no script the character is simply standing
+           there. -->
+      <!-- One group: the light, the plinth it falls on, and the character
+           standing on it. Grouped so "attached to the right edge" is one
+           number on the group rather than three that have to agree. -->
+      <div class="sx-mv-stand">
+        <span class="sx-mv-bloom" aria-hidden="true"></span>
+        <span class="sx-mv-glow" aria-hidden="true"></span>
+        <span class="sx-mv-stage" aria-hidden="true"></span>
+        <!-- One layer per sheet, both permanently declared, because the pose
+             must never be the thing that asks for a file. Swapping
+             background-image on hover sent the browser back to the network for
+             the 470KB walk sheet at the exact moment it was needed, and the
+             character painted nothing until it landed. The pose now only
+             decides which of these two is visible. -->
+        <button class="sx-mv-mascot" id="sx-mv-mascot" type="button"
+                data-pose="vibe" aria-label="Make the mascot dance">
+          <span class="sx-mv-sheet" data-sheet="vibe" aria-hidden="true"></span>
+          <span class="sx-mv-sheet" data-sheet="walk" aria-hidden="true"></span>
+        </button>
+        <!-- What it is vibing TO. Empty in the markup: every note is spawned,
+             flown and thrown away by script, because the whole point is that
+             there is never a fixed number of them in a fixed place. A
+             zero-sized anchor on the head is all the stylesheet needs. -->
+        <span class="sx-mv-notes" id="sx-mv-notes" aria-hidden="true"></span>
+      </div>
+    </div>
+
+      <div class="sx-reel" id="sx-reel" data-reveal>
+        <div class="sx-reel-strip">
+          <div class="sx-reel-run">
+            <figure class="sx-cel" style="--sx-cel-ar: 1920 / 1080">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/wynk_full_jazz.mp4"
+                      data-at="7.0"
+                      data-title="Wynk Music 2.0"
+                      data-tag="Product Video"
+                      aria-label="Play Wynk Music 2.0 — Product Video">
+                <img src="public/video/motion/wynk_full_jazz_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Wynk Music 2.0</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 2160 / 3840">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/spinny_spinwheel.mp4"
+                      data-at="3.5"
+                      data-title="Spinny Spin Wheel"
+                      data-tag="Product Video"
+                      aria-label="Play Spinny Spin Wheel — Product Video">
+                <img src="public/video/motion/spinny_spinwheel_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Spinny Spin Wheel</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1920 / 1080">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/airtel_gaming.mp4"
+                      data-at="5.5"
+                      data-title="Airtel Gaming"
+                      data-tag="Product Video"
+                      aria-label="Play Airtel Gaming — Product Video">
+                <img src="public/video/motion/airtel_gaming_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Airtel Gaming</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1080 / 1920">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/ht_on_thanks.mp4"
+                      data-at="2.6"
+                      data-title="Hellotunes on Thanks"
+                      data-tag="Product Video"
+                      aria-label="Play Hellotunes on Thanks — Product Video">
+                <img src="public/video/motion/ht_on_thanks_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Hellotunes on Thanks</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 2400 / 1080">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/new_chats_prototype.mp4"
+                      data-at="0.8"
+                      data-title="Live Stream New Chat Alert"
+                      data-tag="UI Interaction"
+                      aria-label="Play Live Stream New Chat Alert — UI Interaction">
+                <img src="public/video/motion/new_chats_prototype_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Live Stream New Chat Alert</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 2160 / 3840">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/spinny_dec_dhamaal.mp4"
+                      data-at="3.7"
+                      data-title="Spinny Dec Dhamaal"
+                      data-tag="Product Video"
+                      aria-label="Play Spinny Dec Dhamaal — Product Video">
+                <img src="public/video/motion/spinny_dec_dhamaal_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Spinny Dec Dhamaal</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 832 / 464">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/thanks_app_reimagined.mp4"
+                      data-at="6.8"
+                      data-title="Thanks App Reimagined"
+                      data-tag="Product Video"
+                      aria-label="Play Thanks App Reimagined — Product Video">
+                <img src="public/video/motion/thanks_app_reimagined_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Thanks App Reimagined</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1280 / 2560">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/wynk_2021_rewind.mp4"
+                      data-at="9.9"
+                      data-title="Wynk Rewind 2021"
+                      data-tag="UI Interaction"
+                      aria-label="Play Wynk Rewind 2021 — UI Interaction">
+                <img src="public/video/motion/wynk_2021_rewind_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Wynk Rewind 2021</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1124 / 2436">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/wynk_plan_exploration.mp4"
+                      data-at="0.8"
+                      data-title="Wynk Plans"
+                      data-tag="UI Interaction"
+                      aria-label="Play Wynk Plans — UI Interaction">
+                <img src="public/video/motion/wynk_plan_exploration_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Wynk Plans</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1600 / 1200">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/winner_announce_interaction.mp4"
+                      data-at="0.6"
+                      data-title="Gamezop Winner Reveal"
+                      data-tag="UI Interaction"
+                      aria-label="Play Gamezop Winner Reveal — UI Interaction">
+                <img src="public/video/motion/winner_announce_interaction_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Gamezop Winner Reveal</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1080 / 1920">
+              <button class="sx-cel-plate" type="button"
+                      data-video="public/video/motion/ht_success.mp4"
+                      data-at="0.4"
+                      data-title="Hellotunes Success"
+                      data-tag="UI Animation"
+                      aria-label="Play Hellotunes Success — UI Animation">
+                <img src="public/video/motion/ht_success_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Hellotunes Success</span><span class="sx-cel-tag">UI Animation</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+          </div>
+          <div class="sx-reel-run" aria-hidden="true">
+            <figure class="sx-cel" style="--sx-cel-ar: 1920 / 1080">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/wynk_full_jazz.mp4"
+                      data-at="7.0"
+                      data-title="Wynk Music 2.0"
+                      data-tag="Product Video"
+                      aria-label="Play Wynk Music 2.0 — Product Video">
+                <img src="public/video/motion/wynk_full_jazz_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Wynk Music 2.0</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 2160 / 3840">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/spinny_spinwheel.mp4"
+                      data-at="3.5"
+                      data-title="Spinny Spin Wheel"
+                      data-tag="Product Video"
+                      aria-label="Play Spinny Spin Wheel — Product Video">
+                <img src="public/video/motion/spinny_spinwheel_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Spinny Spin Wheel</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1920 / 1080">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/airtel_gaming.mp4"
+                      data-at="5.5"
+                      data-title="Airtel Gaming"
+                      data-tag="Product Video"
+                      aria-label="Play Airtel Gaming — Product Video">
+                <img src="public/video/motion/airtel_gaming_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Airtel Gaming</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1080 / 1920">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/ht_on_thanks.mp4"
+                      data-at="2.6"
+                      data-title="Hellotunes on Thanks"
+                      data-tag="Product Video"
+                      aria-label="Play Hellotunes on Thanks — Product Video">
+                <img src="public/video/motion/ht_on_thanks_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Hellotunes on Thanks</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 2400 / 1080">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/new_chats_prototype.mp4"
+                      data-at="0.8"
+                      data-title="Live Stream New Chat Alert"
+                      data-tag="UI Interaction"
+                      aria-label="Play Live Stream New Chat Alert — UI Interaction">
+                <img src="public/video/motion/new_chats_prototype_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Live Stream New Chat Alert</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 2160 / 3840">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/spinny_dec_dhamaal.mp4"
+                      data-at="3.7"
+                      data-title="Spinny Dec Dhamaal"
+                      data-tag="Product Video"
+                      aria-label="Play Spinny Dec Dhamaal — Product Video">
+                <img src="public/video/motion/spinny_dec_dhamaal_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Spinny Dec Dhamaal</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 832 / 464">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/thanks_app_reimagined.mp4"
+                      data-at="6.8"
+                      data-title="Thanks App Reimagined"
+                      data-tag="Product Video"
+                      aria-label="Play Thanks App Reimagined — Product Video">
+                <img src="public/video/motion/thanks_app_reimagined_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Thanks App Reimagined</span><span class="sx-cel-tag">Product Video</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1280 / 2560">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/wynk_2021_rewind.mp4"
+                      data-at="9.9"
+                      data-title="Wynk Rewind 2021"
+                      data-tag="UI Interaction"
+                      aria-label="Play Wynk Rewind 2021 — UI Interaction">
+                <img src="public/video/motion/wynk_2021_rewind_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Wynk Rewind 2021</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1124 / 2436">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/wynk_plan_exploration.mp4"
+                      data-at="0.8"
+                      data-title="Wynk Plans"
+                      data-tag="UI Interaction"
+                      aria-label="Play Wynk Plans — UI Interaction">
+                <img src="public/video/motion/wynk_plan_exploration_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Wynk Plans</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1600 / 1200">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/winner_announce_interaction.mp4"
+                      data-at="0.6"
+                      data-title="Gamezop Winner Reveal"
+                      data-tag="UI Interaction"
+                      aria-label="Play Gamezop Winner Reveal — UI Interaction">
+                <img src="public/video/motion/winner_announce_interaction_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Gamezop Winner Reveal</span><span class="sx-cel-tag">UI Interaction</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+            <figure class="sx-cel" style="--sx-cel-ar: 1080 / 1920">
+              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
+                      data-video="public/video/motion/ht_success.mp4"
+                      data-at="0.4"
+                      data-title="Hellotunes Success"
+                      data-tag="UI Animation"
+                      aria-label="Play Hellotunes Success — UI Animation">
+                <img src="public/video/motion/ht_success_poster.webp" alt="" loading="lazy" decoding="async">
+                <span class="sx-cel-play" aria-hidden="true"></span>
+                <span class="sx-sheen"></span>
+              </button>
+              <figcaption><span class="sx-cel-name">Hellotunes Success</span><span class="sx-cel-tag">UI Animation</span><span class="sx-pending sx-pending--s" data-pending="C14">tag + year</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+    <div class="sx-wrap sx-mv-foot">
+      <!-- The pause button is gone; the strip itself is the control now. Hover
+           holds it, drag throws it, the wheel scrubs it — so what used to be a
+           labelled widget under the reel is a line of text saying where the
+           controls actually are. -->
+      <p class="sx-mv-count"><span id="sx-mv-n">11</span> pieces &middot; portrait and landscape
+      &middot; <span class="sx-mv-how">drag or scroll to browse</span></p>
+    </div>
+  </section>
+
+  <!-- ---------- 5 · BUILT WITH CLAUDE CODE ----------
+       The one section on the page that is not the machine's ground, and the
+       break is the point: everything above is a portfolio being shown to you,
+       this is the part that was PLAYED. So it is a level — a pixel sky with a
+       crenellated ceiling, clouds at three depths, a crew walking a platform,
+       and a crab patrolling the floor.
+
+       It is white, and it was built against a green alternative for a while so
+       the two could be judged side by side on the real page. White won; the
+       green values, the data-cc-theme attribute and the switch that flipped
+       between them are all gone. What stayed is the mechanism underneath — the
+       masked assets still take their colour from tokens, which is one place to
+       change a palette rather than six files to re-export.
+       -------------------------------------------------------------------- */
+  -->
+  <section id="sx-cc">
+    <!-- The ceiling. Sits above the section's own box so the teeth bite up
+         into the dark of Things That Move. -->
+    <span class="cc-edge cc-edge--top" aria-hidden="true"></span>
+
+    <!-- Three depths. The far clouds barely move, the near ones drift a long
+         way — which is the whole of a side-scroller's sense of distance. -->
+    <div class="cc-sky" aria-hidden="true">
+      <!-- Placed around the furniture, not on top of it: the wordmark owns the
+           left third and the crew owns the right, so the sky lives in the band
+           above them both and in the gap between them. A cloud behind black
+           pixel letters reads as a rendering fault rather than as weather. -->
+      <span class="cc-cloud" style="--cx:2%;  --cy:5%;  --cs:.5;  --cd:.16"></span>
+      <span class="cc-cloud" style="--cx:40%; --cy:9%;  --cs:.45; --cd:.12"></span>
+      <span class="cc-cloud" style="--cx:63%; --cy:3%;  --cs:.55; --cd:.26"></span>
+      <span class="cc-cloud" style="--cx:76%; --cy:36%; --cs:.7;  --cd:.45"></span>
+      <span class="cc-cloud" style="--cx:50%; --cy:29%; --cs:.95; --cd:.34"></span>
+    </div>
+
+    <div class="sx-wrap cc-head">
+      <div class="cc-title" data-reveal>
+        <p class="cc-kicker">Built with</p>
+        <!-- The wordmark is artwork, so the text lives in the heading for
+             anything that cannot see it and the picture is decoration. -->
+        <h2 class="cc-word"><span class="cc-word-art" aria-hidden="true"></span>Claude Code</h2>
+        <p class="cc-sub">Designed in Figma, built with Claude Code, live on the internet.</p>
+      </div>
+
+      <div class="cc-stage" aria-hidden="true">
+        <img class="cc-ledge" src="public/img/green_trio_ledge.svg" alt=""
+             width="739" height="368" decoding="async" loading="lazy">
+        <img class="cc-crew" src="public/img/mascot_meme.webp" alt=""
+             width="813" height="542" loading="lazy" decoding="async">
+      </div>
+    </div>
+
+    <!-- A rail rather than a row, because there are few of these today and
+         there will be more. Native scroll with snap points: it is a carousel at
+         any length, it works on touch and with a keyboard, and adding a card is
+         adding a card. -->
+    <div class="cc-rail" id="cc-rail">
+      <ul class="cc-track">
+        <li class="cc-card" data-reveal>
+          <!-- The one card here that has somewhere to go. It leaves the page,
+               so it opens in its own tab: this section sits two thirds of the
+               way down a long scroll-scrubbed document, and sending a reader
+               away from it means sending them back through all of that to
+               return. rel is the pair that goes with target — noopener so the
+               opened page cannot reach back through window.opener, noreferrer
+               for the browsers that still want it said separately. -->
+          <a class="cc-card-in" href="https://upbusdriver.wtf/"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="upbusdriver.wtf — a jukebox that plays bollywood 90s bangers (opens in a new tab)">
+            <span class="cc-shot">
+              <img src="public/img/uproadways.webp" alt="upbusdriver.wtf screenshot"
+                   width="1200" height="630" loading="lazy" decoding="async">
+            </span>
+            <span class="cc-meta">
+              <span class="cc-name">upbusdriver.wtf</span>
+              <span class="cc-desc">A jukebox that plays bollywood 90s bangers</span>
+              <span class="sx-prov" data-prov="directed"><i class="sx-prov-pip" aria-hidden="true"><b></b><b></b><b></b></i><span class="sx-prov-l">Directed, built with AI</span><span class="sx-prov-y sx-pending sx-pending--s" data-pending="year">year</span></span>
+            </span>
+          </a>
+        </li>
+        <!-- A4, BLOCKED: the projects that replace the old Rive game card. Each needs a live URL,
+             one real number and one line on a decision before it goes up. -->
+        <li class="cc-card cc-card--pending">
+          <div class="cc-card-in">
+            <span class="cc-shot"></span>
+            <span class="cc-meta">
+              <span class="sx-pending sx-pending--s" data-pending="A4">next project: live URL, one real number, one decision</span>
+            </span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- The floor, and the thing that walks it. -->
+    <span class="cc-crab" aria-hidden="true"></span>
+    <span class="cc-edge cc-edge--bottom" aria-hidden="true"></span>
+  </section>
+
+  <!-- The seam down out of the level and into Experience. Holds black through
+       the stretch the green floor's teeth reach into, then settles onto the
+       page's own ground. -->
+  <div class="sx-seam-exp" aria-hidden="true"></div>
+
+  <!-- ---------- 4 · EXPERIENCE ----------
+       The career as one rail, and the character as the thing travelling it.
+
+       The old version of this section drew the career as a rig levelling up —
+       kit accumulating on a desk. These four renders say something better and
+       truer: at each stop he is a DIFFERENT PERSON. A student in a plaid shirt,
+       a commuter with a laptop under one arm, a flying thing in a spider hoodie,
+       and finally someone who just walks. The character IS the timeline, so the
+       page spends its boldness on him changing and keeps the rail beside him
+       quiet.
+
+       The rail is not decoration and it is not evenly divided. Five years of
+       Airtel carrying five stints inside it, then three short stops — so the
+       Airtel segment is long and subdivided, and the rest are short and
+       single. The shape of the rail is the shape of the CV.
+
+       Newest first: the job he is in now leads, on a card of its own, and the
+       rail walks back from there. -->
+  <section id="sx-exp">
+    <div class="sx-wrap">
+      <header class="sx-sec-head" data-reveal>
+        <p class="sx-mono">Experience · now ← 2016</p>
+        <!-- Two lines, two weights, and the break is structural rather than a
+             <br>: the lines say different kinds of thing, so each one gets an
+             element and the weight is a property of the line rather than a
+             flourish inside it. Regular states the lack, Bold answers it.
+
+             Nothing punctuates the break — no dash, no colon — because the jump
+             from Regular to Bold already is the punctuation. -->
+        <h2 class="sx-serif sx-xp-title">
+          <span class="sx-xp-t1">No design degree</span>
+          <span class="sx-xp-t2">10 years anyway</span>
+        </h2>
+        <p class="sx-lede" style="margin-top:1rem">Ten years, four places, one line through them:
+        execution, then ownership, then a nought-to-one, then a practice of my own.</p>
+      </header>
+
+      <!-- The hero's right_side_ledge, in its own orientation this time. Things
+           That Move mirrors it to the left corner; here it sits right, where
+           the hero puts it, so the two reads as the same object appearing twice
+           rather than as two ornaments. -->
+      <img class="sx-xp-ledge" src="public/img/right_side_ledge.svg" alt=""
+           width="163" height="335" decoding="async" aria-hidden="true">
+
+      <div class="sx-xp-layout">
+
+        <!-- ---- the stage ----
+             Sticky, and reserved at a fixed aspect ratio so it cannot change
+             height as the character changes. A stage that resizes mid-scroll
+             drags the sticky column with it, which is the one thing guaranteed
+             to make a scroll-driven section feel broken.
+
+             Two sprite layers, never one. The character swaps by CROSS-WIPING
+             between two layers that are both already painted — the same rule
+             the mascot over in Things That Move had to learn the hard way: a
+             pose must never be the thing that asks for a file. -->
+        <!-- Hidden from assistive tech on purpose: every fact on this card —
+             company, years, where it sits in the run — is real text in the rail
+             beside it, so announcing it twice is noise, not access. The shape
+             verb used to live only here; it has moved into the rail so nothing
+             is lost by hiding this. -->
+        <aside class="sx-xp-stage" id="sx-xp-stage" aria-hidden="true">
+          <div class="sx-xp-card" data-current>
+
+            <!-- The light he stands in, and it sits OUTSIDE the frame on
+                 purpose. The frame clips — the re-render's bar has to end
+                 somewhere — so a bloom inside it could never be wider than the
+                 character's own box, which is exactly why it read as a hot spot
+                 behind him rather than as a room he is lit in. Out here it can
+                 spread past him. -->
+            <span class="sx-xp-glow" aria-hidden="true"></span>
+
+            <div class="sx-xp-frame">
+              <div class="sx-xp-reel" id="sx-xp-reel">
+                <span class="sx-xp-cel" data-cel="a" aria-hidden="true"></span>
+                <span class="sx-xp-cel" data-cel="b" aria-hidden="true"></span>
+                <!-- The re-render. One vermilion bar crosses the stage and the
+                     character is different behind it — the page's own world is
+                     rendering and motion tooling, so the magic that swaps him
+                     is a render pass finishing rather than a puff of sparkles. -->
+                <span class="sx-xp-sweep" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- What he says, and it belongs to the character rather than to any
+                 one stop: there is one of him on the stage at a time, so there is
+                 one bubble, and script swaps its line as the stop changes — the
+                 same thing the year and the company under him already do.
+
+                 A SIBLING of the frame, not a child. The frame clips, because
+                 the re-render's bar has to end somewhere, and a bubble inside it
+                 would be cut off by the very box that makes the swap work. Out
+                 here it sits on the card, which clips nothing. -->
+            <span class="sx-xp-say" id="sx-xp-say"></span>
+
+            <!-- Years, then the company. Under him rather than in a strip above,
+                 so the block reads downward as one thing: this person, then
+                 when, then where. The live dot rides the year, and only on the
+                 stop that has not ended. -->
+            <p class="sx-xp-yr" id="sx-xp-yr">2021 — now</p>
+            <p class="sx-xp-co" id="sx-xp-co">Airtel</p>
+
+            <!-- Four pips. Which stop you are on, and how many there are — the
+                 one thing a scroll-driven section owes you that a static list
+                 gives away for free. -->
+            <ol class="sx-xp-pips" id="sx-xp-pips" aria-hidden="true">
+              <li data-on="1"></li><li></li><li></li><li></li>
+            </ol>
+          </div>
+        </aside>
+
+        <!-- ---- the rail ----
+             One ordered list, because it IS one — and it now runs BACKWARDS.
+             Where he is now comes first, then the road that led there, so the
+             first thing a reader meets is the current job rather than a 2016
+             banner gig they have to scroll past four stops to get beyond.
+
+             Each stop carries its own small stage (.sx-xp-mini). Desktop hides
+             them and uses the one sticky stage beside the list; at 1080 and
+             under the sticky stage goes and these take over, so on a phone
+             every company is drawn next to its own name instead of in a 56px
+             bar pinned over the copy. -->
+        <ol class="sx-xp-rail">
+
+          <!-- NOW. Airtel is half the timeline and the current job, so it leads,
+               set larger. No badge says "now": the green years under the name
+               say it, in the rail's own colour. Its five stints run newest
+               first. -->
+          <li class="sx-xp-stop" data-stop="0" data-co="Airtel" data-say="Learned to think, then move"
+              data-yr="2021 — now" data-current data-long data-reveal>
+            <div class="sx-xp-body">
+              <span class="sx-xp-mini" aria-hidden="true"><span class="sx-xp-mini-cel"></span><span class="sx-xp-sweep"></span></span>
+              <h3>Airtel</h3>
+              <p class="sx-xp-meta"><span class="sx-xp-role">Senior → Lead Product Designer</span>
+                <span class="sx-xp-yrs">Since 2021</span></p>
+              <p class="sx-xp-copy">Five years and five different jobs inside one company: two core
+              products, a nought-to-one, and a practice I ran on my own.</p>
+
+              <ol class="sx-xp-stints">
+                <li data-now>
+                  <p class="sx-xp-stint-h"><b>IPTV</b><span>Since 2025</span></p>
+                  <p>Where I am now. This year’s work is the bundling.</p>
+                </li>
+                <li>
+                  <p class="sx-xp-stint-h"><b>The motion pod</b><span>2024</span></p>
+                  <p>A solo practice: in-product motion as a discipline the org did not
+                  have yet, including the UPI payments work.</p>
+                </li>
+                <li>
+                  <p class="sx-xp-stint-h"><b>Xstream</b></p>
+                  <p>Back on a core product, on the video side.</p>
+                </li>
+                <li>
+                  <p class="sx-xp-stint-h"><b>Airtel Gaming</b></p>
+                  <p>I took it from nothing to launch. Airtel later shut it down, and its
+                  design language moved into Xstream and Wynk, where it still runs.</p>
+                </li>
+                <li>
+                  <p class="sx-xp-stint-h"><b>Wynk Music</b><span>2022</span></p>
+                  <p>The streaming experience, and the flagship of that year.</p>
+                </li>
+              </ol>
+            </div>
+          </li>
+
+          <!-- Where the rail turns from the present into the past. Not a stop:
+               hidden from assistive tech so the list still counts four. -->
+          <li class="sx-xp-era" aria-hidden="true">Before Airtel · 2016 to 2021</li>
+
+          <li class="sx-xp-stop" data-stop="1" data-co="Gamezop" data-say="First designer. Only designer."
+              data-yr="2018 — 21" data-reveal>
+            <div class="sx-xp-body">
+              <span class="sx-xp-mini" aria-hidden="true"><span class="sx-xp-mini-cel"></span><span class="sx-xp-sweep"></span></span>
+              <h3>Gamezop</h3>
+              <p class="sx-xp-meta"><span class="sx-xp-role">First designer → design lead</span>
+                <span class="sx-xp-yrs">2018 to 2021</span></p>
+              <p class="sx-xp-copy">Employee-designer number one, and I built Skillclash from
+              nothing. I went from executing briefs to owning a product, with no design team
+              around me to check the work against.</p>
+            </div>
+          </li>
+
+          <li class="sx-xp-stop" data-stop="2" data-co="Appinventiv" data-say="Four hours commuting with design thoughts"
+              data-yr="2017 — 18" data-reveal>
+            <div class="sx-xp-body">
+              <span class="sx-xp-mini" aria-hidden="true"><span class="sx-xp-mini-cel"></span><span class="sx-xp-sweep"></span></span>
+              <h3>Appinventiv</h3>
+              <p class="sx-xp-meta"><span class="sx-xp-role">UI designer at an agency</span>
+                <span class="sx-xp-yrs">2017 to 2018</span></p>
+              <p class="sx-xp-copy">Ecommerce, healthcare and B2B: many clients and a great many
+              screens in one year. An agency never gives you time, so you learn speed. My hands
+              got quick here.</p>
+            </div>
+          </li>
+
+          <li class="sx-xp-stop" data-stop="3" data-co="MediaAgility" data-say="Keen. Clueless. Both at once."
+              data-yr="2016 — 17" data-reveal>
+            <div class="sx-xp-body">
+              <span class="sx-xp-mini" aria-hidden="true"><span class="sx-xp-mini-cel"></span><span class="sx-xp-sweep"></span></span>
+              <h3>MediaAgility</h3>
+              <p class="sx-xp-meta"><span class="sx-xp-role">Designer</span>
+                <span class="sx-xp-yrs">2016 to 2017</span></p>
+              <p class="sx-xp-copy">My first paid design job, a year after I taught myself the
+              tools and walked out of engineering at TCS. Banners and creatives: small work, and
+              the pivot had landed.</p>
+            </div>
+          </li>
+
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- The seam out of Experience and into the hand-off. -->
+  <div class="sx-seam-out" aria-hidden="true"></div>
+
+  <!-- ---------- 5 · HANDOFF ----------
+       One line, and then the film. The reserved slab that used to sit here —
+       a 21:9 plate waiting on art of the desk — is gone: it was a placeholder
+       standing in a whole screen of its own, and the line reads better arriving
+       straight off the end of the career than after a box of hatching.
+
+       The line is still on the recede, so it is already moving away before the
+       pull-out takes over and there is no cut to notice. -->
+  <section id="sx-hand">
+    <div class="sx-wrap">
+      <div class="sx-hand-stage">
+        <p class="sx-hand-line">And that's where you came in.</p>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /#sx -->
+
+  <section id="s-exit" class="scrub"></section>
+
+  <!-- ==========================================================================
+       OUTSIDE WORK — "Ledge World".
+
+       A sticky stage; a camera travelling one isometric axis past four stops.
+       Everything that moves is in assets/js/outside.js and every word is here,
+       in source order, so the section reads with the traversal switched off.
+
+       This replaces the #s-connect stub. "Say hello." has not been dropped —
+       it has moved into the exit stop below, where the spec puts it, with the
+       plaque above it. Two of them back to back was the alternative.
+       ========================================================================== -->
+  <section class="lw" id="outside-work" aria-labelledby="lw-h">
+    <a class="lw-skip" href="#say-hello">Skip to the end of this section</a>
+
+    <div class="lw-stage">
+      <div class="lw-ground"></div>
+      <div class="lw-glow" aria-hidden="true"></div>
+      <!-- Blocks, mascots and their shadows are injected here. They carry no
+           meaning the copy does not already carry, so the whole layer is
+           hidden from assistive tech rather than labelled item by item. -->
+      <div class="lw-world" aria-hidden="true"></div>
+
+      <div class="lw-title">
+        <h2 id="lw-h"><span class="lw-serif">My life beyond</span> <span class="lw-title-tail"><span class="lw-num">9</span> <span class="lw-to">to</span> <span class="lw-num">5</span></span></h2>
+      </div>
+
+      <div class="lw-copy" data-station="play">
+        <h3>I play <span class="lw-emoji" aria-hidden="true">&#127918;</span></h3>
+        <p>FIFA, mostly. It&rsquo;s the only place United still win.</p>
+        <!-- The shelf is one render, plinth included — the dark ledge under the
+             cases is painted into the file, not a box drawn in CSS. So it is
+             sized to the file's own 671x466 and left alone; anything laid over
+             it would be a second plinth on top of the first. -->
+        <img class="lw-shelf" data-src="public/img/game_collection.webp"
+             alt="A stack of PS5 cases on a shelf: FC26, Uncharted 4, Marvel&rsquo;s Spider-Man, It Takes Two, Red Dead Redemption II and God of War."
+             width="671" height="466" loading="lazy" decoding="async">
+      </div>
+
+      <div class="lw-copy" data-station="click">
+        <h3>I click <span class="lw-emoji" aria-hidden="true">&#128247;</span></h3>
+        <p>Forty thousand frames. Sixty I&rsquo;d show anyone.<br>That ratio has not improved.</p>
+        <!-- The reel replaces the "View Gallery" pill that used to sit here.
+             That pill had never had a destination — it carried a
+             data-lw-todo="destination" the whole time — and the frames now
+             draw the photographs themselves, which is a better door than a
+             button that says there is one.
+
+             Every card is a real <a> to the full-size file rather than a
+             <button>, so with scripting off the row still reads and every
+             photograph is still reachable: the link opens the image the way
+             any link to an image does. gallery.js intercepts the click only
+             once it is there to handle it, and the polaroid frame is baked
+             into the art — see tools/prep-gallery.py — so nothing here draws
+             one. -->
+        <div class="lw-reel" data-gallery="photography">
+          <ul class="lw-reel-track">
+            <li><a class="lw-reel-i" href="public/img/photography/photography_01.webp"><img data-src="public/img/photography/photography_01_thumb.webp" alt="A thatched round hut alone in a green clearing, wooded hillside rising behind it." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_02.webp"><img data-src="public/img/photography/photography_02_thumb.webp" alt="A seller walking a wet street behind an enormous bunch of red and blue balloons." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_03.webp"><img data-src="public/img/photography/photography_03_thumb.webp" alt="The wheel and flank of a maroon car at night, city lights thrown out of focus behind it." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_04.webp"><img data-src="public/img/photography/photography_04_thumb.webp" alt="A man standing in a dark field inside a painted circle of red light." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_05.webp"><img data-src="public/img/photography/photography_05_thumb.webp" alt="Black and white: a moustachioed shopkeeper seated among rows of hanging embroidered juttis." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_06.webp"><img data-src="public/img/photography/photography_06_thumb.webp" alt="An empty orange park bench under wet trees as someone walks out of frame." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_07.webp"><img data-src="public/img/photography/photography_07_thumb.webp" alt="Clay water pots lined along the step of a veranda between carved pillars." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_08.webp"><img data-src="public/img/photography/photography_08_thumb.webp" alt="Two camel riders crossing pale dunes under a wide pink and blue sky." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_09.webp"><img data-src="public/img/photography/photography_09_thumb.webp" alt="Two people facing each other in silhouette against a sunset running orange to deep blue." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_10.webp"><img data-src="public/img/photography/photography_10_thumb.webp" alt="A domed chhatri pavilion on a carved fort wall against a clouded blue sky." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/photography/photography_11.webp"><img data-src="public/img/photography/photography_11_thumb.webp" alt="Black and white: a woman carrying stacked brass pots on her head past carved arches." width="400" height="593" loading="lazy" decoding="async"></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lw-copy" data-station="meme">
+        <h3>I meme <span class="lw-emoji" aria-hidden="true">&#128526;</span></h3>
+        <p>The only thing I&rsquo;ve ever shipped<br>with zero feedback rounds.</p>
+        <!-- Same reel, same reasoning as I click above. The alt text on a meme
+             carries the joke rather than describing the picture, because on
+             these the words ARE the picture — a caption that said "a crying
+             woman" would be a description of a meme with the meme removed. -->
+        <div class="lw-reel" data-gallery="memes">
+          <ul class="lw-reel-track">
+            <li><a class="lw-reel-i" href="public/img/memes/meme_01.webp"><img data-src="public/img/memes/meme_01_thumb.webp" alt="Meme: over a photo of a woman in tears, &ldquo;Looks at other&rsquo;s portfolio, developes major depression&rdquo;." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/memes/meme_02.webp"><img data-src="public/img/memes/meme_02_thumb.webp" alt="Meme: a weeping figure tells Jesus &ldquo;Stop giving me your toughest battles&rdquo;; the reply is &ldquo;Branding team se approval hi to lena hai&rdquo;." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/memes/meme_03.webp"><img data-src="public/img/memes/meme_03_thumb.webp" alt="Meme: a &lsquo;Types of Headaches&rsquo; chart — migraine, hypertension, stress — with a whole head shaded red, captioned &ldquo;Branding team trying to design&rdquo;." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/memes/meme_04.webp"><img data-src="public/img/memes/meme_04_thumb.webp" alt="Meme: &ldquo;Me looking at my design on dev&rsquo;s build&rdquo;, over the Godfather still &ldquo;Look how they massacred my boy&rdquo;." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/memes/meme_05.webp"><img data-src="public/img/memes/meme_05_thumb.webp" alt="Meme: the lone figure at the party comic — &ldquo;They don&rsquo;t know I name all my Figma layers&rdquo;." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/memes/meme_06.webp"><img data-src="public/img/memes/meme_06_thumb.webp" alt="Meme: woman yelling at a cat — &ldquo;You copied this design from XYZ big company&rdquo;, answered with &ldquo;Jacob&rsquo;s Law&rdquo;." width="400" height="593" loading="lazy" decoding="async"></a></li>
+            <li><a class="lw-reel-i" href="public/img/memes/meme_07.webp"><img data-src="public/img/memes/meme_07_thumb.webp" alt="Meme: &ldquo;Making fun of friends with US Clients like&rdquo; — laughing kids beside a downcast girl labelled &ldquo;Iski Diwali pe chutti nhi hai&rdquo;." width="400" height="593" loading="lazy" decoding="async"></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- The bloom behind the closing card: a warm near-white high on the
+           left, a blue-violet low under the column, both painted onto this one
+           frame-sized layer. Before the copy in source order because that is
+           where it sits in the stack — z-index 0 against the column's 3 — and
+           aria-hidden because it is light and nothing else.
+
+           data-lw-endframe rather than a class the script knows: it marks
+           "this belongs to the Contact frame, fade it with that stop", which
+           is a thing about the element rather than about its styling, and it
+           lets the last line below say the same thing without outside.js
+           holding a list of selectors. -->
+      <div class="lw-bloom" data-lw-endframe aria-hidden="true"></div>
+
+      <!-- The fourth stop. Not a section under the world any more: the same
+           .lw-copy the three stations use, at the same left column, so the
+           camera arrives here the way it arrives anywhere else. `contact` is
+           in STATIONS, and outside.js drives this element's drift and fade
+           off that entry like the other three.
+
+           The bubble is written HERE, in the column, and moved onto the figure
+           by outside.js once the stage is live — see the note there. With
+           scripting off it stays in the column and simply reads as a line of
+           copy, which is what it is. -->
+      <div class="lw-copy lw-copy-end" data-station="contact" id="say-hello">
+        <p class="lw-sign">and that&rsquo;s all folks!</p>
+        <h2 id="sx-contact-h">Let&rsquo;s build<br>something good</h2>
+        <p class="lw-end-lede">Open to senior product design roles. Better if things need to move.</p>
+
+        <hr class="lw-end-rule">
+
+        <!-- The address is the link's own text rather than an "Email me"
+             label. On a contact card the address IS the information — you want
+             to read it, copy it, or type it into something that is not a
+             browser, and a mailto: that hides what it points at gives you none
+             of those. -->
+        <a class="lw-end-mail" href="mailto:ekcuttingchaidesign@gmail.com">ekcuttingchaidesign@gmail.com</a>
+
+        <!-- The four profiles, supplied rather than guessed — the TODO that
+             used to sit here refused to infer them from the email's brand name,
+             and it was right to: three of these four handles are not what that
+             inference would have produced.
+
+             All four leave the page, so all four open in their own tab, for the
+             same reason the Claude Code card does: this card is the END of a
+             25,000px scroll-scrubbed document, and a reader who clicks through
+             in place has to travel all of it again to get back. rel is the pair
+             that goes with target.
+
+             The icon is decorative — alt="" — because the label beside it
+             already names the destination; the aria-label on the anchor carries
+             that name plus the warning about the new tab, so a screen reader is
+             not read "LinkedIn" twice. Order follows the frame: LinkedIn,
+             Instagram, Dribbble, YouTube.
+
+             This list is duplicated in .lw-stack-end below, which is the
+             reduced-motion subtree. Both copies are real markup — see the note
+             there — so both carry the links, and a change to one is a change
+             owed to the other. -->
+        <ul class="lw-end-social">
+          <li><a href="https://www.linkedin.com/in/shanksgee/" target="_blank" rel="noopener noreferrer" aria-label="Linkedin (opens in a new tab)"><img data-src="public/img/lnkedin.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Linkedin</span></a></li>
+          <li><a href="https://www.instagram.com/ek_cutting_chai/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><img data-src="public/img/instagram.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Instagram</span></a></li>
+          <li><a href="https://dribbble.com/ek_cutting_chai" target="_blank" rel="noopener noreferrer" aria-label="Dribbble (opens in a new tab)"><img data-src="public/img/dribbble.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Dribbble</span></a></li>
+          <li><a href="https://www.youtube.com/@ekcuttingchaidesign" target="_blank" rel="noopener noreferrer" aria-label="Youtube (opens in a new tab)"><img data-src="public/img/youtube.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Youtube</span></a></li>
+        </ul>
+        <!-- A5, BLOCKED: the resume PDF link, here and in the nav, once the file is in public/. -->
+        <p class="lw-pending"><span class="sx-pending sx-pending--s" data-pending="A5">resume PDF link</span></p>
+
+        <!-- R4, BLOCKED: keep the number only if it comes from analytics;
+             otherwise replace it with a line that makes no numeric claim. -->
+        <p class="lw-bubble">You are rare 0.2% of visitors who scrolled till here <span class="sx-pending sx-pending--s" data-pending="R4">source?</span></p>
+      </div>
+
+    </div>
+
+    <!-- The nav's fourth zone, and the target of its Contact link.
+
+         Contact lives inside the pinned stage now, and a fixed element has no
+         top that descends past the middle of the screen — which is the only
+         thing the spy in sections.js measures. So the zone is this: a
+         zero-height marker at the scroll depth where the camera reaches the
+         stop, plus half a viewport, so the pill lights at the moment the card
+         is actually in frame rather than a screen early. It is also what
+         `href="#sx-contact"` scrolls to, and it lands in the hold rather than
+         mid-approach.
+
+         The depth is now pinned to the CARD, not to the camera, and that is a
+         correction. At 79% the pill lit at p = 0.833 — which was invisibly fine
+         while the card was scrubbed and did not finish assembling until 0.95,
+         so the pill had always switched before there was anything to read. Now
+         the card PLAYS at p = 0.81 and takes about two seconds over it, so a
+         reader can sit watching the whole closing card arrive while the pill
+         still says "Outside work". That is the same stop disagreeing with
+         itself in two places.
+
+         77% puts it back in step: (0.77 x 780vh - 50vh) / (780vh - 100vh) =
+         0.810, which is END_PLAY_AT in outside.js. Stated in vh throughout, so
+         it holds at any viewport height rather than only at the one it was
+         derived on.
+
+         These two numbers are now coupled and there is no way to make the
+         coupling automatic from here — the marker is CSS, the gate is JS. If
+         you re-time KEYS or move END_PLAY_AT, re-derive this percentage with
+         the formula above. -->
+    <div id="sx-contact" class="lw-zone" aria-hidden="true"></div>
+
+    <!-- The page's last line, and deliberately NOT in the stage.
+
+         In the stage it would be pinned to the window for all 780vh and need
+         JS to hold it back until the camera parked; out here it is absolute
+         against the section, so the bottom of the section IS the bottom of the
+         frame at the moment the camera stops, and it simply arrives. One
+         element rather than two: on a phone the stage is display:none, the
+         section is height:auto, and this lands under the stack on its own. -->
+    <p class="lw-made">made with <span aria-hidden="true">&#10084;&#65039;</span><span class="lw-sr">love</span> by Shashank &amp; Claude Code</p>
+
+    <!-- The section with the stage taken away. Not a summary of it: the same
+         words in the same order, one still per stop. Shown under reduced
+         motion, and one flag away from being the phone layout if the scaled
+         world ever proves too much for a low-end device. -->
+    <div class="lw-stack">
+      <h2 class="lw-stack-title">My life beyond 9 to 5</h2>
+      <div class="lw-stack-item">
+        <h3>I play <span class="lw-emoji" aria-hidden="true">&#127918;</span></h3>
+        <p>FIFA, mostly. It&rsquo;s the only place United still win.</p>
+        <img class="lw-shelf" data-src="public/img/game_collection.webp"
+             alt="A stack of PS5 cases on a shelf: FC26, Uncharted 4, Marvel&rsquo;s Spider-Man, It Takes Two, Red Dead Redemption II and God of War."
+             width="671" height="466" loading="lazy" decoding="async">
+        <img class="lw-stack-art" data-src="public/img/iplay.webp" alt="" loading="lazy" decoding="async">
+      </div>
+      <!-- The two dead "View Gallery" / "View Memes" pills that used to sit in
+           these items are gone with the ones upstairs. In their place is a
+           mirror: gallery.js clones the matching reel's cards in here as a
+           static, unmoving grid.
+
+           It has to be a clone rather than a second hand-written list because
+           the stage above is display:none under reduced motion, taking its
+           reels with it — and because eighteen photographs written out twice
+           is eighteen chances for the two copies to drift apart. Nothing
+           auto-plays in here; a reader who has asked for reduced motion is
+           asking for exactly that. With scripting off it stays empty and the
+           still below carries the item, which is what it did before. -->
+      <div class="lw-stack-item">
+        <h3>I click <span class="lw-emoji" aria-hidden="true">&#128247;</span></h3>
+        <p>Forty thousand frames. Sixty I&rsquo;d show anyone.<br>That ratio has not improved.</p>
+        <div class="lw-stack-gallery" data-gallery-mirror="photography"></div>
+        <img class="lw-stack-art" data-src="public/img/iShoot.webp" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="lw-stack-item">
+        <h3>I meme <span class="lw-emoji" aria-hidden="true">&#128526;</span></h3>
+        <p>The only thing I&rsquo;ve ever shipped<br>with zero feedback rounds.</p>
+        <div class="lw-stack-gallery" data-gallery-mirror="memes"></div>
+        <img class="lw-stack-art" data-src="public/img/iMeme.webp" alt="" loading="lazy" decoding="async">
+      </div>
+
+      <!-- Contact, stacked. The stage's fourth stop with the camera taken
+           away, the same way the three above are — same words, same order, the
+           figure as one still. It carries its own copy of the bubble line
+           because outside.js moves the stage's copy onto the mascot and this
+           subtree never sees it. -->
+      <div class="lw-stack-item lw-stack-end">
+        <p class="lw-sign">and that&rsquo;s all folks!</p>
+        <h3>Let&rsquo;s build something good</h3>
+        <p>Open to senior product design roles. Better if things need to move.</p>
+        <a class="lw-end-mail" href="mailto:ekcuttingchaidesign@gmail.com">ekcuttingchaidesign@gmail.com</a>
+        <ul class="lw-end-social">
+          <li><a href="https://www.linkedin.com/in/shanksgee/" target="_blank" rel="noopener noreferrer" aria-label="Linkedin (opens in a new tab)"><img data-src="public/img/lnkedin.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Linkedin</span></a></li>
+          <li><a href="https://www.instagram.com/ek_cutting_chai/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><img data-src="public/img/instagram.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Instagram</span></a></li>
+          <li><a href="https://dribbble.com/ek_cutting_chai" target="_blank" rel="noopener noreferrer" aria-label="Dribbble (opens in a new tab)"><img data-src="public/img/dribbble.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Dribbble</span></a></li>
+          <li><a href="https://www.youtube.com/@ekcuttingchaidesign" target="_blank" rel="noopener noreferrer" aria-label="Youtube (opens in a new tab)"><img data-src="public/img/youtube.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Youtube</span></a></li>
+        </ul>
+        <!-- A5, BLOCKED: the resume PDF link, here and in the nav, once the file is in public/. -->
+        <p class="lw-pending"><span class="sx-pending sx-pending--s" data-pending="A5">resume PDF link</span></p>
+        <p class="lw-stack-rare">You are rare 0.2% of visitors who scrolled till here <span class="sx-pending sx-pending--s" data-pending="R4">source?</span></p>
+        <img class="lw-stack-art" data-src="public/img/mascot_say_hi.webp" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+  <!-- Outside Work's pictures, held back until the section is a screen away.
+
+       They carry `data-src`, not `src`. `loading="lazy"` cannot do this job
+       here: .lw-stage is position:fixed over the whole window, so to the
+       browser every image in it is "in the viewport" from scroll 0 and is
+       fetched with the page — the mascots, the shelf and the first thumbnails
+       of each reel, for a section sixteen screens down.
+
+       Inline and on its own, rather than in outside.js or gallery.js, so it
+       cannot be skipped by either module returning early (reduced motion, a
+       missing API). The query runs when the section warms, so the clones the
+       gallery mirror makes are covered whichever order the two happen in.
+       outside.js listens for `lw:warm` to hand its injected mascots their
+       files at the same moment. -->
+  <script>
+  (function () {
+    var sec = document.getElementById('outside-work');
+    if (!sec) return;
+    function warm() {
+      if (sec.dataset.lwWarm) return;
+      sec.dataset.lwWarm = '1';
+      sec.querySelectorAll('img[data-src]').forEach(function (im) {
+        im.src = im.getAttribute('data-src');
+        im.removeAttribute('data-src');
+      });
+      sec.dispatchEvent(new CustomEvent('lw:warm'));
+    }
+    if (typeof IntersectionObserver !== 'function') { warm(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      warm();
+    }, { rootMargin: '100% 0px' });
+    io.observe(sec);
+  })();
+  </script>
+
+
+</div>
+
+<!-- ============================================================================
+     THE GALLERY OVERLAY.
+
+     One overlay serves both reels — there is only ever one open — and it lives
+     out here at body level for exactly the reason the nav does: it is
+     position:fixed, and an ancestor carrying a transform, a filter or a
+     perspective turns a fixed descendant back into an absolute one. Inside the
+     Ledge World's stage it would have scrolled away with the world.
+
+     Empty and `hidden` until something opens it. The <img> gets its src at open
+     time, so none of the eighteen full-size files is fetched by a visitor who
+     never opens one.
+     ============================================================================ -->
+<div class="lw-lb" id="lw-lb" role="dialog" aria-modal="true" aria-label="Media viewer" hidden>
+  <!-- The scrim is the blur. It is its own element rather than a backdrop-filter
+       on the dialog because the dialog also holds the buttons, and a filter on
+       the parent would blur those along with the page behind. -->
+  <div class="lw-lb-scrim" data-lb-close></div>
+
+  <!-- Two media elements, permanently declared, one shown at a time. Both are
+       here rather than one being created on open for the same reason the
+       mascot carries two sprite sheets over in Things That Move: an element
+       built at the moment it is needed is an element that fetches at the moment
+       it is needed, and the whole cost of the overlay is the wait between the
+       click and the first frame.
+
+       Neither carries a src in the markup, so a visitor who never opens one
+       downloads neither the eighteen photographs nor the forty megabytes of
+       film. The script writes the src at open time and clears it at close —
+       clearing matters for the video and not for the image: an <video> left
+       holding a src goes on buffering behind a closed dialog. -->
+  <figure class="lw-lb-frame">
+    <img class="lw-lb-img" alt="">
+    <video class="lw-lb-video" controls playsinline preload="auto" hidden></video>
+  </figure>
+
+  <button class="lw-lb-nav" data-lb-prev type="button" aria-label="Previous image">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button class="lw-lb-nav" data-lb-next type="button" aria-label="Next image">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+
+  <button class="lw-lb-close" data-lb-close type="button">Close</button>
+
+  <!-- Which of how many, for a screen reader. The design has no visible
+       counter and this does not add one; it is the spoken equivalent of being
+       able to see the strip you came from. -->
+  <p class="lw-lb-live" aria-live="polite"></p>
+</div>
+
+<!-- The nav floats, so it lives out here at body level rather than inside the
+     hero. That is not a preference: .sx-hero-layer carries a perspective and
+     .sx-hero-depth a transform, and either one turns a position:fixed
+     descendant back into position:absolute — the pill would have scrolled away
+     with the hero. Out here nothing establishes a containing block for it.
+
+     It still arrives on the hero's clock; sections.js looks it up by id and
+     appends it to the same step list, and gates its pointer-events so an
+     invisible pill never eats a click over the film. -->
+<!-- data-active is written by the scroll spy in sections.js and is the single
+     thing every state below keys off: which label is bold, where the marker
+     sits, which glyph it shows, and whether the portrait is lit. -->
+<!-- ---------- THE NDA GATE ----------
+     Six projects are client work under NDA. Their cards open this instead of
+     a page. It is a lock on the door, not a vault: the site is static, so it
+     keeps casual visitors out and asks everyone else to request access.
+
+     The password is never in the page. data-hash holds its SHA-256 (hex);
+     while it is empty the field stays disabled and only Request access works.
+     Each project's page, once it exists, goes in data-routes as slug=path. -->
+<dialog class="sx-nda" id="sx-nda" aria-labelledby="sx-nda-h"
+        data-hash="b86c2b055e1ad38aa02be7831a5897f6b544b7994fac38a830e837c5226c2378"
+        data-routes="">
+  <form class="sx-nda-card" method="dialog" novalidate>
+    <button class="sx-nda-x" type="submit" value="close" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <span class="sx-nda-icon" aria-hidden="true"><svg class="sx-lock" width="20" height="23" viewBox="0 0 12 14" fill="none" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 6V4.3a2.6 2.6 0 0 1 5.2 0V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+    <h2 class="sx-nda-h" id="sx-nda-h"><span data-nda-name>This project</span> is under NDA</h2>
+    <p class="sx-nda-p">It’s Airtel work I can only share privately. Enter the password if
+    you have one, or ask me and I will send it over.</p>
+    <div class="sx-nda-field">
+      <label class="sx-nda-label" for="sx-nda-pw">Password</label>
+      <div class="sx-nda-row">
+        <input class="sx-nda-input" id="sx-nda-pw" name="pw" type="password"
+               autocomplete="current-password" spellcheck="false">
+        <button class="sx-nda-go" type="button" data-nda-unlock>Unlock</button>
+      </div>
+      <p class="sx-nda-msg" role="status" aria-live="polite"></p>
+    </div>
+    <!-- Gmail's own compose window, in a new tab, rather than mailto: — a
+         mailto does nothing on a machine with no mail app set up, which is
+         most work laptops. The mailto stays as the fallback underneath. -->
+    <a class="sx-nda-ask" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ekcuttingchaidesign@gmail.com"
+       target="_blank" rel="noopener" data-nda-ask>Request access on Gmail</a>
+    <p class="sx-nda-alt">or <a href="mailto:ekcuttingchaidesign@gmail.com" data-nda-mailto>use your email app</a></p>
+  </form>
+</dialog>
+
+<nav class="sx-nav" id="sx-nav" data-active="hero" aria-label="Sections">
+  <!-- The specular. A soft highlight raked across the top of the glass, which
+       is the part that makes it read as a lit surface rather than as a blur. -->
+  <span class="sx-nav-sheen" aria-hidden="true"></span>
+
+  <!-- The refraction. Glass does not merely blur what is behind it, it BENDS
+       it, and most at the edges where the surface curves away — that bend is
+       what separates a piece of glass from a frosted rectangle. This layer is
+       masked to the rim and carries the displacement filter below, so the page
+       behind visibly wobbles as it passes under the pill's edge. Where the
+       browser cannot run an SVG filter on a backdrop it simply paints nothing
+       and the pill is a blurred one; the CSS keeps it that way deliberately. -->
+  <span class="sx-nav-refract" aria-hidden="true"></span>
+
+  <!-- The portrait lives in the pill now rather than in the page's corner. It
+       carries the "you are at the top" state: ringed and lit while the hero is
+       up, and quietly along for the ride once you are into the sections.
+
+       And it is the way back. It was already the only thing in the pill that
+       said anything about the top of the page — being lit there — so it is the
+       thing you would reach for to return, and it now goes there. The label
+       lives on the link rather than in the alt: inside a link an image's alt
+       IS the link's name, and "Shashank" alone does not say where it goes. -->
+  <a class="sx-nav-home" href="#s-enter" aria-label="Shashank — back to the top">
+    <img class="sx-nav-me" src="public/img/profile-nav.webp" alt=""
+         width="192" height="192" decoding="async">
+  </a>
+
+  <span class="sx-nav-glide" aria-hidden="true"></span>
+  <a class="sx-nav-i" href="#sx-work" data-sec="work" data-label="Work">Work</a>
+  <a class="sx-nav-i" href="#sx-exp" data-sec="exp" data-label="Experience">Experience</a>
+  <!-- The pull-out: the out-of-the-screen film, where the desk rotates. -->
+  <a class="sx-nav-i" href="#s-exit" data-sec="outside" data-label="Outside work">Outside work</a>
+  <a class="sx-nav-i" href="#sx-contact" data-sec="contact" data-label="Contact">Contact</a>
+
+  <!-- The marker. A white pip sits over the column for the section you are in
+       and the orange staircase falls away from it, so the glyph reads as how
+       far along you are rather than as unrelated shapes. The pip stepping in
+       5s is the Figma's own.
+
+       FOUR columns now, not three — Contact is a stop on the pill, and a
+       three-column glyph under a four-item row would be telling you the page
+       has three sections while you are standing in the fourth. The box grows
+       15 -> 20 with it, and .sx-nav-mark's width goes .75em -> 1em to match.
+
+       With the fourth column the heights are stated as one rule instead of
+       three hand-drawn sets: 14 under the pip, then 8, 6, 4 stepping away from
+       it in either direction. The old three-column set was very nearly this
+       already — the exception was Experience's left column at 6 where the
+       distance rule wants 8, which read as a lean toward the start of the row
+       and does not survive having a fourth column to lean across. -->
+  <span class="sx-nav-mark" aria-hidden="true">
+    <svg viewBox="0 0 20 20" data-for="work" fill="none">
+      <rect x="0" y="0" width="5" height="5" class="sx-mark-pip"/>
+      <rect x="0"  y="6"  width="5" height="14"/>
+      <rect x="5"  y="12" width="5" height="8"/>
+      <rect x="10" y="14" width="5" height="6"/>
+      <rect x="15" y="16" width="5" height="4"/>
+    </svg>
+    <svg viewBox="0 0 20 20" data-for="exp" fill="none">
+      <rect x="5" y="0" width="5" height="5" class="sx-mark-pip"/>
+      <rect x="0"  y="12" width="5" height="8"/>
+      <rect x="5"  y="6"  width="5" height="14"/>
+      <rect x="10" y="12" width="5" height="8"/>
+      <rect x="15" y="14" width="5" height="6"/>
+    </svg>
+    <svg viewBox="0 0 20 20" data-for="outside" fill="none">
+      <rect x="10" y="0" width="5" height="5" class="sx-mark-pip"/>
+      <rect x="0"  y="14" width="5" height="6"/>
+      <rect x="5"  y="12" width="5" height="8"/>
+      <rect x="10" y="6"  width="5" height="14"/>
+      <rect x="15" y="12" width="5" height="8"/>
+    </svg>
+    <svg viewBox="0 0 20 20" data-for="contact" fill="none">
+      <rect x="15" y="0" width="5" height="5" class="sx-mark-pip"/>
+      <rect x="0"  y="16" width="5" height="4"/>
+      <rect x="5"  y="14" width="5" height="6"/>
+      <rect x="10" y="12" width="5" height="8"/>
+      <rect x="15" y="6"  width="5" height="14"/>
+    </svg>
+  </span>
+
+  <!-- The lens. Soft low-frequency noise used as a displacement map, which is
+       how you bend a backdrop in a browser: the two channels push each pixel of
+       what is behind the pill sideways and up by a few pixels, unevenly, the
+       way an imperfect thickness of glass does. Low baseFrequency and a blur
+       over the noise keep it a slow swell rather than the sandpaper a raw
+       fractal gives. sRGB, because a displacement map read in linear light
+       biases the whole warp one way. -->
+  <svg class="sx-glass-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <!-- The face. A gentle swell across the whole pill: what is behind it does
+         not sit still under the glass, it leans. -->
+    <filter id="sx-glass-warp" x="-12%" y="-40%" width="124%" height="180%"
+            color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.016" numOctaves="2"
+                    seed="9" result="sx-noise"/>
+      <feGaussianBlur in="sx-noise" stdDeviation="1.8" result="sx-noise-soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="sx-noise-soft" scale="14"
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- The rim. The same map pushed harder and over a shorter wavelength,
+         because the bend in a piece of glass is steepest where it curves away
+         at the edge. Only the ring layer wears this one. -->
+    <filter id="sx-glass-rim" x="-25%" y="-60%" width="150%" height="220%"
+            color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.016 0.03" numOctaves="1"
+                    seed="4" result="sx-rim-noise"/>
+      <feGaussianBlur in="sx-rim-noise" stdDeviation="1.1" result="sx-rim-soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="sx-rim-soft" scale="14"
+                         xChannelSelector="R" yChannelSelector="G" result="sx-rim-bent"/>
+      <!-- A touch of lift on the bent band, so the rim reads as catching light
+           as well as bending it. -->
+      <feComponentTransfer in="sx-rim-bent">
+        <feFuncR type="linear" slope="1.05" intercept="0.008"/>
+        <feFuncG type="linear" slope="1.05" intercept="0.008"/>
+        <feFuncB type="linear" slope="1.05" intercept="0.008"/>
+      </feComponentTransfer>
+    </filter>
+  </svg>
+</nav>
+
+<div class="hud" id="hud"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================
+     COPY — matches the Figma frame (node 2190:540).
+     ========================================================== */
+  const COPY = {
+    eyebrow: { en: 'HEY THERE! I AM', hi: 'नमस्ते! मैं हूँ' },
+    name:    { en: 'Shashank',        hi: 'शशांक' },
+    role:    'Product & Motion Designer',
+    cta:     'Dive in'
+  };
+
+  const SWAP_INTERVAL = 4200;   // ms each language holds (matches langTimer in the source)
+  const SWAP_STOP_AT  = 0.06;   // entry progress past which the swap pauses
+  const SWAP_STAGGER  = 140;    // ms the name lags the eyebrow
+  const ROTATION_START = 0.45;  // where the table rotation starts in the out-video
+  const JUMP_MS = 900;          // section jump duration
+
+  /* ---- PACING. The two dials you'll actually want to turn. ---- */
+
+  // How much scroll one second of film costs. This is the scrub speed:
+  // HIGHER = slower, more deliberate scrub. LOWER = film races past.
+  // 55vh/s means a 3s clip takes ~1.7 screens of scrolling to play through.
+  //
+  // Was 90 (brief C15, 30 Nov 2026). Both films play themselves on the first
+  // scroll by default (?autodive, ?autoscrub), and those run on film seconds,
+  // not on this number, so for most readers this only sets how much scrollbar
+  // sits behind a dive they never scrub by hand. At 90 it put Featured Work six
+  // screens down; at 55, with the two changes below, it is under four.
+  const SCRUB_VH_PER_SEC = 55;
+
+  // Scroll spent on the hero's arrival along Z. It lives inside the entry
+  // section so the whole entry — film, approach, hero — is one timeline driven
+  // by one number, in both directions.
+  const HERO_VH = 100;   // was 150 (brief C15)
+  // Scroll the film's last frame is held for before the hero starts arriving.
+  // Zero: the approach already carries that beat, and any hold here is a
+  // screenful of scrolling on a black frame with nothing happening in it.
+  const HOLD_VH = 0;
+  // Scroll the FINISHED hero is held for, after the arrival and before the
+  // entry section lets go of the stage.
+  //
+  // Without this the headline completed on the last pixel of the section and the
+  // hero began scrolling away in the same gesture — there was nowhere to stand
+  // and look at it. That is also why the three sentences never cycled: rotation
+  // only starts once the arrival is complete, and until now "complete" and "gone"
+  // were the same scroll position.
+  /* How long the landed hero stays pinned before it starts to leave. This is
+     the only stretch of the page where scrolling changes nothing — the hero is
+     stuck to the top and the sentences cycle on a timer, not on scroll — so it
+     is dead scroll by construction and 260vh of it was two and a half screens
+     of the scrollbar moving against a still picture.
+
+     90vh is about one flick: the headline lands, holds long enough to be read,
+     and starts leaving. The rotator is unaffected; it runs on its own clock
+     whenever the hero is up, so a slow reader still sees the sentences change
+     and a fast one is no longer made to wait for them. */
+  /* 30 since brief C15 (was 90): the nav and "See the work" now carry the
+     reader on, so the hold only has to let the headline land. */
+  const HERO_HOLD_VH = 30;
+
+  // The click-to-dive plays this many times faster than 1x. 1.0 is the film's
+  // true speed (what it was doing before, and what read as sluggish).
+  const CTA_RATE = 1.6;
+
+  // Hero exit timing, lifted from the Claude Design build (Landing.dc.html). Its
+  // timeline runs 0-4.7 and the room fly-in occupies 0-1 — which is exactly what our
+  // entry scrub is — so the hero numbers port across 1:1.
+  //
+  // The copy clears early and the dive finishes alone: CTA gone by p=0.16, all three
+  // lines by p=0.37, leaving the remaining 63% of the fly-in with a clean frame.
+  //
+  // These ramps are LINEAR. seg() in the source is a plain clamped divide and the
+  // per-line t is another plain divide on top of it — there is no easing anywhere in
+  // the hero exit. Nor is there any scale: the dissolve variant is opacity, rise and
+  // blur only (scale belongs to the 'push' variant, which isn't the default).
+  const HERO_EXIT_SPAN    = 0.44;  // te = S(0, 0.44)
+  const HERO_LINE_STAGGER = 0.09;  // each line trails the one above by this much of te
+  const HERO_LINE_SPAN    = 0.66;  // how much of te one line takes to leave
+  const HERO_RISE         = 110;   // px upward, all three lines
+  const HERO_BLUR         = 16;    // px at full exit
+  const CTA_EXIT          = 0.16;  // ct = S(0, 0.16)
+  const CTA_DROP          = 40;    // px downward — the CTA drops as the copy lifts
+  const CTA_DEAD_AT       = 0.40;  // ct past this and the button stops taking clicks
+  const HINT_EXIT         = 0.12;  // set('hint', 1 - S(0, 0.12)) — first thing to go
+  const DESIGN_W = 1920, DESIGN_H = 1080;   // the Figma frame
+
+  // The monitor glass, measured off frame 0 by scanning for the black region and
+  // line-fitting each of the four edges. It is NOT a rectangle: the top edge rises
+  // 15px to the right, the left edge leans 34px inward on the way down, and the
+  // bottom is 44px narrower than the top. Re-measure these if the film is re-rendered.
+  const GLASS = {
+    TL: [ 466.9, 217.7 ], TR: [ 1425.8, 202.3 ],
+    BL: [ 501.2, 625.5 ], BR: [ 1415.9, 616.6 ]
+  };
+  const STAGE_BREAKPOINT = 900; // below this the stage unpins (see CSS)
+  /* ========================================================== */
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const enter  = document.getElementById('v-enter');
+  const exitV  = document.getElementById('v-exit');
+  const hud    = document.getElementById('hud');
+  const sEnter = document.getElementById('s-enter');
+  const sExit  = document.getElementById('s-exit');
+  const hero   = document.getElementById('hero');
+  const stage  = document.getElementById('stage');
+  const screenEl = document.getElementById('screen');
+  const cta    = document.getElementById('cta');
+  const ctaWork = document.getElementById('cta-work');
+  const ctaRow  = document.getElementById('cta-row');
+
+  // apply editable copy
+  document.getElementById('role').textContent = COPY.role;
+  document.getElementById('cta-label').textContent = COPY.cta;
+  const eyeBox  = document.querySelector('.eyebrow');
+  const nameBox = document.querySelector('.name');
+  eyeBox.querySelector('[lang=en]').textContent  = COPY.eyebrow.en;
+  eyeBox.querySelector('[lang=hi]').textContent  = COPY.eyebrow.hi;
+  nameBox.querySelector('[lang=en]').textContent = COPY.name.en;
+  nameBox.querySelector('[lang=hi]').textContent = COPY.name.hi;
+
+  /* ---------- scrub pacing ----------
+     The two clips aren't the same length (3.0s vs 3.7s), so a fixed section height
+     would scrub them at different speeds. Sizing each section from its own duration
+     keeps one consistent "scroll per second of film" across both. */
+  function sizeScrubSections() {
+    if (reduced) return;                 // reduced-motion CSS pins both to 100vh
+    const fit = (el, secs, extraVh) => {
+      if (!secs || !isFinite(secs)) return;
+      el.style.height = (100 + secs * SCRUB_VH_PER_SEC + (extraVh || 0)) + 'vh';
+    };
+    fit(sEnter, enter.duration, HOLD_VH + HERO_VH + HERO_HOLD_VH);
+    fit(sExit,  exitV.duration, 0);
+  }
+
+  /* ---------- screen perspective ----------
+     Solves the homography that maps flat layout space onto the glass quad, then hands
+     it to CSS as a matrix3d. The source rect is the quad's own average box, so the map
+     is near-identity in the middle of the screen and only bites toward the edges —
+     which is exactly where the mismatch showed, on the left-aligned prompt.
+
+     Run once: the quad is a property of the film's first frame, not of the viewport. */
+  function fitScreenToGlass() {
+    const { TL, TR, BR, BL } = GLASS;
+    const L = (TL[0] + BL[0]) / 2, R = (TR[0] + BR[0]) / 2;
+    const T = (TL[1] + TR[1]) / 2, B = (BL[1] + BR[1]) / 2;
+    const src = [[L,T],[R,T],[R,B],[L,B]], dst = [TL, TR, BR, BL];
+
+    // 8 equations, 8 unknowns (h33 pinned to 1), solved by Gauss-Jordan
+    const A = [], y = [];
+    for (let k = 0; k < 4; k++) {
+      const [sx, sy] = src[k], [dx, dy] = dst[k];
+      A.push([sx, sy, 1, 0, 0, 0, -sx*dx, -sy*dx]); y.push(dx);
+      A.push([0, 0, 0, sx, sy, 1, -sx*dy, -sy*dy]); y.push(dy);
+    }
+    for (let i = 0; i < 8; i++) {
+      let p = i;
+      for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      [A[i], A[p]] = [A[p], A[i]]; [y[i], y[p]] = [y[p], y[i]];
+      for (let r = 0; r < 8; r++) {
+        if (r === i) continue;
+        const f = A[r][i] / A[i][i];
+        for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c];
+        y[r] -= f * y[i];
+      }
+    }
+    const [a, b, c, d, e, f, g, h] = y.map((v, i) => v / A[i][i]);
+    // matrix3d is column-major; a 2D homography sits in rows/cols 1,2 and 4
+    screenEl.style.transform =
+      `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,1)`;
+  }
+
+  /* ---------- stage fit ----------
+     Reproduce object-fit:cover's maths so the copy lands on the same pixels of the
+     film that it sits on in the Figma frame. */
+  function fitStage() {
+    if (innerWidth < STAGE_BREAKPOINT) { stage.style.transform = ''; return; }
+    const scale = Math.max(innerWidth / DESIGN_W, innerHeight / DESIGN_H);
+    const x = (innerWidth  - DESIGN_W * scale) / 2;
+    const y = (innerHeight - DESIGN_H * scale) / 2;
+    stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+
+  /* ---------- bilingual alternation ---------- */
+  // Pauses while off-screen and during entry — no point animating
+  // something nobody can see.
+  let lang = 'en', swapTimer = null;
+
+  function showLang(box, which) {
+    box.querySelectorAll('span').forEach(s =>
+      s.classList.toggle('on', s.getAttribute('lang') === which));
+  }
+  function flip() {
+    lang = lang === 'en' ? 'hi' : 'en';
+    showLang(eyeBox, lang);
+    setTimeout(() => showLang(nameBox, lang), SWAP_STAGGER);
+  }
+  function startSwap() {
+    if (reduced || swapTimer) return;
+    swapTimer = setInterval(flip, SWAP_INTERVAL);
+  }
+  function stopSwap() {
+    clearInterval(swapTimer);
+    swapTimer = null;
+  }
+  startSwap();
+
+  /* ---------- scrub engine ---------- */
+  const SEEK_EPSILON = 1 / 60;
+  function makeScrubber(video) {
+    let target = 0, applied = -1, pending = false;
+    function apply() {
+      pending = false;
+      if (!video.duration || !isFinite(video.duration)) return;
+      const t = Math.min(Math.max(target, 0), video.duration - 0.001);
+
+      /* Compare against the element's REAL currentTime, not our own record of
+         what we last asked for.
+ 
+         The old version skipped the seek whenever the target was within a frame
+         of `applied`. That is fine while every seek lands — but the browser
+         coalesces and drops seeks when they arrive faster than it can decode,
+         which the loader does while it scrubs the tail. One dropped seek and
+         `applied` is permanently ahead of the truth; from then on every small
+         scroll falls inside the epsilon, nothing is ever requested again, and
+         the film sits frozen on whatever frame it happened to stop on. That is
+         exactly the black-last-frame-on-the-way-back symptom. */
+      if (Math.abs(t - video.currentTime) < SEEK_EPSILON) { applied = t; return; }
+      applied = t;
+      try { video.currentTime = t; } catch (e) {}
+    }
+    return {
+      set(p) {
+        if (!video.duration || !isFinite(video.duration)) return;
+        target = p * video.duration;
+        if (!pending) { pending = true; requestAnimationFrame(apply); }
+      },
+      get time() { return applied; }
+    };
+  }
+  const scrubEnter = makeScrubber(enter);
+  const scrubExit  = makeScrubber(exitV);
+
+  /* How the entry section's scroll is divided up. One place, because the scrub
+     loop and the CTA dive both have to agree about where the hero finishes. */
+  function shares() {
+    const filmVh  = (enter.duration || 3.033) * SCRUB_VH_PER_SEC;
+    const totalVh = filmVh + HOLD_VH + HERO_VH + HERO_HOLD_VH;
+    return {
+      film:    filmVh / totalVh,
+      hold:    (filmVh + HOLD_VH) / totalVh,
+      heroEnd: (filmVh + HOLD_VH + HERO_VH) / totalVh
+    };
+  }
+
+  function progressOf(el) {
+    const r = el.getBoundingClientRect();
+    const travel = r.height - innerHeight;
+    if (travel <= 0) return r.top <= 0 ? 1 : 0;
+    return Math.min(Math.max(-r.top / travel, 0), 1);
+  }
+
+  /* The pull-out's lead-in.
+     ------------------------------------------------------------------------
+     The out-film becomes the live clip the moment #s-exit enters the screen —
+     that is what `exitVisible` decides — but progressOf only starts counting
+     once the section's TOP has climbed all the way to y=0. Between those two
+     moments the picture is up and completely still. Measured at 1440x900: the
+     film appeared at scroll 13695 and did not move until 14595. Nine hundred
+     pixels, a whole viewport, of a frozen frame — and Experience finished at
+     14165, in the middle of it, which is why the dive back out felt like it
+     began long after the career had ended.
+
+     The lead starts the scrub half a screen earlier, which puts the first
+     frame of movement within about twenty pixels of Experience's last. The
+     film therefore reaches its end half a screen before the section does, and
+     holds the final frame there — which is not dead scroll, because that is
+     exactly the stretch #s-connect is fading up over.
+
+     Entry is deliberately untouched: the dive IN is anchored to the top of the
+     page and has no frozen window to close. */
+  const EXIT_LEAD = () => innerHeight * 0.5;
+
+  function exitProgressOf(el) {
+    const r = el.getBoundingClientRect();
+    const travel = r.height - innerHeight;
+    /* Below the breakpoint the scrub sections unpin to 100vh and there is no
+       timeline left to lead into. */
+    if (travel <= 0) return r.top <= 0 ? 1 : 0;
+    return Math.min(Math.max((-r.top + EXIT_LEAD()) / travel, 0), 1);
+  }
+
+  /* Where the hero IS, as a scroll position.
+     ------------------------------------------------------------------------
+     The hero is not a section you can scroll to. It is a stretch of #s-enter's
+     timeline: the film plays over the first share, the composition assembles
+     along Z over the next, and then it holds. So "take me to the hero" is a
+     number on that timeline, not an element, and only this scope knows the
+     split — shares() is computed from the film's real duration.
+
+     The answer is just past heroEnd, a sixth of the way into the hold. At
+     heroEnd exactly the arrival lands on its final frame and any rounding
+     leaves you at 0.998 of it, with the last word still settling; a sixth in,
+     the picture is finished, the sentences are cycling, and there is hold left
+     on both sides so the landing does not sit on a cliff.
+
+     Below the breakpoint the scrub sections unpin to 100vh and there is no
+     timeline to land on — the hero is simply assembled once the section's top
+     is up, which is what the section's own offset gives. */
+  function heroY() {
+    if (!sEnter) return 0;
+    const travel = sEnter.offsetHeight - innerHeight;
+    if (travel <= 0) return sEnter.offsetTop;
+    const S = shares();
+    const p = S.heroEnd + (1 - S.heroEnd) / 6;
+    return Math.round(sEnter.offsetTop + travel * p);
+  }
+  window.SX = window.SX || {};
+  window.SX.heroY = heroY;
+
+  /* ---------- hero exit ----------
+     An eased 0-1 ramp across a window of scroll progress. */
+  function ramp(p, a, b) {
+    const k = Math.min(1, Math.max(0, (p - a) / (b - a)));
+    return k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+  }
+
+  const exitEls = {
+    eyebrow: document.querySelector('.eyebrow'),
+    name:    document.querySelector('.name'),
+    role:    document.querySelector('.role'),
+    flair:   document.getElementById('role-flair'),
+    cta:     ctaRow
+  };
+  const hint = document.getElementById('hint');
+  const cue  = document.getElementById('scroll-cue');
+
+  // Linear clamped ramp — the source's seg(). Deliberately not eased.
+  function seg(p, a, b) { return Math.min(1, Math.max(0, (p - a) / (b - a))); }
+
+  function applyHeroMotion(p) {
+    // The three copy lines lift, blur and dissolve together, each trailing the one
+    // above it. Order is eyebrow, name, designation — top-down.
+    const te = seg(p, 0, HERO_EXIT_SPAN);
+    const lines = [exitEls.eyebrow, exitEls.name, exitEls.role];
+    /* The second role line leaves with the label it sits under. */
+    if (exitEls.flair) lines.push(exitEls.flair);
+    let nameV = 1;
+
+    lines.forEach((el, i) => {
+      const t = Math.min(1, Math.max(0, (te - Math.min(i, 2) * HERO_LINE_STAGGER) / HERO_LINE_SPAN));
+      if (i === 1) nameV = 1 - t;
+      if (reduced) { el.style.opacity = 1; el.style.transform = ''; el.style.filter = ''; return; }
+      el.style.opacity = (1 - t).toFixed(3);
+      el.style.transform = `translate3d(0,${(-t * HERO_RISE).toFixed(1)}px,0)`;
+      // Dropping the filter entirely at rest keeps the text crisply rasterised —
+      // even blur(0) forces the element onto its own composited layer.
+      el.style.filter = t > .002 ? `blur(${(t * HERO_BLUR).toFixed(2)}px)` : '';
+    });
+
+    // Both prompts go first and fastest — the moment you scroll, they've done their
+    // job. Same ramp for both so they leave together rather than in a stagger nobody
+    // asked for.
+    const hintV = reduced ? '1' : (1 - seg(p, 0, HINT_EXIT)).toFixed(3);
+    hint.style.opacity = hintV;
+    cue.style.opacity  = hintV;
+
+    // The button row runs on its own, much shorter window, and drops instead of
+    // lifting. Both buttons leave together.
+    const ct = seg(p, 0, CTA_EXIT);
+    const row = exitEls.cta;
+    const live = reduced || ct <= CTA_DEAD_AT;
+    if (reduced) {
+      row.style.opacity = 1; row.style.transform = '';
+    } else {
+      row.style.opacity = (1 - ct).toFixed(3);
+      row.style.transform = `translate3d(0,${(ct * CTA_DROP).toFixed(1)}px,0)`;
+    }
+    // pointerEvents per the source, plus taking both out of the tab order once
+    // they are on their way out. The link has no `disabled`, so it gets tabindex.
+    cta.style.pointerEvents = ctaWork.style.pointerEvents = live ? 'auto' : 'none';
+    cta.disabled = !live;
+    if (live) ctaWork.removeAttribute('tabindex'); else ctaWork.setAttribute('tabindex', '-1');
+    return nameV;
+  }
+
+  /* ---------- inertial smoothing ----------
+     The Claude Design build never reads scroll position directly: it accumulates
+     wheel deltas into a target and eases a `cur` value toward it every frame at
+     0.085, which is where its glide comes from. We keep native scroll — scrollbar,
+     keyboard paging, mobile fling all still work — and apply the same easing to the
+     value we feed the scrub. Everything downstream lags the scrollbar slightly and
+     coasts to a stop instead of halting dead with your finger.
+
+     The loop parks itself once the smoothed value has caught up, so a still page
+     costs nothing; any scroll kicks it awake. */
+  const SMOOTH = 0.085;
+  const SETTLED = 0.0002;   // close enough to snap and stop
+  const IDLE_FRAMES = 20;   // frames of stillness before parking the loop
+
+  let curEnter = 0, curExit = 0, rafId = 0, idle = 0;
+
+  function frame() {
+    const tEnter = progressOf(sEnter), tExit = exitProgressOf(sExit);
+
+    if (reduced) { curEnter = tEnter; curExit = tExit; }
+    else {
+      curEnter += (tEnter - curEnter) * SMOOTH;
+      curExit  += (tExit  - curExit ) * SMOOTH;
+      if (Math.abs(tEnter - curEnter) < SETTLED) curEnter = tEnter;
+      if (Math.abs(tExit  - curExit ) < SETTLED) curExit  = tExit;
+    }
+
+    update(curEnter, curExit);
+
+    const moving = curEnter !== tEnter || curExit !== tExit;
+    idle = moving ? 0 : idle + 1;
+    rafId = idle > IDLE_FRAMES ? 0 : requestAnimationFrame(frame);
+  }
+
+  function kick() { if (!rafId) { idle = 0; rafId = requestAnimationFrame(frame); } }
+  const onScroll = kick;
+
+  function update(pEnter, pExit) {
+    // Which clip is on screen stays keyed to the real rect, not the smoothed value:
+    // the two sections are ~200vh apart, so the smoothing has long settled by the
+    // time the swap happens.
+    const exitVisible = sExit.getBoundingClientRect().top < innerHeight;
+
+    /* The entry section is film + hero arrival. Split its progress:
+         pFilm — 0..1 across the film alone, which every hero-exit ramp and the
+                 scrubber were tuned against
+         pHero — 0..1 across the arrival, which runs after the film ends */
+    const S = shares();
+
+    const pVideo = Math.min(pEnter / S.film, 1);
+    // The arrival now ends BEFORE the section does — everything past S.heroEnd
+    // is the hold, where the headline sits finished and the sentences cycle.
+    const pHero  = Math.min(Math.max((pEnter - S.hold) / (S.heroEnd - S.hold), 0), 1);
+
+    // The hero owns its own reveal; this just hands it the number, every frame,
+    // in both directions.
+    if (window.SX && window.SX.hero) window.SX.hero(pHero);
+
+    // (The corner's depth used to be driven from here, off the hold. It is not
+    // any more: the hold is scroll during which the sticky hero does not move,
+    // so anything animated against it appears to move INSTEAD of the page.
+    // sections.js now reads the section's rect directly — see paintDepth.)
+
+    // The approach bridges two beats — the film's last stretch and the hero's
+    // arrival — so it gets its own 0-1 across exactly that span. Handing it raw
+    // entry progress would mean re-tuning it every time the section's
+    // proportions moved, which is precisely what just happened.
+    if (window.SX && window.SX.dust) {
+      const a = S.film * 0.68, b = S.hold + (S.heroEnd - S.hold) * 0.92;
+      window.SX.dust(Math.min(Math.max((pEnter - a) / (b - a), 0), 1));
+    }
+
+    if (!reduced) {
+      if (exitVisible) {
+        exitV.classList.add('live'); enter.classList.remove('live');
+        scrubExit.set(pExit);
+      } else {
+        enter.classList.add('live'); exitV.classList.remove('live');
+        scrubEnter.set(pVideo);
+      }
+    }
+
+
+    // Hero clears out early so the copy isn't riding the whole dive.
+    applyHeroMotion(pVideo);
+    // The source gates its langTimer on `cur > 0.06` — once you've started moving,
+    // the copy is on its way out and a mid-exit language flip just reads as a glitch.
+    if (pVideo > SWAP_STOP_AT) stopSwap(); else startSwap();
+
+    const rot = pExit <= ROTATION_START ? 0 : (pExit - ROTATION_START) / (1 - ROTATION_START);
+
+    /* Outside Work rises over the last of this film rather than waiting for it
+       to finish. All this engine does is hand over where the film IS — the
+       world owns what it does with that, including its own scroll overlap, so
+       the two stay as separate as the hero and the sections below it. */
+    if (window.SX && typeof window.SX.ledge === 'function') window.SX.ledge(pExit);
+
+    hud.textContent =
+      `enter ${pEnter.toFixed(2)}  film ${pVideo.toFixed(2)}  hero ${pHero.toFixed(2)}  t=${scrubEnter.time.toFixed(2)}s\n` +
+      `exit  ${pExit.toFixed(2)}  t=${scrubExit.time.toFixed(2)}s\n` +
+      `rotate ${rot.toFixed(2)}   ${exitVisible ? '[out]' : '[in]'}  lang=${lang}`;
+  }
+
+  /* ---------- scroll animation ---------- */
+  // Animating scrollY *is* playback: the scrub follows scroll, so a
+  // linear scroll across the entry region renders the clip at exactly
+  // 1x. One mechanism instead of a separate "play" path that could
+  // drift out of sync with the page.
+  let animating = false;
+
+  function animateScrollTo(to, ms, easing, graceMs) {
+    const from = scrollY, delta = to - from, t0 = performance.now();
+    animating = true;
+
+    // Interruptible on the first input — that is the point, and it is what
+    // keeps any of this from being a scroll trap.
+    //
+    // `graceMs` exists because "the first input" is ambiguous for a
+    // scroll-launched caller. A click carries no momentum, so for the button and
+    // the nav the next input is always a new intent and the grace is 0. A
+    // trackpad flick keeps firing wheel events for several hundred ms after the
+    // fingers lift, with irregular gaps — long enough that waiting for
+    // stillness can be satisfied MID-flick, and the next momentum event then
+    // cancels the animation a frame after it started. Measured: that killed
+    // roughly one launch in three.
+    //
+    // So a scroll-launched caller asks for a short grace, during which input is
+    // treated as the tail of the launching gesture rather than as a new
+    // request. It is a quarter of a second, it only ever applies immediately
+    // after launch, and a deliberate second input just after it still stops
+    // everything — so the escape hatch is intact.
+    const grace = graceMs || 0;
+    const cancel = () => {
+      if (performance.now() - t0 < grace) return;
+      animating = false;
+      off();
+    };
+    const evs = ['wheel', 'touchstart', 'keydown'];
+    const off = () => evs.forEach(e => removeEventListener(e, cancel, { passive: true }));
+    evs.forEach(e => addEventListener(e, cancel, { passive: true }));
+
+    (function step(now) {
+      if (!animating) { off(); return; }
+      const k = Math.min((now - t0) / ms, 1);
+      scrollTo(0, from + delta * easing(k));
+      if (k < 1) requestAnimationFrame(step);
+      else { animating = false; off(); }
+    })(performance.now());
+  }
+  const linear    = t => t;
+  const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+  // Ready for whatever the floating nav turns into: goTo('sx-work') and it just works.
+  window.goTo = function (id) {
+    prime();
+    const to = scrollY + document.getElementById(id).getBoundingClientRect().top;
+    if (reduced) { scrollTo(0, to); return; }
+    animateScrollTo(to, JUMP_MS, easeInOut);
+  };
+
+  // Plays the dive-in and lands you at the top of Work, which is exactly where the
+  // entry region ends. Scrolling down gets you there by scrubbing; this is the
+  // shortcut behind the "Let's Dive In" button, which is its only caller.
+  function diveIn(graceMs) {
+    prime();
+    /* Land where the arrival finishes, not at the end of the section: past that
+       point is the hold, and dropping the reader at the far end of it would put
+       them at the moment the hero starts to leave. */
+    const travel = sEnter.offsetHeight - innerHeight;
+    const end = scrollY + sEnter.getBoundingClientRect().top + travel * shares().heroEnd;
+    const secs = (enter.duration && isFinite(enter.duration) ? enter.duration : 3.033)
+               + HERO_VH / SCRUB_VH_PER_SEC;
+    if (reduced) { scrollTo(0, end); return; }
+    // Stays linear on purpose: the scrub follows scroll, so a linear scroll across
+    // the entry region renders the film at a constant rate. CTA_RATE is that rate.
+    // Easing here would speed the film up and slow it down mid-dive, fighting the
+    // pacing already baked into the render.
+    //
+    // The duration is scaled to the distance actually LEFT, not to the whole
+    // span. `secs` is what the full dive costs from the very top; launched from
+    // partway down, spending all of it on what remains would render the rest of
+    // the film slower than CTA_RATE. At the top the fraction is 1 and this is
+    // the number it always was, so the button's dive is unchanged — it only
+    // matters to a caller that starts mid-film, which the scroll trigger does.
+    const span = travel * shares().heroEnd;
+    const left = span > 0 ? Math.min(1, Math.max(0, (end - scrollY) / span)) : 1;
+    animateScrollTo(end, (secs / CTA_RATE) * 1000 * left, linear, graceMs);
+  }
+  cta.addEventListener('click', () => diveIn());          /* no grace: a click has no momentum */
+  /* "See the work": one click from first paint to Featured Work. goTo() jumps
+     instantly under reduced motion and otherwise runs the 900ms eased jump. */
+  ctaWork.addEventListener('click', ev => { ev.preventDefault(); goTo('sx-work'); });
+
+  /* ---------- THE DIVE PLAYS ITSELF -----------------------------------------
+     ON by default: reviewed and kept. ?autodive=0 restores the manual scrub,
+     which is both the way to compare the two and the rollback. Independent of
+     ?autoscrub, the same idea at the other end of the page, so either can be
+     turned off without the other.
+
+     Worth knowing what failure looks like, because it is the mild kind: if the
+     trigger misses, nothing happens and the reader scrubs by hand exactly as
+     they did before. There is no state to get stuck in.
+
+     One scroll on the landing screen and the dive-in runs itself: the film
+     plays, the room flies in, and the reader arrives at "I craft ideas into
+     experiences" without grinding through 600-odd vh of scrollbar. The "Let's
+     Dive In" button already does exactly this; all this adds is a second way to
+     call it, for the reader who scrolls instead of reading the button.
+
+     WHY IT WAITS FOR STILLNESS. animateScrollTo cancels on the first wheel,
+     touch or key — which was safe while every dive was click-launched, because
+     a click carries no momentum. A scroll-launched one does: trackpad wheel
+     events keep arriving for most of a second after the fingers lift, and the
+     first of them would cancel the dive instantly. So the trigger waits 140ms
+     of no scroll at all. After that the gesture is genuinely over, and anything
+     arriving next is a real request for the scrollbar back.
+
+     WHAT IT ARMS ON, and the first cut of this got it wrong in a way worth
+     recording. It asked "is the film still near its start?" AFTER the scroll,
+     and allowed a tenth of the film — which sounds generous and is 246px of
+     scrollbar. A mouse notch is 114px, so that passed. A trackpad flick is
+     600-1200px and a PageDown is a whole viewport: every one of them lands
+     PAST the window, so nothing fired and you scrubbed the whole way by hand.
+     The bug was invisible in testing because a synthetic 140px wheel is
+     smaller than any gesture a person actually makes.
+
+     So it arms on where the gesture STARTED, not where it ended. "The reader
+     was on the landing screen and scrolled" is a fact about the beginning of
+     the gesture; how far one flick happens to carry them is not part of it, and
+     making it part of it is what broke. A flick that lands 1200px in still
+     dives — from there, over what is left.
+
+     The second gesture is not armed, because by then the reader is no longer on
+     the landing screen: they are somewhere in the film, scrubbing, and that is
+     a choice to leave alone. Back at the top it re-arms.
+
+     Reduced motion never gets it, for the same reason as the pull-out: those
+     readers are pinned to 100vh with no timeline, and taking the scrollbar off
+     someone who asked for less movement is the opposite of the ask. */
+  const AUTO_DIVE = (() => {
+    const q = new URLSearchParams(location.search).get('autodive');
+    if (q === '1' || q === 'on')  return true;
+    if (q === '0' || q === 'off') return false;
+    return true;                     /* default: ON — reviewed and kept */
+  })();
+
+  if (AUTO_DIVE && !reduced) {
+    /* Long enough to sit outside the gaps between momentum events, short enough
+       to still read as a response to the gesture. Paired with the grace below:
+       the settle wait catches the common case, the grace covers the flick whose
+       tail straggles past it. */
+    const SETTLE_MS = 200;
+    /* Input inside this window after launch is the launching gesture's tail,
+       not a new request — see animateScrollTo. */
+    const GRACE_MS = 260;
+    /* How near the top a gesture has to BEGIN to count as "on the landing
+       screen". Small on purpose: this is the reader's first move on the page,
+       so it starts at or within a few pixels of zero. It is not a window the
+       gesture has to land inside — that was the bug. */
+    const ARM_FROM = 40;
+    let settleT = 0, lastY = scrollY, armed = false, fired = false;
+
+    /* Already where the dive would put us? Then there is nothing to play.
+       Read off the same shares() the scrub loop uses, so this can never
+       disagree with the engine about where the arrival ends. */
+    const arrived = () => progressOf(sEnter) >= shares().heroEnd - 0.01;
+
+    addEventListener('scroll', () => {
+      const y = scrollY, from = lastY, down = y > from;
+      lastY = y;
+      if (y <= 2) { fired = false; armed = false; }   /* back at the top: re-arm */
+      /* `animating` covers the button's dive and any nav jump already running:
+         two things driving one scrollbar is a fight. */
+      if (fired || animating) return;
+      if (sEnter.offsetHeight - innerHeight <= 0) return;  /* unpinned, no timeline */
+      /* Latched, so the rest of one flick's events — which start well past
+         ARM_FROM — cannot un-arm the gesture that armed it. */
+      if (down && from <= ARM_FROM) armed = true;
+      if (!armed) return;
+      clearTimeout(settleT);
+      settleT = setTimeout(() => {
+        if (fired || animating || !armed) return;
+        armed = false;
+        if (arrived()) return;               /* the flick already got there */
+        fired = true;
+        diveIn(GRACE_MS);
+      }, SETTLE_MS);
+    }, { passive: true });
+  }
+
+  /* ---------- which scroll cue ----------
+     The gesture meaning "down the page" is already the same everywhere — the OS
+     inverts natural scrolling before the event reaches us — so nothing about the
+     BEHAVIOUR needs to know the platform. Only the drawing does, because the icon
+     depicts hardware. Getting it wrong shows a slightly-off picture and breaks
+     nothing, so every uncertain case falls through to the mouse rather than to a
+     confident wrong guess. Override with ?cue=mouse|trackpad|touch to review all
+     three from one machine. */
+  function pickCue() {
+    const forced = new URLSearchParams(location.search).get('cue');
+    if (forced === 'mouse' || forced === 'trackpad' || forced === 'touch') return forced;
+
+    // Touch first: it is the most reliable of the three signals, and it catches
+    // iPads before the macOS check can — they report their platform as MacIntel.
+    // Deliberately not maxTouchPoints alone, which would misfire on the many
+    // Windows laptops that have a touchscreen but are being driven by a trackpad.
+    if (matchMedia('(pointer: coarse)').matches) return 'touch';
+
+    const plat = (navigator.userAgentData && navigator.userAgentData.platform)
+              || navigator.platform || '';
+    // A Mac reporting a fine pointer and several touch points is an iPad with a
+    // keyboard attached, not a laptop.
+    if (/mac|iphone|ipad|ipod/i.test(plat)) {
+      return navigator.maxTouchPoints > 1 ? 'touch' : 'trackpad';
+    }
+    return 'mouse';
+  }
+  try { document.getElementById('scroll-cue').dataset.cue = pickCue(); } catch (e) {}
+
+  /* ---------- boot ---------- */
+  let primed = false;
+  function prime() {
+    if (primed) return;
+    primed = true;
+    [enter, exitV].forEach(v => {
+      const p = v.play();
+      if (p && p.then) p.then(() => v.pause()).catch(() => {});
+      else v.pause();
+    });
+  }
+  ['touchstart', 'pointerdown', 'keydown', 'wheel'].forEach(e =>
+    addEventListener(e, prime, { once: true, passive: true }));
+
+  let ready = 0;
+  [enter, exitV].forEach(v =>
+    v.addEventListener('loadedmetadata', () => {
+      if (++ready === 2) { sizeScrubSections(); kick(); }
+    }));
+
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { sizeScrubSections(); fitStage(); kick(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSwap();
+    else { startSwap(); kick(); }   // rAF is paused while hidden — restart on return
+  });
+
+  if (new URLSearchParams(location.search).has('debug')) {
+    document.body.setAttribute('data-debug', '');
+  }
+
+  fitScreenToGlass();
+  fitStage();
+  curEnter = progressOf(sEnter);    // start settled, so a mid-page reload doesn't ease in
+  curExit  = exitProgressOf(sExit);
+  update(curEnter, curExit);        // paint the right state now, not on the first frame
+  kick();
+})();
+</script>
+
+<!-- One grain over the renders AND the DOM. It is the glue between the 3D and
+     the HTML — without it the two read as separate images stacked on a page.
+     The texture is generated at runtime by sections.js, not fetched. -->
+<div class="sx-grain" aria-hidden="true"></div>
+
+<!-- Vendored rather than pulled from a CDN: no third-party request on the
+     critical path, and the version is pinned by the file itself. -->
+<script src="assets/vendor/motion.js" defer></script>
+<script src="assets/js/sections.js" defer></script>
+<script src="assets/js/outside.js" defer></script>
+<!-- The two reels and the overlay they open. Independent of outside.js, which
+     owns the stage they sit in but knows nothing about them. -->
+<script src="assets/js/gallery.js" defer></script>
 </body>
 </html>

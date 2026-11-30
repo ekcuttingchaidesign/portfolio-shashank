@@ -2321,3 +2321,15 @@ a.sc:focus-visible { outline-offset: 6px; border-radius: var(--r-card); }
 /* how it grew: the heading holds while the rail scrolls past */
 .lb-grew { align-items: start; }
 @media (min-width: 960px) { .lb-grew > .sec-head { position: sticky; top: 140px; } }
+
+/* Placeholder for an item the update brief marks BLOCKED (see the landing
+   page's .sx-pending). Dashed and monospaced so it cannot pass for copy. */
+.pending {
+  display: inline-block;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: .78em;
+  opacity: .78;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  padding: .1em .45em;
+}

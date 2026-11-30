@@ -5384,9 +5384,11 @@ a.sx-feat-view { text-decoration: none; }
 
 /* Both of these carry a pointer offset as well as an arrival one, so the two
    live in a single transform — a second rule would silently drop the first. */
+/* The nav is on screen from first paint rather than arriving with the hero:
+   at scroll 0 it is the only way to the work that is not the dive. */
 .sx-nav {
-  opacity: var(--t, 0);
-  transform: translateX(-50%) translateY(calc((1 - var(--e, 0)) * -14px));
+  opacity: 1;
+  transform: translateX(-50%);
 }
 /* One body, one transform. Arrival, pointer and the scroll departure all land
    here because they all move the same rigid object.
@@ -5704,4 +5706,109 @@ a.sx-feat-view { text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .sx-nda[open] .sx-nda-card, .sx-nda[data-state="bad"] .sx-nda-row { animation: none; }
+}
+
+/* ==========================================================================
+   PENDING PLACEHOLDERS
+   Every item the update brief marks BLOCKED (an answer owed by Shashank) shows
+   one of these in place of invented content. They are meant to be seen while
+   the branch is reviewed: dashed, monospaced and bracketed, so none of them can
+   be mistaken for finished copy. Each carries data-pending="<brief item id>",
+   so the whole set is one search:  grep -n 'data-pending' index.html
+   ========================================================================== */
+.sx-pending {
+  display: inline-block;
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: .02em;
+  text-transform: none;
+  /* currentColor, so it reads on the dark sections and on the white level
+     alike without a second rule. */
+  color: inherit;
+  opacity: .78;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  padding: .2em .55em;
+}
+.sx-pending::before { content: "[" attr(data-pending) " pending] "; opacity: .7; }
+/* Small enough to sit inside a card or a caption without taking it over. */
+.sx-pending--s { font-size: .72rem; line-height: 1.35; padding: .15em .45em; }
+
+/* Placement of the placeholders that sit on lines of their own. */
+.sx-feat-pending { position: relative; z-index: 1; margin: calc(-1 * clamp(.6rem, 1.4vw, 1.4rem)) 0 clamp(1rem, 2vw, 1.8rem); }
+.sx-st-prov { margin: 0 0 .6em; color: var(--sx-ink); }
+.lw-pending { margin: .9rem 0 0; }
+.cc-card--pending .cc-shot { border: 1px dashed currentColor; opacity: .35; }
+.cc-card--pending .cc-meta { color: var(--cc-card-sub); }
+.sx-cel figcaption .sx-pending { align-self: flex-start; margin-top: .2em; }
+
+/* ==========================================================================
+   THE PROVENANCE TAG (brief A1)
+   One component on every piece of work: how it was made, and when. Three
+   values only, worded exactly as the brief has them:
+
+     data-prov="hand"     Made by hand
+     data-prov="hybrid"   Designed by hand, prototyped with AI
+     data-prov="directed" Directed, built with AI
+
+   The pip is a three-step staircase, the nav marker's own idea at a smaller
+   size, with one, two or three steps filled. It is drawn in currentColor and
+   says the stage by SHAPE, so the tag still reads with colour gone: dimmed,
+   greyscale, reduced motion, a printout. The words carry it anyway; the pip
+   is what lets a reader see the progression across the page at a glance.
+
+   Typography is the reel caption's (.sx-cel-tag) and the cards' dt: the UI
+   face, uppercase, tracked. Size and colour come from wherever it sits.
+   ========================================================================== */
+.sx-prov {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35em .6em;
+  font-family: var(--sx-ui);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.sx-prov-pip {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: .8em;
+  flex: none;
+}
+.sx-prov-pip b {
+  display: block;
+  width: .36em;
+  border: 1px solid currentColor;
+  box-sizing: border-box;
+}
+.sx-prov-pip b:nth-child(1) { height: .4em; }
+.sx-prov-pip b:nth-child(2) { height: .6em; }
+.sx-prov-pip b:nth-child(3) { height: .8em; }
+.sx-prov[data-prov="hand"]     .sx-prov-pip b:nth-child(-n+1),
+.sx-prov[data-prov="hybrid"]   .sx-prov-pip b:nth-child(-n+2),
+.sx-prov[data-prov="directed"] .sx-prov-pip b { background: currentColor; }
+.sx-prov-y::before { content: "· "; opacity: .6; }
+.sx-prov-y.sx-pending::before { content: "[" attr(data-pending) " pending] "; }
+
+/* On the featured cards the tag is a facts row of its own, across both
+   columns, in the dd's size. */
+.sx-feat-facts .sx-feat-prov { grid-column: 1 / -1; }
+.sx-feat-facts .sx-prov { font-size: .82em; }
+/* On the Claude Code cards it sits under the description. */
+.cc-meta .sx-prov { margin-top: .55rem; font-size: .7rem; color: var(--cc-card-sub); }
+
+/* The level's sub-line, under the pixel wordmark. */
+.cc-sub {
+  margin: .9em 0 0;
+  font-family: var(--sx-ui);
+  font-weight: 400;
+  font-size: clamp(.95rem, 1.35vw, 1.2rem);
+  line-height: 1.4;
+  color: var(--cc-ink);
+  max-width: 34ch;
 }

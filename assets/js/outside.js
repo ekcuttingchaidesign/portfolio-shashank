@@ -116,7 +116,7 @@
     last_ledge: { src: 'last_ledge.svg', nw: 398, nh: 484,
                   origin: { x: 0, y: .5093 }, ridge: { x: .4497, y: .5465 } }
   };
-  const IMG = '../public/img/';
+  const IMG = 'public/img/';
 
   /* ==========================================================================
      2b · MASCOT MANIFEST
