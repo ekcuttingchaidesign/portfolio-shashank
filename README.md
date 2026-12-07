@@ -257,7 +257,11 @@ either directory means fixing those paths.
 
 `public/img/og-card.jpg` (1200 x 630) is the page at scroll 0 with the nav,
 button and prompts hidden: the dive's poster frame with the name and role on
-the monitor. Re-render it if the name, the role or the poster frame changes.
+the monitor. Re-render it if the name, the role or the poster frame changes:
+screenshot the page at a 1200 x 630 viewport with `.sx-nav`, `.cta`, `.hint`
+and `.scroll-cue` hidden. The card sets the role a third larger than the page
+does (`.role` at 28px, `.hero-block` at `top: 462px`), because a link preview
+is shown at well under half its size.
 The `og:` and `twitter:` tags point at it by absolute URL, and they are in
 both `index.html` and `prototype/index.html`: a scraper fetches the root and
 does not follow the forward.

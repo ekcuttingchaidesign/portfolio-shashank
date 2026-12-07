@@ -120,7 +120,7 @@
     /* Straight off the Figma frame */
     --ink:     #ffffff;   /* Shashank */
     --eyebrow: #cecece;   /* HEY THERE! I AM */
-    --role:    #aeaeae;   /* Product & Motion Designer */
+    --role:    #aeaeae;   /* Product Designer */
     --cta-bg:     rgba(255,255,255,.10);
     --cta-border: #505050;
     --hint:       rgba(242,240,236,.52);
@@ -236,7 +236,12 @@
   .hero-block {
     position: absolute;
     left: 0; right: 0;
-    top: 472.5px;
+    /* 13px above Figma's 472.5. The role is two lines now, and a block centred
+       on the old point grew half a line downward, which put the second line
+       across the top of the person's head. Raising the centre by that half
+       line leaves the foot of the block where it was and takes all of the
+       growth upward, into the empty glass. */
+    top: 459.5px;
     transform: translateY(-50%);
     display: flex; flex-direction: column; align-items: center;
     text-align: center;
@@ -302,6 +307,8 @@
     color: var(--role);
     white-space: nowrap;
   }
+  .role-title, .role-line { display: block; }
+  .role-line { margin-top: calc(2px * var(--hero-scale)); font-weight: 400; letter-spacing: .02em; color: var(--ink, #f2f2f2); }
 
   /* Sized by padding rather than a fixed 200x60 box: at this type scale a fixed box
      leaves the label marooned in the middle. Same approach as the source. */
@@ -540,7 +547,7 @@
     <div class="hero" id="hero">
       <!-- Screen readers get one clean sentence; the flipping copy is decorative. -->
       <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">
-        Hey there! I am Shashank — Product &amp; Motion Designer
+        Hey there! I am Shashank — Product Designer. Designs in Figma, ships with Claude Code.
       </h1>
 
       <div class="stage" id="stage" aria-hidden="true">
@@ -556,7 +563,11 @@
           <span lang="hi">शशांक</span>
         </span>
 
-        <p class="role" id="role">Product &amp; Motion Designer</p>
+        <!-- Two lines in ONE element, so the second rides every transform the
+             script already puts on #role and needs no timeline of its own. The
+             first is the title the work is hired under; the second is what is
+             different about it, and it is the brighter of the two for that. -->
+        <p class="role" id="role"><span class="role-title" id="role-title">Product Designer</span><span class="role-line" id="role-line">Designs in Figma. Ships with Claude Code.</span></p>
 
         <button class="cta" id="cta">
           <span id="cta-label">Let's Dive In</span>
@@ -2356,7 +2367,8 @@
   const COPY = {
     eyebrow: { en: 'HEY THERE! I AM', hi: 'नमस्ते! मैं हूँ' },
     name:    { en: 'Shashank',        hi: 'शशांक' },
-    role:    'Product & Motion Designer',
+    role:    'Product Designer',
+    roleLine: 'Designs in Figma. Ships with Claude Code.',
     cta:     "Let's Dive In"
   };
 
@@ -2451,7 +2463,8 @@
   const cta    = document.getElementById('cta');
 
   // apply editable copy
-  document.getElementById('role').textContent = COPY.role;
+  document.getElementById('role-title').textContent = COPY.role;
+  document.getElementById('role-line').textContent = COPY.roleLine;
   document.getElementById('cta-label').textContent = COPY.cta;
   const eyeBox  = document.querySelector('.eyebrow');
   const nameBox = document.querySelector('.name');
