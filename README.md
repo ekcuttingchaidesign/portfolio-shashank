@@ -6,8 +6,8 @@ Personal design portfolio.
 
 **https://ekcuttingchaidesign.com/**
 
-The root URL forwards to the current prototype at
-[`/prototype/`](https://ekcuttingchaidesign.com/prototype/).
+The page is served from the site root. `/prototype/`, where it used to live,
+forwards there so old links keep working.
 
 ## What's here
 
@@ -19,8 +19,8 @@ just dived into.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Root page; forwards to `prototype/`. Replace once a real landing page exists. |
-| `prototype/index.html` | The page. Hero markup and the whole scrub engine are inline here; the sections below it are markup only. |
+| `prototype/index.html` | Forwarder to the root, for links from when the page lived here. |
+| `index.html` | The page. Hero markup and the whole scrub engine are inline here; the sections below it are markup only. |
 | `assets/css/sections.css` | Every style on the page except the scrub engine's own. The `:root` block at the top holds the palette and type scale. |
 | `assets/js/sections.js` | Hero arrival, the headline rotator, the scroll reveals, the Experience reels, and the hand-off. Uses Motion. |
 | `assets/vendor/motion.js` | [Motion](https://motion.dev) 13.1.0, vendored as a UMD bundle so there is no build step. |
@@ -155,7 +155,7 @@ the same way the page's accent was sampled from the portrait.
 
 | What | Where |
 | --- | --- |
-| Length of the hero's arrival, and the hold after it | `HERO_VH` / `HERO_HOLD_VH` in the inline script in `prototype/index.html` |
+| Length of the hero's arrival, and the hold after it | `HERO_VH` / `HERO_HOLD_VH` in the inline script in `index.html` |
 | How long each Experience stop stays on the stage | `.sx-xp-stop`'s `padding-bottom` in `sections.css` — the gap between two stop tops IS the time a company holds |
 | The gaps around Experience | `.sx-seam-exp` (down off the level) and `.sx-seam-out` (up to the hand-off line) |
 | Which sheet, how many frames and how fast, per company | `REELS` in `sections.js` |
@@ -171,7 +171,7 @@ reserved frames. Swapping one for an `<img>` or `<video>` needs no other change.
 
 Six projects are client work under NDA: Airtel Gaming and UPI Motion in
 Featured Work, and all four More Stories cards. Each card says so and opens a
-small dialog (`#sx-nda`, at the foot of `prototype/index.html`) with a password
+small dialog (`#sx-nda`, at the foot of `index.html`) with a password
 field, a **Request access on Gmail** button that opens Gmail's compose window in
 a new tab pre-filled with the project's name, and a plain mailto underneath for
 anyone not on Gmail.
@@ -186,13 +186,13 @@ printf '%s' 'your-password' | shasum -a 256
 and put the hex in the dialog's `data-hash` (one is set). While `data-hash` is
 empty the field is disabled and only Request access works. When a project's page exists,
 add it to `data-routes` as `slug=path` (comma-separated, e.g.
-`airtel-gaming=../work/airtel-gaming/`); unlocking goes there. The slugs are the
+`airtel-gaming=work/airtel-gaming/`); unlocking goes there. The slugs are the
 cards' `data-nda` values.
 
 ## Running it locally
 
 There is no build step, but the page must be served over HTTP — opening
-`prototype/index.html` from the filesystem breaks video scrubbing.
+`index.html` from the filesystem breaks video scrubbing.
 
 **`python3 -m http.server` is not enough.** It does not answer HTTP Range
 requests. The films keep their `moov` atom at the end of the file, so Chrome
@@ -249,8 +249,8 @@ GitHub Pages is configured to **deploy from a branch**: `main`, folder
 `/ (root)`. Pushing to `main` republishes the site within a minute or so; there
 is no workflow or build to wait on.
 
-Because the site is served from the repo root, `prototype/index.html` reaches
-its films as `../public/video/…` and its images as `../public/img/…`. Moving
+Because the site is served from the repo root, `index.html` reaches
+its films as `public/video/…` and its images as `public/img/…`. Moving
 either directory means fixing those paths.
 
 ## The share card
@@ -262,6 +262,4 @@ screenshot the page at a 1200 x 630 viewport with `.sx-nav`, `.cta`, `.hint`
 and `.scroll-cue` hidden. The card sets the role a third larger than the page
 does (`.role` at 28px, `.hero-block` at `top: 468px`), because a link preview
 is shown at well under half its size.
-The `og:` and `twitter:` tags point at it by absolute URL, and they are in
-both `index.html` and `prototype/index.html`: a scraper fetches the root and
-does not follow the forward.
+The `og:` and `twitter:` tags in `index.html` point at it by absolute URL.

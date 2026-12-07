@@ -116,7 +116,7 @@
     last_ledge: { src: 'last_ledge.svg', nw: 398, nh: 484,
                   origin: { x: 0, y: .5093 }, ridge: { x: .4497, y: .5465 } }
   };
-  const IMG = '../public/img/';
+  const IMG = 'public/img/';
 
   /* ==========================================================================
      2b · MASCOT MANIFEST
@@ -534,7 +534,7 @@
   /* A block that never arrives has one overwhelmingly likely cause, and the
      browser's own message for it — "Failed to fetch" — does not mention it.
 
-     Opening prototype/index.html straight off disk puts the page on file://,
+     Opening index.html straight off disk puts the page on file://,
      where fetch() is refused and <img> is not. The blocks are fetched (the SVG
      has to be inlined so #top/#left/#right can assemble as separate faces);
      the mascots are plain <img>. So the section does not fail evenly: every
@@ -553,7 +553,7 @@
         '[outside-work] No blocks: this page is on file://, where fetch() is ' +
         'blocked. The mascots load anyway (<img> is allowed), which is why they ' +
         'are floating. Serve the repo over HTTP instead — `node serve.js`, then ' +
-        'http://localhost:8000/prototype/. See "Running it locally" in README.md.');
+        'http://localhost:8000/. See "Running it locally" in README.md.');
       return;
     }
     console.warn('[outside-work]', err.message);

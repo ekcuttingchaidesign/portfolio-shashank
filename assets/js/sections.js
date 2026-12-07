@@ -390,7 +390,7 @@
     /* Sheet URLs resolve against the DOCUMENT (this file is loaded from the
        page, not from the stylesheet), so they are written here rather than
        lifted out of a custom property the way the mascot's is. */
-    const sheetURL = file => new URL('../public/img/' + file, location.href).href;
+    const sheetURL = file => new URL('public/img/' + file, location.href).href;
 
     /* --- keeping the sheets warm ---------------------------------------
        An <img> per reel, retained for the life of the page. Retained matters:
