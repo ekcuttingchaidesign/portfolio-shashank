@@ -1401,7 +1401,15 @@
 }
 .cc-card {
   flex: 0 0 auto;
-  width: clamp(260px, 34vw, 460px);
+  /* A third of the rail's own inner width, less the two gaps, so three cards
+     sit inside the gutters as a row and nothing is scrolled off the edge on
+     arrival. It was 34vw when there were two, which at three ran the first
+     card into the left edge of the screen and the last into the right. Below
+     the 220 floor the three no longer fit and it goes back to being a rail. */
+  width: clamp(220px,
+               calc((100vw - 2 * max(var(--sx-gut), var(--cc-room-side, 120px))
+                     - 2 * clamp(1rem, 2vw, 1.75rem)) / 3 - 1px),
+               460px);
   scroll-snap-align: start;
 }
 .cc-card-in {
