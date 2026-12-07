@@ -1075,7 +1075,7 @@
      tallest figure's head is 712 units above a station's anchor, which is
      also the block's lowest vertex; on the closing ledge the figure's
      head is 276 above the anchor and its right edge 279 to the right of it. */
-  const FIG_TOP = 712, END_TOP = 276, END_RIGHT = 279;
+  const FIG_TOP = 712, END_TOP = 276, END_RIGHT = 279, END_K = 1.4;
   let endPox = -199, endPoy = 500;
   function foot(sel) {
     let f = 0;
@@ -1093,11 +1093,13 @@
        leave the whole lower third empty under a figure pinned to the copy. */
     stOy = Math.max(480, most > want ? want + (most - want) * .4 : most);
 
-    /* The closing figure rides the right edge, as it does on the desktop, with
-       what it says above it — so its head sits a bubble's height (58 + its
-       16px tail gap) below the links. */
-    endPox = (vw / 2 - 22) / worldScale - END_RIGHT;
-    endPoy = (foot('.lw-copy-end') + 10 + 74 - cy) / worldScale + END_TOP;
+    /* The closing figure rides the right edge, as it does on the desktop, but
+       what it says goes BESIDE it rather than above: stacked, the pair filled
+       the right-hand corner and left the other half of the screen empty. So
+       the figure and its ledge are drawn END_K larger, its head goes straight
+       under the links, and the bubble takes the space to its left. */
+    endPox = (vw / 2 - 14) / worldScale - END_RIGHT * END_K;
+    endPoy = (foot('.lw-copy-end') + 22 - cy) / worldScale + END_TOP * END_K;
   }
   measure();
   /* The column's height is not known when this first runs: its type is still
@@ -1275,7 +1277,8 @@
       const behind = camT - n.t * spacing;
       const trail = n.last ? 1 : 1 - clamp01((behind - TRAIL_KEEP * spacing) / (TRAIL_FADE * spacing));
       const e = entrance(n, camT) * trail * (n.last ? 1 : dissolve);
-      let sc = tier.scale * worldScale * (n.k || 1);
+      const endK = phone && n.last ? END_K : 1;
+      let sc = tier.scale * worldScale * (n.k || 1) * endK;
 
       const b = BLOCKS[n.variant];
 
@@ -1284,8 +1287,8 @@
            front ridge line is the difference between standing on the block and
            floating over it. The mascot's own anchor is its soles. */
         const m = n.master;
-        const bw = m.nw * TIER.stage.scale * worldScale;
-        const bh = m.nh * TIER.stage.scale * worldScale;
+        const bw = m.nw * TIER.stage.scale * worldScale * endK;
+        const bh = m.nh * TIER.stage.scale * worldScale * endK;
         if (!m.ridge) continue;                    // nothing to stand on
         const dM = (n.t * spacing - camT) *
                    (n.kind === 'mascot' ? MASCOT_PARALLAX : TIER.stage.parallax);
