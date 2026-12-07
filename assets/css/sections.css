@@ -5347,8 +5347,13 @@ a.sx-feat-view { text-decoration: none; }
      the paint stops at the edge. It chopped the arm off the "v" and half the
      "e". The padding widens the paint box; the negative margin gives the space
      straight back, so nothing moves. */
-  padding: 0 .16em;
-  margin: 0 -.16em;
+  padding: 0 .16em .24em;
+  margin: 0 -.16em -.24em;
+
+  /* The same thing happens downward. The line is set at .98, so a letter's box
+     is shorter than the face's own descent and the tail of a "g" hangs below
+     it, where there is no paint. Nothing in "experiences" or "stay" went that
+     low; "right" does. */
 
   /* The gradient moved off the word and onto the letters, because a letter that
      transforms leaves its parent's background-clip:text behind — the paint
