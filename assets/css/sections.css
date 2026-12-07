@@ -4732,6 +4732,11 @@ a.sx-feat-view { text-decoration: none; }
   display: block;
   opacity: var(--o, 0);
 }
+/* The mascot stands the full height of its square where the other two leave
+   air above and below, so in the same box its feet came down onto the dot of
+   the "i" in "right". Lifted on the image, not the box: the box is shared and
+   moving it would lift all three. */
+.sx-face img[data-face="1"] { translate: 0 -10%; }
 
 .sx-hero-sub {
   position: relative;
