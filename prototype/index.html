@@ -3,7 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scroll-scrub prototype — Shashank portfolio</title>
+<title>Shashank — Product designer who ships</title>
+<meta name="description" content="Product designer with ten years in entertainment products at Airtel and Gamezop. Motion specialist. Designs in Figma, ships with Claude Code.">
+<!-- Link previews. Absolute URLs, because a scraper resolves nothing relative.
+     The card is the dive's poster frame with the name on the monitor, rendered
+     at 1200 x 630 — see README, "The share card". -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shashank">
+<meta property="og:title" content="Shashank — Product designer who ships">
+<meta property="og:description" content="Product designer with ten years in entertainment products at Airtel and Gamezop. Motion specialist. Designs in Figma, ships with Claude Code.">
+<meta property="og:url" content="https://ekcuttingchaidesign.github.io/portfolio-shashank/">
+<meta property="og:image" content="https://ekcuttingchaidesign.github.io/portfolio-shashank/public/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shashank's name on a monitor in a dim room, the opening frame of his portfolio.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shashank — Product designer who ships">
+<meta name="twitter:description" content="Product designer with ten years in entertainment products at Airtel and Gamezop. Motion specialist. Designs in Figma, ships with Claude Code.">
+<meta name="twitter:image" content="https://ekcuttingchaidesign.github.io/portfolio-shashank/public/img/og-card.jpg">
 
 <!-- Figma faces: Instrument Serif (name), Manrope (eyebrow + role), IBM Plex Sans (CTA).
      Devanagari partners: Noto Serif Devanagari pairs with the serif name, Noto Sans
@@ -448,7 +465,11 @@
          padding: 6px 8px; white-space: pre; pointer-events: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    #s-enter, #s-exit { height: 100vh; }
+    /* Two screens for the entry rather than one: the first is the monitor
+       (name, role, the button), the second the finished hero, cut in rather
+       than flown in. See paintHero in sections.js. */
+    #s-enter { height: 200vh; }
+    #s-exit { height: 100vh; }
     .film video { opacity: 0 !important; }
     .film { background: #0a0a0a; }
     .swap > span { transition: none; }
@@ -505,7 +526,7 @@
        Both films are faststart — `moov` sits at offset 32, ahead of `mdat` — so
        reading metadata is one small leading read rather than an open-ended
        request followed by a second seek to the tail for the moov atom. The
-       thirteen reel films under public/video/motion already shipped that way;
+       reel films under public/video/motion already shipped that way;
        these two were the exception. Preserve it on any re-export:
 
            ffmpeg -i in.mp4 -c copy -map 0 -movflags +faststart out.mp4 -->
@@ -1246,19 +1267,6 @@
               </button>
               <figcaption><span class="sx-cel-name">Wynk Rewind 2021</span><span class="sx-cel-tag">UI Interaction</span></figcaption>
             </figure>
-            <figure class="sx-cel" style="--sx-cel-ar: 1600 / 1200">
-              <button class="sx-cel-plate" type="button"
-                      data-video="../public/video/motion/send_button_concept.mp4"
-                      data-at="0.4"
-                      data-title="Send Button Concept"
-                      data-tag="UI Interaction"
-                      aria-label="Play Send Button Concept — UI Interaction">
-                <img src="../public/video/motion/send_button_concept_poster.webp" alt="" loading="lazy" decoding="async">
-                <span class="sx-cel-play" aria-hidden="true"></span>
-                <span class="sx-sheen"></span>
-              </button>
-              <figcaption><span class="sx-cel-name">Send Button Concept</span><span class="sx-cel-tag">UI Interaction</span></figcaption>
-            </figure>
             <figure class="sx-cel" style="--sx-cel-ar: 1124 / 2436">
               <button class="sx-cel-plate" type="button"
                       data-video="../public/video/motion/wynk_plan_exploration.mp4"
@@ -1284,19 +1292,6 @@
                 <span class="sx-sheen"></span>
               </button>
               <figcaption><span class="sx-cel-name">Gamezop Winner Reveal</span><span class="sx-cel-tag">UI Interaction</span></figcaption>
-            </figure>
-            <figure class="sx-cel" style="--sx-cel-ar: 1440 / 2560">
-              <button class="sx-cel-plate" type="button"
-                      data-video="../public/video/motion/starwars_unreal_engine.mp4"
-                      data-at="2.1"
-                      data-title="Starwars Cinematic Scene"
-                      data-tag="3D Learning"
-                      aria-label="Play Starwars Cinematic Scene — 3D Learning">
-                <img src="../public/video/motion/starwars_unreal_engine_poster.webp" alt="" loading="lazy" decoding="async">
-                <span class="sx-cel-play" aria-hidden="true"></span>
-                <span class="sx-sheen"></span>
-              </button>
-              <figcaption><span class="sx-cel-name">Starwars Cinematic Scene</span><span class="sx-cel-tag">3D Learning</span></figcaption>
             </figure>
             <figure class="sx-cel" style="--sx-cel-ar: 1080 / 1920">
               <button class="sx-cel-plate" type="button"
@@ -1417,19 +1412,6 @@
               </button>
               <figcaption><span class="sx-cel-name">Wynk Rewind 2021</span><span class="sx-cel-tag">UI Interaction</span></figcaption>
             </figure>
-            <figure class="sx-cel" style="--sx-cel-ar: 1600 / 1200">
-              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
-                      data-video="../public/video/motion/send_button_concept.mp4"
-                      data-at="0.4"
-                      data-title="Send Button Concept"
-                      data-tag="UI Interaction"
-                      aria-label="Play Send Button Concept — UI Interaction">
-                <img src="../public/video/motion/send_button_concept_poster.webp" alt="" loading="lazy" decoding="async">
-                <span class="sx-cel-play" aria-hidden="true"></span>
-                <span class="sx-sheen"></span>
-              </button>
-              <figcaption><span class="sx-cel-name">Send Button Concept</span><span class="sx-cel-tag">UI Interaction</span></figcaption>
-            </figure>
             <figure class="sx-cel" style="--sx-cel-ar: 1124 / 2436">
               <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
                       data-video="../public/video/motion/wynk_plan_exploration.mp4"
@@ -1456,19 +1438,6 @@
               </button>
               <figcaption><span class="sx-cel-name">Gamezop Winner Reveal</span><span class="sx-cel-tag">UI Interaction</span></figcaption>
             </figure>
-            <figure class="sx-cel" style="--sx-cel-ar: 1440 / 2560">
-              <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
-                      data-video="../public/video/motion/starwars_unreal_engine.mp4"
-                      data-at="2.1"
-                      data-title="Starwars Cinematic Scene"
-                      data-tag="3D Learning"
-                      aria-label="Play Starwars Cinematic Scene — 3D Learning">
-                <img src="../public/video/motion/starwars_unreal_engine_poster.webp" alt="" loading="lazy" decoding="async">
-                <span class="sx-cel-play" aria-hidden="true"></span>
-                <span class="sx-sheen"></span>
-              </button>
-              <figcaption><span class="sx-cel-name">Starwars Cinematic Scene</span><span class="sx-cel-tag">3D Learning</span></figcaption>
-            </figure>
             <figure class="sx-cel" style="--sx-cel-ar: 1080 / 1920">
               <button class="sx-cel-plate" type="button" aria-hidden="true" tabindex="-1"
                       data-video="../public/video/motion/ht_success.mp4"
@@ -1491,7 +1460,7 @@
            holds it, drag throws it, the wheel scrubs it — so what used to be a
            labelled widget under the reel is a line of text saying where the
            controls actually are. -->
-      <p class="sx-mv-count"><span id="sx-mv-n">13</span> pieces &middot; portrait and landscape
+      <p class="sx-mv-count"><span id="sx-mv-n">11</span> pieces &middot; portrait and landscape
       &middot; <span class="sx-mv-how">drag or scroll to browse</span></p>
     </div>
   </section>

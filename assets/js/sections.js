@@ -1817,8 +1817,15 @@
 
   function paintHero(p) {
     if (!heroLayer || !heroDepth) return;
-    const k = reduced ? 1 : clamp01(p);
+    /* Under reduced motion there is no arrival, only a cut: nothing at the
+       top of the page, so the first screen is the monitor with the name, the
+       role and the button on it, and the finished hero the moment the reader
+       scrolls into it. It used to be 1 at every position, which laid the hero
+       over the first screen and hid the name and the button from exactly the
+       readers who cannot use the dive to get past them. */
+    const k = reduced ? (p > 0 ? 1 : 0) : clamp01(p);
     const e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+    heroLayer.style.visibility = reduced && k === 0 ? 'hidden' : '';
 
     /* The group's own travel along Z. Shorter now than the pieces' windows, so
        the camera settles first and the composition assembles into a frame that

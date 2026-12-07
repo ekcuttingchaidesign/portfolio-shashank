@@ -93,7 +93,6 @@ NAMES = {
     "Wynk 2.0 Full Jazz":                "wynk_full_jazz",
     "Wynk 2021 Rewind":                  "wynk_2021_rewind",
     "Wynk_plan_exploration":             "wynk_plan_exploration",
-    "starwars_Unreal_engine":            "starwars_unreal_engine",
 }
 
 FORCE = "--force" in sys.argv

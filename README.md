@@ -26,7 +26,7 @@ just dived into.
 | `assets/vendor/motion.js` | [Motion](https://motion.dev) 13.1.0, vendored as a UMD bundle so there is no build step. |
 | `assets/fonts/` | Satoshi, as woff2. The two weights the hero needs are preloaded. |
 | `public/video/` | The two source films (`into-the-screen`, `out-of-the-screen`). |
-| `public/video/motion/` | The thirteen films on the Things That Move reel, plus a poster each. Built from `assets/motion_videos/` (masters, not committed) by `tools/prep-motion.py`. |
+| `public/video/motion/` | The eleven films on the Things That Move reel, plus a poster each. Built from `assets/motion_videos/` (masters, not committed) by `tools/prep-motion.py`. |
 | `public/img/` | The portrait, the three headline objects, and project covers. |
 | `docs/pending-art.md` | What each More Stories slot holds, the brief for the projectionist mascot, and how to drop films into the reel. |
 | `work/hitman-cricket/index.html` | The Hitman Cricket overview: the game, its numbers, its seven case studies and the build week by week. Featured Work's first card links to it. |
@@ -252,3 +252,12 @@ is no workflow or build to wait on.
 Because the site is served from the repo root, `prototype/index.html` reaches
 its films as `../public/video/…` and its images as `../public/img/…`. Moving
 either directory means fixing those paths.
+
+## The share card
+
+`public/img/og-card.jpg` (1200 x 630) is the page at scroll 0 with the nav,
+button and prompts hidden: the dive's poster frame with the name and role on
+the monitor. Re-render it if the name, the role or the poster frame changes.
+The `og:` and `twitter:` tags point at it by absolute URL, and they are in
+both `index.html` and `prototype/index.html`: a scraper fetches the root and
+does not follow the forward.
