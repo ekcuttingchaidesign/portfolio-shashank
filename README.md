@@ -54,8 +54,8 @@ just dived into.
    the film, and scrolling back showed the hero's own black instead of the
    frames underneath.
 2. **The hold.** Once the hero has landed the scroll holds it, and the headline
-   cycles through three sentences — *I craft ideas into experiences*, *I make
-   pixels come alive*, *I capture moments that stay*. Each carries its own 3D
+   cycles through three sentences — *I know what holds attention*, *I say no
+   to almost right*, *I capture moments that stay*. Each carries its own 3D
    object set into the line where a word would go; one box glides between the
    sentences and the objects crossfade inside it as it travels.
 3. **`#sx-work`** — Featured work. Three case studies stacked in Z on one
