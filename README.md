@@ -4,10 +4,10 @@ Personal design portfolio.
 
 ## Live site
 
-**https://ekcuttingchaidesign.github.io/portfolio-shashank/**
+**https://ekcuttingchaidesign.com/**
 
 The root URL forwards to the current prototype at
-[`/prototype/`](https://ekcuttingchaidesign.github.io/portfolio-shashank/prototype/).
+[`/prototype/`](https://ekcuttingchaidesign.com/prototype/).
 
 ## What's here
 
