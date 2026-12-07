@@ -1061,8 +1061,52 @@
     stOy = phone ? 480 : 385;
     bleedOx = Math.max(CONTACT_OX,
                        (vw / 2 + BLEED) / worldScale - BLOCKS.last_ledge.nw);
+    if (phone) measurePhone();
+  }
+
+  /* On a phone the figure stands UNDER the copy, and "under" cannot be a
+     constant: the copy hangs from 13% of the window and is as tall as its
+     type, while the block hangs from the window's middle. A fixed 480 put the
+     figure's head behind the polaroids on anything shorter than a desktop
+     browser pretending to be a phone. So the offset is solved from the
+     column's own foot.
+
+     The unit numbers are the artwork's, read off the stage at 390 wide: the
+     tallest figure's head is 712 units above a station's anchor, which is
+     also the block's lowest vertex; on the closing ledge the figure's
+     head is 276 above the anchor and its right edge 279 to the right of it. */
+  const FIG_TOP = 712, END_TOP = 276, END_RIGHT = 279;
+  let endPox = -199, endPoy = 500;
+  function foot(sel) {
+    let f = 0;
+    stage.querySelectorAll(sel).forEach(el => { f = Math.max(f, el.offsetTop + el.offsetHeight); });
+    return f;
+  }
+  function measurePhone() {
+    const cy = vh / 2;
+    /* Head just under the copy, but never so low the block leaves the window:
+       on a very short screen the figure overlaps the copy's foot rather than
+       losing the ground it stands on. */
+    const want = (foot('.lw-copy[data-station]:not(.lw-copy-end)') + 8 - cy) / worldScale + FIG_TOP;
+    const most = (vh - 10 - cy) / worldScale;
+    /* With room to spare the block takes some of it, so a tall phone does not
+       leave the whole lower third empty under a figure pinned to the copy. */
+    stOy = Math.max(480, most > want ? want + (most - want) * .4 : most);
+
+    /* The closing figure rides the right edge, as it does on the desktop, with
+       what it says above it — so its head sits a bubble's height (58 + its
+       16px tail gap) below the links. */
+    endPox = (vw / 2 - 22) / worldScale - END_RIGHT;
+    endPoy = (foot('.lw-copy-end') + 10 + 74 - cy) / worldScale + END_TOP;
   }
   measure();
+  /* The column's height is not known when this first runs: its type is still
+     loading and its images are lazy, and an <img> with no file yet is as tall
+     as its alt text. So the column is watched, and the block follows it. */
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => { if (phone) { measurePhone(); request(); } });
+    stage.querySelectorAll('.lw-copy').forEach(el => ro.observe(el));
+  }
 
   /* ==========================================================================
      9 · ENTRANCE
@@ -1209,7 +1253,7 @@
       if (!n.station)          { nox = phone && n.pox != null ? n.pox : n.ox;
                                  noy = phone && n.poy != null ? n.poy : n.oy; }
       else if (n.sox == null)  { nox = stOx;   noy = stOy;  }
-      else if (phone)          { nox = n.psox; noy = n.psoy; }
+      else if (phone)          { nox = endPox; noy = endPoy; }
       /* `bleed` says this node's plinth must stay welded to the right edge, so
          it takes the solved offset rather than the frame's literal one. The
          figure and its shadow carry the same flag, because they are three
@@ -1410,6 +1454,10 @@
       if (!endPlayed && p >= END_PLAY_AT)      { endPlayed = true;  endPlay(); }
       else if (endPlayed && p < END_RESET_AT)  { endPlayed = false; endHide(); }
     }
+    /* The credit line is fixed to the window, so unlike the card it does not
+       leave when the camera does: on the way back up it sat over I meme's
+       block until the reset. It goes the moment the camera leaves Contact. */
+    sec.toggleAttribute('data-lw-away', p < END_PLAY_AT);
 
     /* The title is NOT on the travel axis, and that is the point.
 

@@ -830,6 +830,9 @@
   color: var(--sx-ink-3, rgba(244,241,236,.54));
   z-index: 3;
 }
+/* Set by outside.js whenever the camera is anywhere but the closing stop.
+   !important because the reveal writes opacity inline. */
+.lw[data-lw-away] .lw-made { opacity: 0 !important; transition: opacity .25s ease; }
 .lw-made span[aria-hidden] {
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
@@ -1434,6 +1437,40 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
     text-align: center;
   }
   .lw-copy p { max-width: none; }
+
+  /* The figure stands BELOW the copy here, not behind it, so the column has
+     to be short enough to leave it a floor: outside.js reads the tallest of
+     the three and sets the block under that. The shelf and the reel are what
+     make the column tall, so they are what give way. */
+  .lw-shelf { width: min(64%, 270px); margin: 1.2rem auto 0; }
+  .lw-reel { margin-top: calc(1.2rem - 14px); }
+  .lw-reel-track { padding-bottom: 12px; }
+  .lw-reel-i { width: clamp(64px, 17.5vw, 96px); }
+
+  /* The closing card, tightened for the same reason: the figure, its ledge
+     and what it says all sit under the links, and at desktop spacing the card
+     alone ran to three quarters of a phone. */
+  .lw-copy-end { top: 12%; width: 92vw; }
+  .lw-copy-end .lw-sign { margin-bottom: 1rem; }
+  .lw-copy-end h2 { margin-bottom: .7rem; font-size: clamp(1.75rem, 8vw, 2.4rem); line-height: 1.18; }
+  .lw-copy-end .lw-end-lede { margin-bottom: 1.3rem; }
+  .lw-copy-end .lw-end-rule { margin-bottom: 1.4rem; }
+  .lw-copy-end .lw-end-mail { margin-bottom: 1.3rem; font-size: clamp(1.15rem, 5.6vw, 1.5rem); }
+  .lw-copy-end .lw-end-social { justify-content: center; gap: .8rem 1rem; }
+  .lw-copy-end .lw-end-social a { gap: .4rem; font-size: .75rem; }
+  .lw-copy-end .lw-end-social img { width: 18px; height: 18px; }
+
+  /* What the figure says, at three quarters: the desktop pill is 295px, which
+     is three quarters of the screen. Uniform, so the line breaks where it
+     did; the tail keeps pointing at the head. */
+  .lw-bubble[data-lw-ridden] {
+    right: 6px;
+    bottom: calc(100% + 16px);
+    width: 216px; height: 58px;
+    padding: 10px 20px;
+    font-size: 13.2px; line-height: 18px;
+  }
+  .lw-bubble[data-lw-ridden]::after { right: 34px; bottom: -8px; width: 15px; height: 15px; }
   .lw-title h2 { font-size: clamp(2.6rem, 13vw, 4rem); }
   .lw-title .lw-title-tail { font-size: clamp(2.2rem, 11vw, 3.4rem); }
 

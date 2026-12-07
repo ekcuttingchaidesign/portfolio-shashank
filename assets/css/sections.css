@@ -4808,9 +4808,21 @@ a.sx-feat-view { text-decoration: none; }
   .sx-rules { --sx-grid: 30px; }
   .sx-stamp { right: auto; left: var(--sx-gut); bottom: clamp(4.5rem,12vh,7rem); width: 84px; }
   .sx-line-1 { max-width: 14ch; }
-  /* The mascot needs the corner AND the room beside it for what it says; at
-     this width it has neither, and it would sit on the nav. */
-  .sx-mascot, .sx-ushape, .sx-side-block { display: none; }
+  /* The corner pieces stay on a phone, re-set for a portrait frame: both go
+     into the band between the nav and the headline, the mascot's ledge flush
+     left and the counterweight flush right, at a size that clears the type.
+     --sx-u is the counterweight's width; the shard keeps the desktop's
+     relation to it (40 of 223 further in, 227 of 223 further down, 101 of 223
+     wide). What the mascot says on hover has no room here and no hover. */
+  .sx-mascot { top: 13%; width: clamp(88px, 24vw, 160px); }
+  .sx-mascot-say, .sx-mascot-ping { display: none; }
+  .sx-ushape, .sx-side-block { --sx-u: clamp(70px, 18vw, 130px); left: auto; }
+  .sx-ushape { right: 0; top: 11%; width: var(--sx-u); }
+  .sx-side-block {
+    right: calc(var(--sx-u) * .727);
+    top: calc(11% + var(--sx-u) * 1.018);
+    width: calc(var(--sx-u) * .453);
+  }
   /* Everything in the pill is em off one font-size, so the whole thing — the
      portrait, the padding, the marker — comes down together from here. Only the
      gap needs its own number, because 2.85em of it is a lot of a phone. */
