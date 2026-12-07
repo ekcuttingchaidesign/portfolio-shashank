@@ -4735,8 +4735,10 @@ a.sx-feat-view { text-decoration: none; }
 /* The mascot stands the full height of its square where the other two leave
    air above and below, so in the same box its feet came down onto the dot of
    the "i" in "right". Lifted on the image, not the box: the box is shared and
-   moving it would lift all three. */
-.sx-face img[data-face="1"] { translate: 0 -10%; }
+   moving it would lift all three. It is also narrower than its square, which
+   left it standing further from "no" than the other two stand from their
+   verbs, so it comes in toward the word as well. */
+.sx-face img[data-face="1"] { translate: -8% -10%; }
 
 .sx-hero-sub {
   position: relative;
