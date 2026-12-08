@@ -35,7 +35,7 @@
     margin: 0;
     font-family: "Satoshi", "Helvetica Neue", Arial, sans-serif;
     font-size: 9.4pt;
-    line-height: 1.45;
+    line-height: 1.4;
     color: var(--ink);
     /* Ligatures come out of a PDF as single glyphs: "After E\FB00 ects" stops
        matching a search for "After Effects". */
@@ -66,45 +66,39 @@
   }
   .sheet {
     width: min(210mm, 100%); min-height: 297mm;
-    margin: 0 auto 32px; padding: 15mm 16mm 10mm;
+    margin: 0 auto 32px; padding: 14mm 17mm 10mm;
     background: var(--paper);
-    position: relative; overflow: hidden;
   }
-  /* The mascot on his ledge, off the top right corner, as he stands at the end
-     of the site. Two pictures and no text, so nothing here is read or parsed. */
-  .art { position: absolute; top: 0; right: 0; width: 46mm; height: 58mm; pointer-events: none; }
-  .art img { position: absolute; display: block; }
-  .art .ledge { right: -4mm; top: 17mm; width: 30mm; }
-  .art .who { right: 3mm; top: 7.8mm; width: 19mm; }
-  html[data-theme="light"] .art { display: none; }
-  html:not([data-theme="light"]) .top { padding-right: 31mm; }
   a { color: inherit; text-decoration: none; }
   p, ul, h1, h2, h3 { margin: 0; }
 
   /* Name on the left, the ways to reach him on the right. Two columns here and
      only here: in the source the name still comes first and the contacts
      second, which is the order a parser reads them in. */
-  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
-  h1 { font-size: 25pt; line-height: 1.05; font-weight: 700; letter-spacing: -.015em; }
-  .tag { margin-top: 3pt; font-size: 11.5pt; font-weight: 500; color: var(--key); }
-  .contact { list-style: none; padding: 0; font-size: 8.8pt; line-height: 1.75; color: var(--ink-2); }
+  .top { display: flex; align-items: center; gap: 5mm; }
+  .dp { flex: none; width: 19mm; height: 19mm; border-radius: 4.5mm; display: block; }
+  .id { flex: 1; }
+  h1 { font-size: 23pt; line-height: 1.05; font-weight: 700; letter-spacing: -.015em; }
+  .tag { margin-top: 3.5pt; font-size: 11.5pt; font-weight: 500; color: var(--key); }
+  .contact { list-style: none; padding: 0; font-size: 8.6pt; line-height: 1.7; color: var(--ink-2); }
   .contact li { display: flex; align-items: center; gap: 6pt; white-space: nowrap; }
-  .contact svg { flex: none; width: 9.5pt; height: 9.5pt; color: var(--key); }
-  .summary { margin-top: 9pt; padding-top: 9pt; text-wrap: pretty; border-top: .6pt solid var(--rule); font-size: 9.8pt; color: var(--ink-2); }
+  .contact svg { flex: none; width: 9pt; height: 9pt; color: var(--mute); }
+  .summary { margin-top: 7mm; max-width: 150mm; text-wrap: pretty; font-size: 10.4pt; line-height: 1.5; color: var(--ink); }
 
   /* Every section is a label in a narrow gutter and its content beside it. The
      gutter is what gives the page its air: nothing in it but five words. No
      letter-spacing and no text-transform on the labels, because both come out
      of a PDF as "E X P E R I E N C E". */
-  section { display: grid; grid-template-columns: 25mm 1fr; margin-top: 8.5pt; padding-top: 8.5pt; border-top: .6pt solid var(--rule); }
-  h2 { padding-right: 5mm; font-size: 9.4pt; font-weight: 700; color: var(--key); line-height: 1.35; }
+  section { display: grid; grid-template-columns: 27mm 1fr; margin-top: 6mm; }
+  section:first-of-type { margin-top: 7mm; }
+  h2 { padding-right: 5mm; font-size: 9.2pt; font-weight: 500; color: var(--mute); line-height: 1.5; }
   .job { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
   .job b { font-weight: 700; font-size: 10.2pt; }
   .job em { font-style: normal; font-weight: 400; color: var(--ink-2); }
   .job span { flex: none; font-size: 8.8pt; color: var(--mute); font-variant-numeric: tabular-nums; }
-  .role { margin-top: 8pt; }
+  .role { margin-top: 4mm; }
   .role:first-child { margin-top: 0; }
-  h3 { margin-top: 5pt; font-size: 9.4pt; font-weight: 700; }
+  h3 { margin-top: 6pt; font-size: 9.4pt; font-weight: 700; }
   h3 i { font-style: normal; font-weight: 400; color: var(--mute); }
   /* A real list marker, not a positioned dot: a positioned element is painted
      in a later layer, and the PDF then holds every bullet AFTER every heading,
@@ -121,7 +115,8 @@
 
   @media (max-width: 640px) {
     .sheet { padding: 22px 18px; min-height: 0; }
-    .top { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .top { flex-wrap: wrap; gap: 12px; }
+    .contact { width: 100%; }
     section { grid-template-columns: 1fr; row-gap: 6px; }
     .job { flex-direction: column; gap: 0; }
   }
@@ -142,13 +137,10 @@
 </nav>
 
 <main class="sheet">
-  <div class="art" aria-hidden="true">
-    <img class="ledge" src="../public/img/last_ledge.svg" alt="">
-    <img class="who" src="../public/img/mascot_say_hi.webp" alt="">
-  </div>
   <header>
     <div class="top">
-      <div>
+      <img class="dp" src="../public/img/profile.jpeg" alt="" width="1024" height="1024">
+      <div class="id">
         <h1>Shashank Kumar</h1>
         <p class="tag">Product Designer who ships</p>
       </div>
