@@ -1115,13 +1115,12 @@
        purpose — one degree past about two and a card stops reading as a plate
        being placed and starts reading as a card that is broken. */
     const ENTER = [
-      ['.sx-st--coins',    { x: ['-13%', '0%'], rotate: [-1.4, 0] }],
-      ['.sx-st--iptv',     { x: ['11%',  '0%'], rotate: [ 0.9, 0] }],
+      ['.sx-st--iptv',     { x: ['-13%', '0%'], rotate: [-1.4, 0] }],
       ['.sx-st--wynk',     { y: ['26%',  '0%'], rotate: [-1.1, 0] }],
-      ['.sx-st--parental', { y: ['30%',  '0%'], rotate: [ 1.3, 0] }],
+      ['.sx-st--parental', { x: ['11%',  '0%'], rotate: [ 1.3, 0] }],
     ];
 
-    /* The stagger is FOUR SCROLL WINDOWS, not four delays inside one, and that
+    /* The stagger is ONE SCROLL WINDOW PER CARD, not delays inside one, and that
        is not a stylistic choice — scroll() normalises an animation's whole
        timeline onto the range it is given, so `delay` does not buy time, it
        just shrinks the share of the range the movement gets. Four animations

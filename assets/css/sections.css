@@ -2371,21 +2371,21 @@
 /* ===========================================================================
    MORE STORIES — the bento
    ===========================================================================
-   Four projects on one shelf. The grid is the Figma's own arithmetic held as
+   Three projects on one shelf. The grid is the Figma's own arithmetic held as
    fractions of its own width, so the block scales as one object: columns
-   489 / 488 / 412 and rows 274 / 442 on a 1461 frame, 36 between. Stated in
+   489 / 488 / 412 and one row of 442 on a 1461 frame, 36 between. Stated in
    cqw against the grid's inline size, those ratios survive every viewport
    without a single redraw per breakpoint.
 
-       +-------------+---------------------------------+
-       |             |  Self-Serve IPTV        274     |
-       |  Airtel     +-----------------+---------------+
-       |  Coins      |  Wynk Rewind    |  Parental     |
-       |  489 x 752  |  488 x 442      |  412 x 442    |
-       +-------------+-----------------+---------------+
+       +-----------------+-----------------+---------------+
+       |  Self-Serve     |  Wynk Rewind    |  Parental     |
+       |  IPTV 489 x 442 |  488 x 442      |  412 x 442    |
+       +-----------------+-----------------+---------------+
 
-   The tall card holds the left edge for the whole block and the other three
-   assemble against it — which is also the order they arrive in on scroll.
+   Three plates on one shelf. The Figma had a fourth, a tall Airtel Coins card
+   down the left edge with IPTV as a banner across the other two; with it gone
+   IPTV takes its column and the banner's row goes with it. They arrive in
+   reading order: the outer two from their sides, the middle one from below.
    ------------------------------------------------------------------------- */
 #sx-stories {
   position: relative;
@@ -2515,7 +2515,7 @@
   /* The three Figma column widths, as fractions. The gaps come out of the
      track sum on their own because fr distributes what is left. */
   grid-template-columns: 489fr 488fr 412fr;
-  grid-template-rows: 18.755cqw 30.253cqw;   /* 274 and 442 of 1461 */
+  grid-template-rows: 30.253cqw;             /* 442 of 1461 */
   gap: 2.4641cqw;                             /* 36 of 1461 */
   /* Perspective for the arrival below: the cards tip a degree or two as they
      come in, and a flat rotation of a flat card reads as a glitch rather than
@@ -2523,10 +2523,9 @@
   perspective: 1800px;
   perspective-origin: 50% 40%;
 }
-.sx-st--coins    { grid-column: 1; grid-row: 1 / 3; }
-.sx-st--iptv     { grid-column: 2 / 4; grid-row: 1; }
-.sx-st--wynk     { grid-column: 2; grid-row: 2; }
-.sx-st--parental { grid-column: 3; grid-row: 2; }
+.sx-st--iptv     { grid-column: 1; }
+.sx-st--wynk     { grid-column: 2; }
+.sx-st--parental { grid-column: 3; }
 
 /* --- the glow behind the shelf ---
    The same trick as the featured card's bloom and for the same reason: a
@@ -2551,13 +2550,13 @@
   transform: translate(-50%, -50%);
   background:
     radial-gradient(38% 44% at 22% 50%,
-      rgba(224,152,42,.085) 0%, rgba(224,152,42,.052) 42%, rgba(224,152,42,0) 100%),
+      rgba(200,44,40,.078) 0%, rgba(200,44,40,.046) 44%, rgba(200,44,40,0) 100%),
     radial-gradient(46% 46% at 68% 52%,
       rgba(200,44,40,.078) 0%, rgba(200,44,40,.046) 44%, rgba(200,44,40,0) 100%);
 }
 
 /* --- the card ---
-   One shell, four skins. Every card carries the Figma's asymmetric corner —
+   One shell, three skins. Every card carries the Figma's asymmetric corner —
    45 on the left, 36 on the right — which is the same corner the featured
    frames use and the one thing that makes a rounded rectangle here read as
    part of this page rather than as a default. */
@@ -2783,23 +2782,10 @@
   white-space: nowrap;
 }
 
-/* --- the four skins --------------------------------------------------------
+/* --- the three skins -------------------------------------------------------
    Colours are the Figma's, unchanged. Each card's ground, edge and inner light
    are one family sampled off its own artwork, which is why they can sit this
    close together without the shelf turning into a swatch page. */
-
-/* Amber. Copy top-left, art filling the tall plate below it. */
-.sx-st--coins {
-  --sx-st-edge: #99891E;
-  --sx-st-ground: linear-gradient(180deg, #020202 0%, #8E5C04 100%);
-  --sx-st-inner: inset 20px 4px 60px #6F4804;
-  --sx-st-pad: 7.77cqw;
-  --sx-st-kick: 5.73cqw;
-  --sx-st-size: 8.18cqw;
-  --sx-st-art-pos: 50% 100%;
-}
-.sx-st--coins .sx-st-copy { inset: 0 auto auto 0; }
-.sx-st--coins .sx-st-title { margin-top: .12em; }
 
 /* Red, and the only card whose art is a photograph: the copy sits bottom-left
    under a hard left-to-right scrim so the type has a ground to stand on
@@ -2808,16 +2794,23 @@
   --sx-st-edge: #7D161A;
   --sx-st-ground: #120607;
   --sx-st-inner: inset 6px 4px 60px #980909;
-  --sx-st-pad: 4.27cqw;
-  --sx-st-size: 3.85cqw;
-  --sx-st-subsize: 2.56cqw;
+  /* The banner's numbers (4.27 / 3.85 / 2.56 of a 936 card) restated for the
+     489 one it is now, so the type comes out the size it was. */
+  --sx-st-pad: 7.4cqw;
+  --sx-st-size: 7.38cqw;
+  --sx-st-subsize: 4.4cqw;
+  /* The render is three and a half times as wide as it is tall and the box
+     sits in its right half; that is the half the plate keeps. */
+  --sx-st-art-pos: 78% 50%;
 }
 .sx-st--iptv .sx-st-copy { inset: auto auto 0 0; }
 .sx-st--iptv .sx-st-art::before {
-  /* The Figma's 87deg black-to-clear wash over the left 568 of 936 — 61%. */
+  /* The Figma's wash ran left to right across a banner. On a plate the copy
+     is under the box rather than beside it, so the wash comes up from the
+     foot instead. */
   content: "";
   position: absolute; inset: 0; z-index: 2;
-  background: linear-gradient(93deg, #000 5.6%, rgba(0,0,0,0) 61%);
+  background: linear-gradient(0deg, #000 4%, rgba(0,0,0,.55) 34%, rgba(0,0,0,0) 62%);
 }
 
 /* Magenta. The numerals are the artwork, so the only live type is the name. */
@@ -2860,12 +2853,10 @@
       -7px 22px 78px rgba(0,0,0,.62),
       0 18px 58px -12px var(--sx-st-cast, transparent);
   }
-  .sx-st--coins[data-lit]    { --sx-st-cast: rgba(224,152,42,.30); }
   .sx-st--iptv[data-lit]     { --sx-st-cast: rgba(200,44,40,.32); }
   .sx-st--wynk[data-lit]     { --sx-st-cast: rgba(94,121,255,.34); }
   .sx-st--parental[data-lit] { --sx-st-cast: rgba(175,44,50,.34); }
 
-  .sx-st--coins[data-lit]    { --sx-st-inner: inset 20px 4px 78px #8A5A05; }
   .sx-st--iptv[data-lit]     { --sx-st-inner: inset 6px 4px 78px #B70B0B; }
   .sx-st--wynk[data-lit]     { --sx-st-inner: inset 0 0 64px rgba(94,121,255,.40); }
   .sx-st--parental[data-lit] { --sx-st-inner: inset 0 0 64px rgba(175,44,50,.52); }
@@ -2883,10 +2874,9 @@
     gap: clamp(1rem, 3.6vw, 1.75rem);
     perspective: none;
   }
-  .sx-st--coins, .sx-st--iptv, .sx-st--wynk, .sx-st--parental {
+  .sx-st--iptv, .sx-st--wynk, .sx-st--parental {
     grid-column: 1; grid-row: auto;
   }
-  .sx-st--coins    { aspect-ratio: 489 / 752; }
   /* The banner's 936:274 is a shelf proportion — full width on a phone it is
      102px tall, which is less than its own two lines of copy. 16:9 is the
      ratio a landscape render wants on a phone anyway, and the art crops to it
@@ -2911,8 +2901,8 @@
   .sx-st-lift { transform: none; }
   /* cqw is a share of the CARD, and every card is now full width — so the
      ratios that made the type right in the grid make it wrong here. */
-  .sx-st--coins    { --sx-st-pad: 4.4cqw; --sx-st-kick: 3.2cqw; --sx-st-size: 4.6cqw; }
-  .sx-st--iptv     { --sx-st-pad: 4.4cqw; --sx-st-size: 4.2cqw; --sx-st-subsize: 2.8cqw; }
+  .sx-st--iptv     { --sx-st-pad: 4.4cqw; --sx-st-size: 4.2cqw; --sx-st-subsize: 2.8cqw; --sx-st-art-pos: 50% 50%; }
+  .sx-st--iptv .sx-st-art::before { background: linear-gradient(93deg, #000 5.6%, rgba(0,0,0,0) 61%); }
   .sx-st--wynk     { --sx-st-pad: 4.4cqw; --sx-st-size: 4.6cqw; }
   .sx-st--parental { --sx-st-pad: 4.4cqw; --sx-st-size: 5.4cqw; }
   .sx-st--parental .sx-st-copy { inset: auto auto 0 0; }
