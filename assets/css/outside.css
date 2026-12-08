@@ -558,11 +558,17 @@
 .lw-stack-end .lw-end-social {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.1rem 2.4rem;
+  /* Five links in one row of a 40vw column: at 2.4rem the fifth wrapped
+     alone onto a second line. */
+  gap: 1.1rem clamp(1rem, 1.5vw, 2.4rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* On the stage the five stay on one row at every width: between a phone and
+   the centred desktop the column is 40vw and the row may run past its right
+   edge, where there is nothing but background. */
+.lw-copy-end .lw-end-social { flex-wrap: nowrap; white-space: nowrap; }
 .lw-copy-end .lw-end-social a,
 .lw-stack-end .lw-end-social a {
   display: inline-flex;
@@ -936,7 +942,14 @@
      labels are different lengths. */
   [data-sx-contact="centre"] .lw-copy-end .lw-end-social {
     justify-content: center;
-    gap: 1.1rem clamp(2.4rem, 3.125vw, 3.75rem);
+    /* One row of five. The column is a third of the frame and five links at
+       the frame's gap are wider than that, so the gap comes in and the row is
+       allowed to run a little past the column on both sides rather than drop
+       its last link onto a line of its own. */
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    margin-inline: -4rem;
+    gap: 1.1rem clamp(1.1rem, 1.6vw, 2.2rem);
   }
 }
 
@@ -1456,9 +1469,14 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   .lw-copy-end .lw-end-lede { margin-bottom: 1.3rem; }
   .lw-copy-end .lw-end-rule { margin-bottom: 1.4rem; }
   .lw-copy-end .lw-end-mail { margin-bottom: 1.3rem; font-size: clamp(1.15rem, 5.6vw, 1.5rem); }
-  .lw-copy-end .lw-end-social { justify-content: center; gap: .8rem 1rem; }
-  .lw-copy-end .lw-end-social a { gap: .4rem; font-size: .75rem; }
-  .lw-copy-end .lw-end-social img { width: 18px; height: 18px; }
+  /* Marks only. Five labelled links do not fit one row of a phone, and four
+     and an orphan is worse than no labels: the marks are the brands' own and
+     every link carries its name in aria-label. Padding makes each a 44px
+     target. */
+  .lw-copy-end .lw-end-social { justify-content: center; gap: 0 .5rem; }
+  .lw-copy-end .lw-end-social a { padding: 9px; }
+  .lw-copy-end .lw-end-social a span { display: none; }
+  .lw-copy-end .lw-end-social img { width: 26px; height: 26px; }
 
   /* What the figure says, at three quarters and BESIDE the figure: the tail
      is on the pill's right edge and points at the head. Above the figure, as
