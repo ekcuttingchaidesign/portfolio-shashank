@@ -1,0 +1,38 @@
+<svg width="1200" height="150" viewBox="0 0 1200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Case study - Speed Over Silence">
+<g id="03 The problem">
+<g id="Latency range">
+<g id="Latency bar 0-12 s" clip-path="url(#clip0_395_32407)">
+<path id="Vector" d="M1193 60H7C3.13401 60 0 63.134 0 67C0 70.866 3.13401 74 7 74H1193C1196.87 74 1200 70.866 1200 67C1200 63.134 1196.87 60 1193 60Z" fill="#E3E4DF"/>
+<path id="Vector_2" d="M1193 60H37C33.134 60 30 63.134 30 67C30 70.866 33.134 74 37 74H1193C1196.87 74 1200 70.866 1200 67C1200 63.134 1196.87 60 1193 60Z" fill="url(#paint0_linear_395_32407)"/>
+<path id="Vector_3" d="M0.5 84H-0.5V94H0.5V84Z" fill="#9BA19C"/>
+<path id="Vector_4" d="M100.5 84H99.5V94H100.5V84Z" fill="#9BA19C"/>
+<path id="Vector_5" d="M200.5 84H199.5V94H200.5V84Z" fill="#9BA19C"/>
+<path id="Vector_6" d="M300.5 84H299.5V94H300.5V84Z" fill="#9BA19C"/>
+<path id="Vector_7" d="M400.5 84H399.5V94H400.5V84Z" fill="#9BA19C"/>
+<path id="Vector_8" d="M500.5 84H499.5V94H500.5V84Z" fill="#9BA19C"/>
+<path id="Vector_9" d="M600.5 84H599.5V94H600.5V84Z" fill="#9BA19C"/>
+<path id="Vector_10" d="M700.5 84H699.5V94H700.5V84Z" fill="#9BA19C"/>
+<path id="Vector_11" d="M800.5 84H799.5V94H800.5V84Z" fill="#9BA19C"/>
+<path id="Vector_12" d="M900.5 84H899.5V94H900.5V84Z" fill="#9BA19C"/>
+<path id="Vector_13" d="M1000.5 84H999.5V94H1000.5V84Z" fill="#9BA19C"/>
+<path id="Vector_14" d="M1100.5 84H1099.5V94H1100.5V84Z" fill="#9BA19C"/>
+<path id="Vector_15" d="M1200.5 84H1199.5V94H1200.5V84Z" fill="#9BA19C"/>
+<path id="Vector_16" d="M201 20H199V74H201V20Z" fill="#111311"/>
+<path id="Vector_17" d="M30 76C34.9706 76 39 71.9706 39 67C39 62.0294 34.9706 58 30 58C25.0294 58 21 62.0294 21 67C21 71.9706 25.0294 76 30 76Z" fill="#11894D" stroke-width="3" stroke="white"/>
+<path id="Vector_18" d="M1191 76C1195.97 76 1200 71.9706 1200 67C1200 62.0294 1195.97 58 1191 58C1186.03 58 1182 62.0294 1182 67C1182 71.9706 1186.03 76 1191 76Z" fill="#6B706C" stroke-width="3" stroke="white"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_395_32407" x1="30" y1="60" x2="1200" y2="60" gradientUnits="userSpaceOnUse">
+<stop stop-color="#40B656"/>
+<stop offset="0.2" stop-color="#40B656"/>
+<stop offset="1" stop-color="#C9CCC6"/>
+</linearGradient>
+<clipPath id="clip0_395_32407">
+<rect width="1200" height="150" fill="white"/>
+</clipPath>
+</defs>
+</svg>
