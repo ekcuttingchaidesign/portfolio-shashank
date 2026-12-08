@@ -9,10 +9,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../public/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../public/img/favicon-192.png">
 <link rel="apple-touch-icon" href="../public/img/apple-touch-icon.png">
-<!-- This page is the source of the PDF: public/Shashank-Kumar-Resume.pdf is this
-     page printed to one A4 sheet (see README, "The resume"). One column and
-     real text throughout, so an applicant-tracking system reads it in order.
-     Change the words here, then re-print the PDF. -->
+<!-- This page is the source of both PDFs (see README, "The resume"), each one
+     this page printed to one A4 sheet:
+       public/Shashank-Kumar-Resume.pdf        the site's own dark theme
+       public/Shashank-Kumar-Resume-Print.pdf  ?theme=light, for paper and for
+                                               job portals that re-render a file
+     One column and real text throughout, so an applicant-tracking system reads
+     it in order. Change the words here, then re-print both. -->
+<script>
+  if (new URLSearchParams(location.search).get("theme") === "light")
+    document.documentElement.dataset.theme = "light";
+</script>
 <style>
   @font-face { font-family: "Satoshi"; font-weight: 400; font-display: swap;
     src: url("../assets/fonts/Satoshi-Regular.woff2") format("woff2"); }
@@ -29,18 +36,28 @@
     font-family: "Satoshi", "Helvetica Neue", Arial, sans-serif;
     font-size: 9.4pt;
     line-height: 1.45;
-    color: #23211e;
+    color: var(--ink);
     /* Ligatures come out of a PDF as single glyphs: "After E\FB00 ects" stops
        matching a search for "After Effects". */
     font-variant-ligatures: none;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    --key: #C7461F; --mute: #6b6861; --rule: #e4e0d8;
+  }
+  /* The site's colours: its wall, its cream ink, its vermilion. Solid values
+     rather than the site's rgba() ones, so the PDF holds no transparency. */
+  html {
+    --paper: #0A0A0A; --ink: #F4F1EC; --ink-2: #B9B6B1; --mute: #8D8A85;
+    --rule: #2A2927; --dot: #5E5C58; --key: #E0542A;
+  }
+  html[data-theme="light"] {
+    --paper: #fff; --ink: #23211e; --ink-2: #3c3a36; --mute: #6b6861;
+    --rule: #e4e0d8; --dot: #bdb8ad; --key: #C7461F;
   }
   .bar {
     display: flex; justify-content: space-between; align-items: center;
     width: min(210mm, 100%); margin: 0 auto; padding: 14px 4px;
     font-size: 13px;
   }
+  .bar .acts { display: flex; align-items: center; gap: 18px; }
   .bar a { color: #f4f1ec; text-decoration: none; opacity: .75; }
   .bar a:hover { opacity: 1; }
   .bar .dl {
@@ -50,8 +67,17 @@
   .sheet {
     width: min(210mm, 100%); min-height: 297mm;
     margin: 0 auto 32px; padding: 15mm 16mm 10mm;
-    background: #fff;
+    background: var(--paper);
+    position: relative; overflow: hidden;
   }
+  /* The mascot on his ledge, off the top right corner, as he stands at the end
+     of the site. Two pictures and no text, so nothing here is read or parsed. */
+  .art { position: absolute; top: 0; right: 0; width: 46mm; height: 58mm; pointer-events: none; }
+  .art img { position: absolute; display: block; }
+  .art .ledge { right: -4mm; top: 17mm; width: 30mm; }
+  .art .who { right: 3mm; top: 7.8mm; width: 19mm; }
+  html[data-theme="light"] .art { display: none; }
+  html:not([data-theme="light"]) .top { padding-right: 31mm; }
   a { color: inherit; text-decoration: none; }
   p, ul, h1, h2, h3 { margin: 0; }
 
@@ -61,10 +87,10 @@
   .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
   h1 { font-size: 25pt; line-height: 1.05; font-weight: 700; letter-spacing: -.015em; }
   .tag { margin-top: 3pt; font-size: 11.5pt; font-weight: 500; color: var(--key); }
-  .contact { list-style: none; padding: 0; font-size: 8.8pt; line-height: 1.75; color: #3c3a36; }
+  .contact { list-style: none; padding: 0; font-size: 8.8pt; line-height: 1.75; color: var(--ink-2); }
   .contact li { display: flex; align-items: center; gap: 6pt; white-space: nowrap; }
   .contact svg { flex: none; width: 9.5pt; height: 9.5pt; color: var(--key); }
-  .summary { margin-top: 9pt; padding-top: 9pt; text-wrap: pretty; border-top: .6pt solid var(--rule); font-size: 9.8pt; color: #3c3a36; }
+  .summary { margin-top: 9pt; padding-top: 9pt; text-wrap: pretty; border-top: .6pt solid var(--rule); font-size: 9.8pt; color: var(--ink-2); }
 
   /* Every section is a label in a narrow gutter and its content beside it. The
      gutter is what gives the page its air: nothing in it but five words. No
@@ -74,7 +100,7 @@
   h2 { padding-right: 5mm; font-size: 9.4pt; font-weight: 700; color: var(--key); line-height: 1.35; }
   .job { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
   .job b { font-weight: 700; font-size: 10.2pt; }
-  .job em { font-style: normal; font-weight: 400; color: #3c3a36; }
+  .job em { font-style: normal; font-weight: 400; color: var(--ink-2); }
   .job span { flex: none; font-size: 8.8pt; color: var(--mute); font-variant-numeric: tabular-nums; }
   .role { margin-top: 8pt; }
   .role:first-child { margin-top: 0; }
@@ -85,8 +111,9 @@
      which is the order a parser reads them back in. */
   ul.b { margin-top: 1.5pt; padding-left: 10pt; list-style: disc; }
   /* pretty: no bullet ends on a line of one word. */
-  ul.b li { margin-top: 2pt; padding-left: 1pt; text-wrap: pretty; }
-  ul.b li::marker { color: #bdb8ad; font-size: .85em; }
+  ul.b li { margin-top: 2pt; padding-left: 1pt; text-wrap: pretty; color: var(--ink-2); }
+  html[data-theme="light"] ul.b li { color: inherit; }
+  ul.b li::marker { color: var(--dot); font-size: .85em; }
   .skills { display: grid; grid-template-columns: 14mm 1fr; row-gap: 2pt; }
   .skills dt { color: var(--mute); }
   .skills dd { margin: 0; }
@@ -99,7 +126,7 @@
     .job { flex-direction: column; gap: 0; }
   }
   @media print {
-    html { background: #fff; }
+    html { background: var(--paper); }
     .bar { display: none; }
     .sheet { width: 210mm; height: 297mm; min-height: 0; margin: 0; }
   }
@@ -108,10 +135,17 @@
 <body>
 <nav class="bar">
   <a href="../">&larr; ekcuttingchaidesign.com</a>
-  <a class="dl" href="../public/Shashank-Kumar-Resume.pdf" download>Download PDF</a>
+  <span class="acts">
+    <a href="../public/Shashank-Kumar-Resume-Print.pdf" download>Print-friendly PDF</a>
+    <a class="dl" href="../public/Shashank-Kumar-Resume.pdf" download>Download PDF</a>
+  </span>
 </nav>
 
 <main class="sheet">
+  <div class="art" aria-hidden="true">
+    <img class="ledge" src="../public/img/last_ledge.svg" alt="">
+    <img class="who" src="../public/img/mascot_say_hi.webp" alt="">
+  </div>
   <header>
     <div class="top">
       <div>

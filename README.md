@@ -266,11 +266,14 @@ The `og:` and `twitter:` tags in `index.html` point at it by absolute URL.
 
 ## The resume
 
-`resume/index.html` is the resume, and `public/Shashank-Kumar-Resume.pdf` is
-that page printed to one A4 sheet. The Experience section's "Download resume"
-button and the page's own "Download PDF" both point at the PDF. Change the
-words in the HTML, then re-print: serve the repo, open `/resume/` in Chromium
-and print to PDF with backgrounds on and the page's own size (Playwright:
+`resume/index.html` is the resume, in the site's dark theme, and
+`public/Shashank-Kumar-Resume.pdf` is that page printed to one A4 sheet. The
+Experience section's "Download resume" button and the page's own "Download PDF"
+both point at it. `/resume/?theme=light` is the same page on white without the
+mascot, printed as `public/Shashank-Kumar-Resume-Print.pdf` for paper and for
+job portals; the page's "Print-friendly PDF" link points at that one. Change
+the words in the HTML, then re-print both: serve the repo, open each address in
+Chromium and print to PDF with backgrounds on and the page's own size (Playwright:
 `page.pdf({ preferCSSPageSize: true, printBackground: true })`). It must stay
 one page, and the headings carry no letter-spacing and the text no ligatures,
 because both break the text a parser reads out of the PDF.
