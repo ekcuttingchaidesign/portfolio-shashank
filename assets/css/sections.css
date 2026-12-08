@@ -1332,27 +1332,6 @@
 /* Everything the reader is actually here for sits over it. */
 .sx-xp-layout, .sx-sec-head { position: relative; z-index: 1; }
 
-/* The resume download, under the Experience lede. An outlined pill rather than
-   a filled one: the page has one filled vermilion button and it is the
-   scroll stamp. */
-.sx-cv {
-  display: inline-flex; align-items: center; gap: .6em;
-  margin-top: 1.4rem;
-  padding: .7em 1.2em;
-  border: 1px solid rgba(244,241,236,.28);
-  border-radius: 999px;
-  font-family: var(--sx-sans);
-  font-size: .9rem;
-  color: var(--sx-ink);
-  text-decoration: none;
-  transition: border-color .25s var(--sx-ease), background-color .25s var(--sx-ease);
-}
-.sx-cv:hover { border-color: var(--sx-key); background: rgba(224,84,42,.12); }
-.sx-cv:focus-visible { outline: 2px solid var(--sx-key); outline-offset: 4px; }
-.sx-cv svg { color: var(--sx-key); }
-.sx-cv-k { font-size: .72em; letter-spacing: .08em; color: var(--sx-ink-3); }
-@media (prefers-reduced-motion: reduce) { .sx-cv { transition: none; } }
-
 /* --- the rail ---
    Two cards today and more later, so this is a carousel from the start: native
    overflow scrolling with snap points. It needs no controls at this length, it

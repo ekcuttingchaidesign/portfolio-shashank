@@ -268,7 +268,7 @@ The `og:` and `twitter:` tags in `index.html` point at it by absolute URL.
 
 `resume/index.html` is the resume, in the site's dark theme, and
 `public/Shashank-Kumar-Resume.pdf` is that page printed to one A4 sheet. The
-Experience section's "Download resume" button and the page's own "Download PDF"
+"Resume" button beside the nav and the page's own "Download PDF"
 both point at it. `/resume/?theme=light` is the same page on white,
 printed as `public/Shashank-Kumar-Resume-Print.pdf` for paper and for
 job portals; the page's "Print-friendly PDF" link points at that one. Change
