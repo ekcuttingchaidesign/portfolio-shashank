@@ -1482,9 +1482,11 @@
      longer covered by the layer's own none/auto switch, and a pill at zero
      opacity would still swallow clicks over the film. */
   const navFloat = document.getElementById('sx-nav');
+  /* The resume button stands beside the pill and keeps its hours. */
+  const navSide = document.getElementById('sx-resume');
   const heroNodes = HERO_STEPS.map(([sel, a, b]) => ({
     els: sel === '.sx-nav'
-      ? (navFloat ? [navFloat] : [])
+      ? [navFloat, navSide].filter(Boolean)
       : (heroLayer ? [...heroLayer.querySelectorAll(sel)] : []),
     a, b,
     gate: sel === '.sx-nav',

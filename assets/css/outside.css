@@ -1543,3 +1543,16 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
     padding-bottom: 1rem;
   }
 }
+
+/* On a phone the resume button (sections.css, .sx-resume) holds the bottom
+   right corner, which is where the middle of this line used to end. The line
+   moves to the left edge and onto the button's own centre line, so the two
+   share the bottom of the screen as one row. */
+@media (max-width: 560px) {
+  .lw-made {
+    left: 16px; right: auto;
+    bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 13px);
+    text-align: left;
+  }
+}
+@media (max-width: 380px) { .lw-made { left: 12px; font-size: .68rem; } }
