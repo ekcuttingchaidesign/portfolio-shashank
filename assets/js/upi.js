@@ -15,6 +15,13 @@
     els.forEach(e => io.observe(e));
   }
 
+  /* The four rule diagrams move only while their row is on screen. */
+  const rules = document.querySelector('.rules');
+  if (rules && hasIO && !reduce) {
+    new IntersectionObserver(es => es.forEach(e => rules.classList.toggle('live', e.isIntersecting)),
+      { rootMargin: '0px 0px -10% 0px' }).observe(rules);
+  }
+
   /* ------------------------------------------------------------------------
      The phones.
      ------------------------------------------------------------------------
