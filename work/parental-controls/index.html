@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Four digits. One remote. · Airtel Xstream TV parental controls · Shashank</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../public/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../public/img/favicon-192.png">
+<link rel="apple-touch-icon" href="../../public/img/apple-touch-icon.png">
+<!-- Client work under NDA: reached through the password gate on the landing
+     page, and kept out of search results. -->
+<meta name="robots" content="noindex">
+<meta name="description" content="Four digits. One remote: parental controls for Airtel Xstream TV, where a family can lock channels, block content and reset the PIN using only the TV remote.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/Satoshi-Light.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/Satoshi-Black.woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/parental.css?v=20261208b">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the case study</a>
+
+<nav class="nav" aria-label="Sections">
+  <a class="me" href="../../" aria-label="Shashank — home"><img src="../../public/img/profile.jpeg" alt="" width="64" height="64"></a>
+  <a class="on" href="../../#sx-work" aria-current="page">Work</a>
+  <a href="../../#sx-exp">Experience</a>
+  <a class="hide-xs" href="../../#s-exit">Outside work</a>
+  <a href="../../#sx-contact">Contact</a>
+</nav>
+
+<!-- 00 · Hero. Every screen on this page is a button: a TV frame shrunk to a
+     column is a thumbnail, so each one opens whole. -->
+<header class="hero">
+  <div class="wrap">
+    <p class="kick" data-r>Case study<i>&middot;</i>Airtel Xstream TV<i>&middot;</i>Parental Controls<i>&middot;</i>TV app</p>
+    <h1 data-r style="--d:.06s"><span>Four digits.</span><span><b>One remote.</b></span></h1>
+    <div class="intro" data-r style="--d:.12s">
+      <p class="lede">Parental controls for Airtel Xstream TV. A family can lock channels, block content and reset the PIN using only the TV remote.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>UX and UI design, from flows to final screens</dd></div>
+        <div><dt>Platform</dt><dd>IPTV set-top box, used with a remote</dd></div>
+        <div><dt>Scope</dt><dd>7 flows: PIN, locks, reset, errors</dd></div>
+        <div><dt>Year</dt><dd>2025</dd></div>
+      </dl>
+    </div>
+    <div class="hero-shot" data-r style="--d:.18s">
+      <button class="shot" type="button"><img src="../../public/img/parental/hero-lock-channels.webp" alt="Lock Channels: categories down the left, a grid of channel cards on the right, the first one carrying a lock badge, and a Channel Locked toast naming 320 Sony Pal" width="1920" height="1080" fetchpriority="high"></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 01 · The trigger -->
+  <section class="sec" aria-labelledby="h-trigger">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>01</b>The problem</p>
+        <h2 class="h2" id="h-trigger" data-r style="--d:.06s"><span>One wrong press of OK.</span><span><b>80,000</b> support requests a month.</span></h2>
+        <p class="lede" data-r style="--d:.12s">Anyone could add a paid channel on the TV with one press. There was no check. New customers and kids added channels by mistake. Each mistake came back as a billing complaint or a request to remove the channel.</p>
+      </div>
+      <ul class="stats">
+        <li class="stat" data-r><b>80,000</b><span>billing and channel-removal requests every month</span></li>
+        <li class="stat" data-r style="--d:.06s"><b>50&ndash;65%</b><span>fewer requests: the goal set in the PRD</span></li>
+        <li class="stat" data-r style="--d:.12s"><b>&minus;50%</b><span>channel-add revenue the business was ready to lose for this</span></li>
+        <li class="stat" data-r style="--d:.18s"><b>3</b><span>ways to check a channel add: OTP, PIN or no check</span></li>
+      </ul>
+      <div class="group">
+        <p class="cap" data-r>Rules from the PRD</p>
+        <ul class="guards">
+          <li class="guard card" data-r><h3>Optional, not forced</h3><p>No extra step for everyone. The check shows up only when the customer turns it on.</p></li>
+          <li class="guard card" data-r style="--d:.06s"><h3>The customer decides</h3><p>They choose how a channel add is checked, and can change it any time.</p></li>
+          <li class="guard card" data-r style="--d:.12s"><h3>Use the same PIN</h3><p>The parental control PIN works here too. No second PIN to remember.</p></li>
+          <li class="guard card" data-r style="--d:.18s"><h3>Keep it familiar</h3><p>Easy to use, and close to how the TV already works.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · The reframe -->
+  <section class="sec" aria-labelledby="h-reframe">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>02</b>The real job</p>
+        <h2 class="h2" id="h-reframe" data-r style="--d:.06s"><span>The PRD asked for one setting.</span><span><b>We designed the whole feature.</b></span></h2>
+        <p class="lede" data-r style="--d:.12s">The channel-add check had to sit inside Parental Controls and use the same PIN. So the job became bigger: set a PIN, lock channels, block content, reset the PIN. All on a TV.</p>
+      </div>
+      <div class="map card" data-r>
+        <div class="map-col">
+          <p class="kick">Two ways in</p>
+          <p class="node"><b>From Settings</b><span>Settings &rarr; Personalisation &rarr; Parental Controls</span></p>
+          <p class="node"><b>From the player</b><span>Options &rarr; Lock Channel, while you watch</span></p>
+        </div>
+        <svg class="map-arrow" viewBox="0 0 21 16" fill="none" aria-hidden="true"><path d="M1 8h18M12.5 1.5 19 8l-6.5 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="map-col">
+          <p class="kick">One PIN check</p>
+          <p class="node"><b>First time</b><span>Set PIN &rarr; Re-enter &rarr; Confirm with OTP</span></p>
+          <p class="node"><b>Returning</b><span>Enter PIN</span></p>
+        </div>
+        <svg class="map-arrow" viewBox="0 0 21 16" fill="none" aria-hidden="true"><path d="M1 8h18M12.5 1.5 19 8l-6.5 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="map-col">
+          <p class="kick">Four controls</p>
+          <p class="node"><b>Lock Channels</b><span>Pick channels from a grid, like the TV guide</span></p>
+          <p class="node"><b>Lock Content</b><span>Kids 7+, Teens 13+ or No Restrictions</span></p>
+          <p class="node"><b>Reset PIN</b><span>With an OTP sent to your phone</span></p>
+          <p class="node"><b>Enable / Disable</b><span>Turn all locks on or off at once</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · The constraint -->
+  <section class="sec" aria-labelledby="h-constraint">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>03</b>The limit</p>
+        <h2 class="h2" id="h-constraint" data-r style="--d:.06s"><span>Five keys.</span><span><b>No keyboard, no touch.</b></span></h2>
+        <p class="lede" data-r style="--d:.12s">Every screen had to work with only up, down, left, right and OK, from across the room. This mattered most on the PIN pad.</p>
+      </div>
+      <div class="anatomy">
+        <div data-r><button class="shot shot--crop" type="button" style="--w:147.92%;--x:-24.1%;--y:-22%"><img src="../../public/img/parental/pin-pad.webp" alt="Enter PIN, close up: four entry boxes above a number pad with the focus ring on 5, and a Reset PIN button under the help text" width="1920" height="1080" loading="lazy" decoding="async"></button></div>
+        <ol class="calls">
+          <li class="call" data-r><span class="n">01</span><h3>Focus starts on 5</h3><p>5 is in the middle of the pad. Any number is two presses away at most.</p></li>
+          <li class="call" data-r style="--d:.06s"><span class="n">02</span><h3>Big keys, one highlight</h3><p>Easy to read from the sofa. You always know which key you are on.</p></li>
+          <li class="call" data-r style="--d:.12s"><span class="n">03</span><h3>Reset PIN is always there</h3><p>If you forget the PIN, you are never stuck.</p></li>
+        </ol>
+      </div>
+      <div class="group">
+        <p class="cap" data-r>One screen, six uses</p>
+        <div class="steps steps--3">
+          <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/pin-set.webp" alt="Set a PIN: The PIN screen: a title and one line of help on the left, four entry boxes over a three-by-four number pad on the right, focus on 5" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span>Set a PIN</figcaption></figure>
+          <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/pin-reenter.webp" alt="Re-Enter PIN: the same screen, asking for the PIN a second time" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span>Re-enter PIN</figcaption></figure>
+          <figure class="step" data-r style="--d:.12s"><button class="shot" type="button"><img src="../../public/img/parental/pin-otp.webp" alt="Confirm With OTP: the same pad, now taking the code sent to the registered number, with a resend timer" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">03</span>Confirm with OTP</figcaption></figure>
+          <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/pin-enter.webp" alt="Enter PIN: the same screen for a returning parent, with Reset PIN on the left" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">04</span>Enter PIN</figcaption></figure>
+          <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/pin-unlock.webp" alt="Enter PIN to Unlock: the same screen, saying the channel stays unlocked until the TV is turned off" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">05</span>Enter PIN to unlock</figcaption></figure>
+          <figure class="step" data-r style="--d:.12s"><button class="shot" type="button"><img src="../../public/img/parental/pin-otp-reset.webp" alt="Enter OTP to Reset: the same pad over the live player, taking the reset code" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">06</span>Enter OTP to reset</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Iterations -->
+  <section class="sec" aria-labelledby="h-iterations">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>04</b>What we tried</p>
+        <h2 class="h2" id="h-iterations" data-r style="--d:.06s"><span>What we tried,</span><span><b>and why we dropped it.</b></span></h2>
+        <p class="lede" data-r style="--d:.12s">We tried more ideas than we shipped. Here are the ones we dropped, next to what replaced them.</p>
+      </div>
+      <div class="its">
+        <article class="it card" data-r>
+          <div class="it-title"><span class="n">01</span><h3>Entering the PIN over the live channel</h3></div>
+          <div class="opts opts--3">
+            <figure class="opt" data-r><button class="shot" type="button"><img src="../../public/img/parental/it-keypad-v1.webp" alt="Version 1: Enter PIN to unlock, with the digits laid out in a single row under the PIN boxes" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag">Rejected</span>v1: keypad in one row</figcaption></figure>
+            <figure class="opt" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/it-keypad-v2.webp" alt="Version 2: a number pad at the top right, above the mini channel guide" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag">Rejected</span>v2: keypad above the mini guide</figcaption></figure>
+            <figure class="opt" data-r style="--d:.12s"><button class="shot" type="button"><img src="../../public/img/parental/locked-card.webp" alt="The shipped screen: a card over the player reading Unlock Channel to Start Watching, with one Unlock Channel button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag tag--yes">Shipped</span>Locked card with one button</figcaption></figure>
+          </div>
+          <p class="why">Both versions needed a special layout just for this one screen. In v1, moving between numbers took too many presses. The final design shows a locked card with one button, then opens the same PIN screen used everywhere else.</p>
+        </article>
+        <article class="it card" data-r>
+          <div class="it-title"><span class="n">02</span><h3>A switch that was ON to turn things OFF</h3></div>
+          <div class="opts opts--2">
+            <figure class="opt" data-r><button class="shot" type="button"><img src="../../public/img/parental/it-toggle-disable.webp" alt="A row reading Disable Parental Controls with a toggle that is switched on" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag">Rejected</span>A switch labelled Disable</figcaption></figure>
+            <figure class="opt" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/master-switch.webp" alt="Two radio cards, Enable Parental Controls and Disable Parental Controls, each with a line saying what it does" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag tag--yes">Shipped</span>Two clear choices</figcaption></figure>
+          </div>
+          <p class="why">A switch that is ON, next to the word Disable, is confusing. Is it on or off? Two cards name each state and say what happens to locked channels and viewing levels.</p>
+        </article>
+        <article class="it card" data-r>
+          <div class="it-title"><span class="n">03</span><h3>Where to put the main switch</h3></div>
+          <div class="opts opts--2">
+            <figure class="opt" data-r><button class="shot" type="button" style="aspect-ratio:1440/1187"><img src="../../public/img/parental/it-merged.webp" alt="Option 2: the enable and disable cards stacked above the three channel-add verification choices, on one long scrolling screen" width="1440" height="1187" loading="lazy" decoding="async"></button><figcaption><span class="tag">Rejected</span>Option 2: on the same screen as channel add controls</figcaption></figure>
+            <figure class="opt" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/it-own-section.webp" alt="Option 1: Enable / Disable Lock as its own item in the menu, opening only the two radio cards" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag tag--yes">Chosen</span>Option 1: its own section</figcaption></figure>
+          </div>
+          <p class="why">Option 2 put two different decisions on one long screen that needed scrolling. A separate section keeps one question on each screen. In the final design it also moved to the end of the menu.</p>
+        </article>
+        <article class="it card" data-r>
+          <div class="it-title"><span class="n">04</span><h3>Five items in the menu</h3></div>
+          <div class="opts opts--2">
+            <figure class="opt" data-r><button class="shot" type="button"><img src="../../public/img/parental/it-five-items.webp" alt="The menu with five items, opening on Enable / Disable Lock" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag">Rejected</span>Five items, switch first</figcaption></figure>
+            <figure class="opt" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/channels-empty.webp" alt="The menu with three items: Lock Channels, Lock Content, Reset PIN" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag tag--yes">Shipped</span>Daily tasks first</figcaption></figure>
+          </div>
+          <p class="why">The menu started with a switch that most families use only once. The final menu starts with what people came to do: lock channels, lock content, reset the PIN.</p>
+        </article>
+        <article class="it card" data-r>
+          <div class="it-title"><span class="n">05</span><h3>Channel add controls</h3></div>
+          <div class="opts opts--2 opts--mid">
+            <figure class="opt" data-r><button class="shot" type="button"><img src="../../public/img/parental/it-channel-add.webp" alt="Channel Add Controls as a fourth menu item, with three choices: Add with OTP Verification, Add with PIN Verification, Add Without Verification" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="tag tag--open">Explored</span>A fourth menu item</figcaption></figure>
+            <p class="why">The PRD had three ways to check a channel purchase: OTP, PIN or no check. We designed them as part of this menu. This was explored, but it is not part of the final screens shown here.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Final design -->
+  <section class="sec" aria-labelledby="h-final">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>05</b>Final design</p>
+        <h2 class="h2" id="h-final" data-r style="--d:.06s"><span>Seven flows,</span><span><b>one simple pattern.</b></span></h2>
+        <p class="lede" data-r style="--d:.12s">Pick, press OK, see a confirmation. No Save buttons. No dead ends.</p>
+      </div>
+      <div class="flows">
+        <article class="flow">
+          <div class="flow-head">
+            <p class="kick" data-r>Flow 01<i>&middot;</i>Set up once</p>
+            <h3 data-r style="--d:.06s">Set a PIN once. It protects everything after that.</h3>
+            <p data-r style="--d:.12s">In Settings, a parent sets a 4-digit PIN and confirms it with an OTP sent to their phone.</p>
+          </div>
+          <div class="steps steps--4">
+            <figure class="step" data-r><button class="shot shot--crop" type="button" style="--w:100%;--x:0%;--y:-37.74%"><img src="../../public/img/parental/settings.webp" alt="Settings: Parental Controls under Personalisation" width="1440" height="1491" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span>Find it in Settings</figcaption></figure>
+            <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/pin-set.webp" alt="Set a PIN: The PIN screen: a title and one line of help on the left, four entry boxes over a three-by-four number pad on the right, focus on 5" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span>Set a 4-digit PIN</figcaption></figure>
+            <figure class="step" data-r style="--d:.12s"><button class="shot" type="button"><img src="../../public/img/parental/pin-otp.webp" alt="Confirm With OTP: the code sent to the registered number, typed on the same pad" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">03</span>Confirm with OTP</figcaption></figure>
+            <figure class="step" data-r style="--d:.18s"><button class="shot" type="button"><img src="../../public/img/parental/pin-active.webp" alt="PIN Set Successfully: a green tick, a line saying the PIN is active and the controls are secured, and an Okay, Got it button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">04</span>PIN is active</figcaption></figure>
+          </div>
+        </article>
+        <article class="flow">
+          <div class="flow-head">
+            <p class="kick" data-r>Flow 02<i>&middot;</i>Lock channels</p>
+            <h3 data-r style="--d:.06s">Locking a channel feels like browsing the TV guide.</h3>
+            <p data-r style="--d:.12s">Categories on the left, channels on the right. Press OK to lock a channel. A message confirms it, so there is nothing to save.</p>
+          </div>
+          <div class="steps steps--2">
+            <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/channels-empty.webp" alt="Lock Channels, empty: No Channels Added, and one Add Channels button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span>Empty screen with one clear button</figcaption></figure>
+            <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/channels-browse.webp" alt="The channel picker: categories down the left, a grid of channel cards on the right" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span>Browse by category, like the TV guide</figcaption></figure>
+            <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/channels-toast.webp" alt="The same grid after pressing OK: a lock badge on the card and a Channel Locked toast" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">03</span>OK locks it, a message confirms</figcaption></figure>
+            <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/channels-list.webp" alt="Locked Channels: the locked channel listed with its lock badge, and Add More Channels at the top right" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">04</span>Locked channels, with a button to add more</figcaption></figure>
+          </div>
+        </article>
+        <article class="flow">
+          <div class="flow-head">
+            <p class="kick" data-r>Flow 03<i>&middot;</i>Lock content</p>
+            <h3 data-r style="--d:.06s">Three viewing levels, in simple words.</h3>
+            <p data-r style="--d:.12s">No rating codes to learn. Each level says who it is for and what it allows.</p>
+          </div>
+          <div class="steps steps--2">
+            <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/content-levels.webp" alt="Set Viewing Preference: three cards, No Restrictions (18+ years), Safe for Teenagers (13+ years) and Safe for Kids (7+ years), each listing what it lets through" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span>Pick a level</figcaption></figure>
+            <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/content-saved.webp" alt="The same screen with Safe for Teenagers ticked and a Viewing Preference Set toast naming it" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span>Saved as soon as you pick it</figcaption></figure>
+          </div>
+        </article>
+        <article class="flow">
+          <div class="flow-head">
+            <p class="kick" data-r>Flow 04<i>&middot;</i>Lock from the player</p>
+            <h3 data-r style="--d:.06s">Lock a channel while watching it.</h3>
+            <p data-r style="--d:.12s">The Options menu on the live channel has Lock Channel. If there is no PIN yet, you set one right there, and then the channel locks.</p>
+          </div>
+          <div class="steps steps--4">
+            <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/player-options.webp" alt="The live player with its Options panel open: Favourite, Show Info, and Lock Channel in focus" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span>Open Options, pick Lock Channel</figcaption></figure>
+            <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/player-pin.webp" alt="Enter PIN: The PIN screen: a title and one line of help on the left, four entry boxes over a three-by-four number pad on the right, focus on 5" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span>Enter the PIN</figcaption></figure>
+            <figure class="step" data-r style="--d:.12s"><button class="shot" type="button"><img src="../../public/img/parental/player-locked.webp" alt="Channel Locked: a red padlock, a line saying the PIN unlocks it on the channel, and an Okay, Got it button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">03</span>Channel locked</figcaption></figure>
+            <figure class="step" data-r style="--d:.18s"><button class="shot" type="button"><img src="../../public/img/parental/locked-card.webp" alt="A card over the player reading Unlock Channel to Start Watching, with one Unlock Channel button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">04</span>What the next person sees</figcaption></figure>
+          </div>
+        </article>
+        <article class="flow">
+          <div class="flow-head">
+            <p class="kick" data-r>Flow 05<i>&middot;</i>Unlock for now</p>
+            <h3 data-r style="--d:.06s">Unlock for tonight, not forever.</h3>
+            <p data-r style="--d:.12s">A locked channel shows one button. The PIN opens it until the TV is turned off. After that, the lock comes back by itself.</p>
+          </div>
+          <div class="steps steps--3">
+            <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/unlock-locked.webp" alt="A locked channel: a card over the player reading Unlock Channel to Start Watching, with one Unlock Channel button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span>A locked channel</figcaption></figure>
+            <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/pin-unlock.webp" alt="Enter PIN to Unlock: the PIN screen, saying the channel stays unlocked until the TV is turned off" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span>Enter PIN to unlock</figcaption></figure>
+            <figure class="step" data-r style="--d:.12s"><button class="shot" type="button"><img src="../../public/img/parental/unlock-done.webp" alt="The channel playing, with a Channel Unlocked toast naming 453 Hungama TV" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">03</span>Unlocked until the TV turns off</figcaption></figure>
+          </div>
+        </article>
+        <article class="flow">
+          <div class="flow-head">
+            <p class="kick" data-r>Flow 06<i>&middot;</i>Reset PIN</p>
+            <h3 data-r style="--d:.06s">Forgot the PIN? Use your phone.</h3>
+            <p data-r style="--d:.12s">To reset, enter the OTP sent to your registered mobile number.</p>
+          </div>
+          <div class="steps steps--4">
+            <figure class="step" data-r><button class="shot" type="button"><img src="../../public/img/parental/reset-status.webp" alt="Reset PIN in the menu: Your PIN is Active, with a Reset PIN button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span>PIN status</figcaption></figure>
+            <figure class="step" data-r style="--d:.06s"><button class="shot" type="button"><img src="../../public/img/parental/reset-new-pin.webp" alt="Set a New PIN: The PIN screen: a title and one line of help on the left, four entry boxes over a three-by-four number pad on the right, focus on 5" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span>Set a new PIN</figcaption></figure>
+            <figure class="step" data-r style="--d:.12s"><button class="shot" type="button"><img src="../../public/img/parental/pin-otp-reset.webp" alt="Enter OTP to Reset: the code sent to the registered number, typed on the same pad" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">03</span>Verify with OTP</figcaption></figure>
+            <figure class="step" data-r style="--d:.18s"><button class="shot" type="button"><img src="../../public/img/parental/reset-done.webp" alt="PIN Reset Successfully: a green tick, a line saying the PIN is active and the controls are secured, and an Okay, Got it button" width="1440" height="810" loading="lazy" decoding="async"></button><figcaption><span class="n">04</span>PIN reset</figcaption></figure>
+          </div>
+        </article>
+        <article class="flow">
+          <div class="flow-head">
+            <p class="kick" data-r>Flow 07<i>&middot;</i>Main switch</p>
+            <h3 data-r style="--d:.06s">One switch for all locks.</h3>
+            <p data-r style="--d:.12s">You can turn parental controls off and on in one go, without removing each lock one by one.</p>
+          </div>
+          <div class="switch">
+            <div data-r><button class="shot" type="button"><img src="../../public/img/parental/master-switch.webp" alt="Enable / Disable Lock: two radio cards, Enable Parental Controls and Disable Parental Controls, each with a line saying what it does" width="1440" height="810" loading="lazy" decoding="async"></button></div>
+            <dl class="facts">
+              <div data-r><dt>Disable</dt><dd>All locked channels open, and the viewing level goes back to No Restrictions.</dd></div>
+              <div data-r style="--d:.06s"><dt>Enable</dt><dd>Locked channels and the chosen viewing level come back on together.</dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Details -->
+  <section class="sec" aria-labelledby="h-details">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>06</b>Details</p>
+        <h2 class="h2" id="h-details" data-r style="--d:.06s"><span>Small decisions</span><span><b>that make it easy.</b></span></h2>
+        <p class="lede" data-r style="--d:.12s">On a TV, every extra press takes effort. These three decisions save presses.</p>
+      </div>
+      <ul class="details">
+        <li class="detail card" data-r><button class="shot shot--crop" type="button" style="--w:274.29%;--x:-132.43%;--y:-83.71%"><img src="../../public/img/parental/pin-enter.webp" alt="The number pad, close up: the focus ring sits on 5, the centre key" width="1440" height="810" loading="lazy" decoding="async"></button><div class="detail-text"><h3>Focus starts on 5</h3><p>The pad opens on the middle key, so every number is two presses away at most.</p></div></li>
+        <li class="detail card" data-r style="--d:.06s"><button class="shot shot--crop" type="button" style="--w:181.13%;--x:-81.42%;--y:-3.23%"><img src="../../public/img/parental/channels-toast.webp" alt="The channel grid, close up: a Channel Locked toast naming 320 Sony Pal slides in over the cards" width="1440" height="810" loading="lazy" decoding="async"></button><div class="detail-text"><h3>No Save button</h3><p>OK locks the channel and a message confirms it. A separate Save button made moving around harder, so we removed it.</p></div></li>
+        <li class="detail card" data-r style="--d:.12s"><button class="shot shot--crop" type="button" style="--w:274.29%;--x:-132.43%;--y:-42.92%"><img src="../../public/img/parental/pin-error.webp" alt="The PIN boxes, close up: all four outlined in red with Incorrect PIN written under them, the pad still in place below" width="1440" height="810" loading="lazy" decoding="async"></button><div class="detail-text"><h3>Errors show in place</h3><p>A wrong PIN or OTP turns the boxes red, right where you typed. Nothing to close, nothing to look for.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 07 · What it sets up -->
+  <section class="sec sec--end" aria-labelledby="h-next">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>07</b>The goals</p>
+        <h2 class="h2" id="h-next" data-r style="--d:.06s">How we will <b>measure it.</b></h2>
+        <p class="lede" data-r style="--d:.12s">The PRD set the goals before design started. This work will be judged on these numbers.</p>
+      </div>
+      <ul class="targets">
+        <li class="target" data-r><p class="kick">Goal 01</p><p>50&ndash;65% fewer billing and channel-removal requests</p></li>
+        <li class="target" data-r style="--d:.06s"><p class="kick">Goal 02</p><p>Fewer complaints from new customers</p></li>
+        <li class="target" data-r style="--d:.12s"><p class="kick">Goal 03</p><p>More families with children using PIN and OTP</p></li>
+      </ul>
+      <div class="next" data-r>
+        <p class="cap">Planned next</p>
+        <ul class="chips">
+          <li>Purchase settings for each profile</li><li>Rules by time of day</li><li>Extra checks for risky purchases</li><li>Reports on purchase patterns</li>
+        </ul>
+      </div>
+      <footer class="end">
+        <nav class="out" aria-label="More work">
+          <a href="../../#sx-work"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M17.2 5H1.8M6.3 1.1 1.8 5l4.5 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All work</a>
+          <a href="../../work/hitman-cricket/"><span>Next</span>Hitman Cricket<svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </nav>
+        <div class="end-row cap">
+          <p>Airtel Xstream TV<i>&middot;</i>Parental Controls<i>&middot;</i>2025</p>
+          <p>End of case study</p>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<!-- A screen, opened whole. Filled in by parental.js. -->
+<dialog class="zoom" id="zoom" aria-label="Screen, full size">
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  <p></p>
+  <button class="zoom-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+</dialog>
+
+<script src="../../assets/js/parental.js?v=20261208b" defer></script>
+</body>
+</html>

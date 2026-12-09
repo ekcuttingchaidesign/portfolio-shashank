@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speed over Silence · Airtel UPI motion · Shashank</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../public/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../public/img/favicon-192.png">
+<link rel="apple-touch-icon" href="../../public/img/apple-touch-icon.png">
+<!-- Client work under NDA: reached through the password gate on the landing
+     page, and kept out of search results. -->
+<meta name="robots" content="noindex">
+<meta name="description" content="Speed over Silence: designing the seconds between entering a UPI PIN and seeing Paid on Airtel, as a Lottie state machine that never stalls.">
+<meta name="theme-color" content="#F7F7F3">
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/Satoshi-Black.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/Satoshi-Regular.woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/upi.css?v=20261208b">
+<style>.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the case study</a>
+
+<nav class="nav" aria-label="Sections">
+  <a class="me" href="../../" aria-label="Shashank — home"><img src="../../public/img/profile.jpeg" alt="" width="64" height="64"></a>
+  <a class="on" href="../../#sx-work" aria-current="page">Work</a>
+  <a href="../../#sx-exp">Experience</a>
+  <a class="hide-xs" href="../../#s-exit">Outside work</a>
+  <a href="../../#sx-contact">Contact</a>
+</nav>
+
+<!-- 01 · Hero. The front phone is the shipped Lottie, playing INTRO then
+     looping LOOP, over a plain photo — the way the app composes it. -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="kick" data-r>Case study &nbsp;&middot;&nbsp; Airtel &nbsp;&middot;&nbsp; UPI payments &nbsp;&middot;&nbsp; Motion</p>
+      <h1 data-r style="--d:.06s"><span>Speed</span><span>over</span><span>Silence</span></h1>
+      <p class="lede" data-r style="--d:.12s">Designing the seconds between entering your UPI PIN and seeing &ldquo;Paid&rdquo;, so the wait feels fast, safe and never stuck.</p>
+      <dl class="meta" data-r style="--d:.18s">
+        <div><dt>Role</dt><dd>Motion design &middot; concept &rarr; Lottie</dd></div>
+        <div><dt>Scope</dt><dd>Payment in progress + success transition</dd></div>
+        <div><dt>Output</dt><dd>2 Lottie files, Android + iOS safe</dd></div>
+        <div><dt>Explored</dt><dd>12 directions, 11 prototyped</dd></div>
+      </dl>
+    </div>
+    <div class="hero-stage" data-r style="--d:.1s">
+      <div class="hero-phones">
+        <img class="back" src="../../public/img/upi/phone-success.webp" alt="" width="645" height="1400">
+        <div class="ph" data-pay="tap" role="img" aria-label="The payment-in-progress screen: gold coins climb a pale road toward the recipient, Rahul Verma, while speed lines fall past">
+          <div class="ph-in">
+            <img class="ph-photo" src="../../public/img/upi/recipient.webp" alt="" width="400" height="400">
+            <p class="ph-to">Paying securely to</p>
+            <p class="ph-name">Rahul Verma</p>
+            <div class="ph-film"></div>
+            <img class="ph-shield" src="../../public/img/upi/shield.svg" alt="" width="32" height="34">
+            <img class="ph-logo" src="../../public/img/upi/airtel-safe-upi.svg" alt="" width="118" height="14">
+            <div class="ph-ok" aria-hidden="true"><i class="ok-bg"></i><i class="ok-glow"></i><i class="ok-ring"></i><i class="ok-green"></i><svg class="ok-tick" viewBox="0 0 12 12"><path d="M2.5 6.3l2.4 2.4 4.6-5"/></svg></div>
+            <img class="ph-bar" src="../../public/img/upi/statusbar.svg" alt="" width="362" height="40">
+          </div>
+        </div>
+      </div>
+      <div class="respond">
+        <button type="button" data-respond>Bank responds</button>
+        <p>Press it at any moment. The exit works from any frame.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 02 · The moment -->
+  <section class="sec" aria-labelledby="h-moment">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>01</b>The moment</p>
+        <h2 class="h2" id="h-moment" data-r style="--d:.06s">One screen. Unknown duration.</h2>
+        <p class="lede" data-r style="--d:.12s">After the PIN, the app waits on the bank. That wait can be 0.3 s or 12 s, and the user only has this screen to judge if their money is safe.</p>
+      </div>
+      <div class="flow" data-r>
+        <figure class="step">
+          <img src="../../public/img/upi/flow-pin.webp" alt="The UPI PIN screen: four dots entered above a number pad with a PAY key" width="520" height="1130" loading="lazy" decoding="async">
+          <figcaption><span class="cap"><b>01</b>PIN entered</span><p>User taps PAY</p></figcaption>
+        </figure>
+        <svg class="flow-arrow" viewBox="0 0 34 24" fill="none" aria-hidden="true"><path d="M2 12h29M21.5 2.5 31 12l-9.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <figure class="step step--mine">
+          <img src="../../public/img/upi/flow-progress.webp" alt="The payment-in-progress screen: coins travelling up a road to the recipient" width="516" height="1128" loading="lazy" decoding="async">
+          <figcaption><span class="cap"><b>02</b>My scope</span><p>Waiting on the bank &middot; 0.3 s to 12 s</p></figcaption>
+        </figure>
+        <svg class="flow-arrow" viewBox="0 0 34 24" fill="none" aria-hidden="true"><path d="M2 12h29M21.5 2.5 31 12l-9.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <figure class="step">
+          <img src="../../public/img/upi/flow-success.webp" alt="The success screen: a green tick on a pale background" width="520" height="1130" loading="lazy" decoding="async">
+          <figcaption><span class="cap"><b>03</b>Paid</span><p>Success state takes over</p></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · The problem -->
+  <section class="sec" aria-labelledby="h-problem" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>02</b>The problem</p>
+        <h2 class="h2" id="h-problem" data-r style="--d:.06s">We can&rsquo;t make UPI faster. We can make it feel faster.</h2>
+        <p class="lede" data-r style="--d:.12s">Bank latency is outside the app&rsquo;s control. What we control is the moment the user believes it&rsquo;s done.</p>
+      </div>
+      <div class="lat" data-r>
+        <img src="../../public/img/upi/latency.svg" alt="A scale from 0 to 12 seconds: the best case sits at 0.3 s, a marker at 2 s, and the bar fades from green to grey toward 12 s" width="1200" height="150" loading="lazy">
+        <ul class="lat-keys">
+          <li><b>0.3 s &middot; best case</b><span>Response lands before a loop even starts</span></li>
+          <li><b>~2 s &middot; the danger zone</b><span>A plain loop starts reading as &ldquo;stuck&rdquo;</span></li>
+          <li><b>12 s &middot; worst case</b><span>Still has to feel like progress</span></li>
+        </ul>
+      </div>
+      <p class="cap" data-r>What the benchmark taught us</p>
+      <ul class="tiles">
+        <li class="tile" data-r><span class="tag tag--bad">Silence</span><h3>&ldquo;Do not press back&rdquo;</h3><p>Anxiety copy. It tells the user something can break.</p><span class="src">PhonePe</span></li>
+        <li class="tile" data-r style="--d:.06s"><span class="tag tag--bad">Stall</span><h3>&ldquo;This will only take a few seconds&rdquo;</h3><p>The coin flies but never arrives. After ~2 s, the motion reads as stuck.</p><span class="src">Razorpay</span></li>
+        <li class="tile" data-r style="--d:.12s"><span class="tag tag--bad">Self-inflicted</span><h3>&ldquo;Redirected in 5 seconds&rdquo;</h3><p>A speed story that adds 5 seconds at the end.</p><span class="src">Razorpay</span></li>
+        <li class="tile" data-r style="--d:.18s"><span class="tag">Sameness</span><h3>Five apps, one circle tick</h3><p>Success marks are a commodity. Motion is where we can stand apart.</p><span class="src">GPay &middot; Paytm &middot; Cred &middot; Navi</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 04 · The principle -->
+  <section class="sec sec--night principle" aria-labelledby="h-principle">
+    <div class="wrap">
+      <p class="kick" data-r><b>03</b>The principle</p>
+      <h2 class="shout" id="h-principle" data-r style="--d:.06s"><span>Speed over</span><span>Silence.</span></h2>
+      <p class="lede" data-r style="--d:.12s">Make payment progress visible through purposeful motion. Silence is a frozen screen, a spinner or a warning. Speed is motion that is always going somewhere.</p>
+      <ul class="rules">
+        <li class="rule" data-r><span class="n">01</span><svg class="ra ra-1" viewBox="0 0 240 120" fill="none" role="img" aria-label="Three coins travelling along a path into a green destination"><path d="M10 115C60 90 150 80 196 36" stroke="#3A3F3B" stroke-width="16" stroke-linecap="round"/><circle class="ra-coin c1" r="7" fill="#F5B83A"/><circle class="ra-coin c2" r="7" fill="#F5B83A"/><circle class="ra-coin c3" r="7" fill="#F5B83A"/><circle class="ra-halo" cx="208" cy="28" r="24" fill="#D1EFDC"/><circle cx="208" cy="28" r="17" fill="#40B656"/></svg><h3>Give motion a destination</h3><p>Money visibly travels into a person. A loop promises arrival and never delivers.</p></li>
+        <li class="rule" data-r style="--d:.06s"><span class="n">02</span><svg class="ra ra-2" viewBox="0 0 240 120" fill="none" role="img" aria-label="A progress curve that rushes up, creeps along, then snaps to the top"><path d="M240 118H0V0" stroke="#3A3F3B" stroke-width="1.5"/><path d="M2 116 40 30l1 86 39-86 1 86 39-86" stroke="#6B706C" stroke-width="1.5" stroke-dasharray="4 4"/><path class="ra-curve" pathLength="100" d="M2 116C20 40 45 26 90 22C135 18 170 17 200 15V2" stroke="#40B656" stroke-width="3" stroke-linejoin="round"/><circle class="ra-pop" cx="200" cy="3" r="3" fill="#40B656"/><text class="ra-creep" x="150" y="44" fill="#9BA19C">creep</text><text class="ra-snap" x="204" y="34" fill="#40B656">snap</text></svg><h3>Never stall</h3><p>Rush to ~85%, creep, then snap the moment the bank answers.</p></li>
+        <li class="rule" data-r style="--d:.12s"><span class="n">03</span><svg class="ra ra-3" viewBox="0 0 240 120" fill="none" role="img" aria-label="A spinner drawn as broken dashes, above ours drawn as one unbroken green line"><defs><clipPath id="ra3-bar"><rect y="90" width="240" height="10" rx="5"/></clipPath><linearGradient id="ra3-glow"><stop stop-color="#C8F5D0" stop-opacity="0"/><stop offset=".6" stop-color="#C8F5D0"/><stop offset="1" stop-color="#C8F5D0" stop-opacity="0"/></linearGradient></defs><text x="0" y="18" fill="#6B706C">spinner</text><rect class="ra-dash d1" y="30" width="40" height="10" rx="5" fill="#3A3F3B"/><rect class="ra-dash d2" x="70" y="30" width="30" height="10" rx="5" fill="#3A3F3B"/><rect class="ra-dash d3" x="150" y="30" width="20" height="10" rx="5" fill="#3A3F3B"/><text x="0" y="78" fill="#40B656">ours</text><g clip-path="url(#ra3-bar)"><rect y="90" width="240" height="10" fill="#40B656"/><rect class="ra-flow" x="-70" y="90" width="70" height="10" fill="url(#ra3-glow)"/></g></svg><h3>Never go silent</h3><p>No frozen frames, no spinner, no &ldquo;do not press back&rdquo;. Something is always moving.</p></li>
+        <li class="rule" data-r style="--d:.18s"><span class="n">04</span><svg class="ra ra-4" viewBox="0 0 240 120" fill="none" role="img" aria-label="Vertical speed lines of different lengths, falling at different speeds"><path class="ra-line far" style="--a:-70px;--b:126px;--t:2.4s;--o:-.4s" d="M20 4V60" stroke="#5B615C" stroke-width="4" stroke-linecap="round"/><path class="ra-line" style="--a:-126px;--b:90px;--t:1.5s;--o:-.55s" d="M60 40V116" stroke="#8A918B" stroke-width="6" stroke-linecap="round"/><path class="ra-line far" style="--a:-54px;--b:120px;--t:2.4s;--o:-1.5s" d="M100 10V44" stroke="#5B615C" stroke-width="4" stroke-linecap="round"/><path class="ra-line" style="--a:-124px;--b:100px;--t:.95s;--o:-.5s" d="M140 30V112" stroke="#C9CCC6" stroke-width="8" stroke-linecap="round"/><path class="ra-line far" style="--a:-60px;--b:128px;--t:2.4s;--o:-2s" d="M180 2V50" stroke="#5B615C" stroke-width="4" stroke-linecap="round"/><path class="ra-line" style="--a:-118px;--b:80px;--t:1.5s;--o:-1.1s" d="M220 50V108" stroke="#8A918B" stroke-width="6" stroke-linecap="round"/></svg><h3>Feel speed, don&rsquo;t state it</h3><p>Parallax speed lines and acceleration. No timers, no promises in copy.</p></li>
+      </ul>
+      <div class="pills-wrap" data-r>
+        <p class="cap">Guardrails it had to live inside</p>
+        <ul class="pills">
+          <li>Lottie only</li><li>White background, non-negotiable</li><li>No purple, yellow or blue</li><li>Green is reserved for success</li><li>Recipient photo is a native view</li><li>Works at 0.3 s and at 12 s</li><li>Low-end Android safe</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · How it behaves. The blocks are drawn to scale in time. -->
+  <section class="sec" aria-labelledby="h-behaves">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>04</b>How it behaves</p>
+        <h2 class="h2" id="h-behaves" data-r style="--d:.06s">A state machine, not a timeline.</h2>
+        <p class="lede" data-r style="--d:.12s">Nobody knows when the bank will answer, so the motion can&rsquo;t have a fixed length. Two Lottie files, five states, and an exit from any frame.</p>
+      </div>
+      <figure class="sm" data-r tabindex="0" aria-label="Timeline of the two Lottie files. File one, payment progress: an intro of 0.7 seconds on frames 0 to 41, a 2 second loop on frames 42 to 161 that repeats until the bank answers, and an out on frames 162 to 191. The bank can respond on any frame. File two, green fill to tick, then starts: flood 0.4 seconds, full green, contract 0.5 seconds, tick 0.4 seconds, hold.">
+        <div class="sm-in" aria-hidden="true">
+          <p class="sm-cap">Lottie 1 &middot; Payment progress</p>
+          <div class="sm-row">
+            <div class="sm-b" style="flex-basis:18.33%"><b>Intro</b><span>0.7 s &middot; f0&ndash;41</span></div>
+            <div class="sm-b sm-b--loop" style="flex-basis:52.96%"><b>Loop</b><span>2 s &middot; f42&ndash;161 &middot; repeats until the bank answers</span></div>
+            <div class="sm-b" style="flex-basis:13.8%"><b>Out</b><span>f162&ndash;191</span></div>
+          </div>
+          <div class="sm-loopback">
+            <svg viewBox="0 0 572 44" preserveAspectRatio="none" fill="none"><path d="M562 8C520 40 60 40 14 16" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M6 20 12 10l8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+          </div>
+          <div class="sm-low">
+            <p class="sm-note">Coins and lines are already moving on frame 0, so the first frame never looks frozen. The loop is seamless: frame 42 = frame 162.</p>
+            <div class="sm-two">
+              <div class="sm-hit"><span>Bank responds &middot; any frame</span></div>
+              <p class="sm-cap">Lottie 2 &middot; Green fill &rarr; tick</p>
+              <div class="sm-row">
+                <div class="sm-b sm-b--g1" style="flex-basis:19.1%"><b>Flood</b><span>0.4 s</span></div>
+                <div class="sm-b sm-b--g2" style="flex-basis:9.12%"><b>Full</b></div>
+                <div class="sm-b sm-b--g3" style="flex-basis:22.4%"><b>Contract</b><span>0.5 s</span></div>
+                <div class="sm-b sm-b--loop" style="flex-basis:20.8%"><b>Tick</b><span>0.4 s</span></div>
+                <div class="sm-b" style="flex-basis:20.8%"><b>Hold</b></div>
+              </div>
+              <p class="sm-note">The progress Lottie stops once the screen is fully green, so nobody waits for a loop to finish.</p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <p class="sm-hint">Scroll the diagram sideways to see both files.</p>
+      <ul class="stats">
+        <li class="stat" data-r><b>60 fps</b><p>Frame rate, 540&times;960 (9:16), transparent</p></li>
+        <li class="stat" data-r style="--d:.06s"><b>2 s</b><p>Seamless loop. Frame 42 = frame 162, pixel for pixel</p></li>
+        <li class="stat" data-r style="--d:.12s"><b>0.4 s</b><p>From response to a fully green screen</p></li>
+        <li class="stat" data-r style="--d:.18s"><b>1.9 s</b><p>Green fill &rarr; tick, including a short hold</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 · Exploration -->
+  <section class="sec" aria-labelledby="h-explore" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>05</b>Exploration</p>
+        <h2 class="h2" id="h-explore" data-r style="--d:.06s">12 directions, one test.</h2>
+        <p class="lede" data-r style="--d:.12s">Every idea was prototyped as a real, playable animation and judged against the principle. Not on taste.</p>
+      </div>
+      <div class="legend" data-r>
+        <span class="cap">The principle check</span>
+        <ul><li class="dot" data-s="c">clears</li><li class="dot" data-s="p">partly</li><li class="dot" data-s="x">fails</li></ul>
+        <span class="lg">Checks: &nbsp;Destination &nbsp;&middot;&nbsp; Never stalls &nbsp;&middot;&nbsp; Feels fast &nbsp;&middot;&nbsp; Ships on white</span>
+      </div>
+      <ol class="dirs">
+        <li class="dir" data-r style="--d:0.00s">
+          <img src="../../public/img/upi/dir-01.webp" alt="A dark screen with green light trails streaming up into the recipient&rsquo;s photo" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>01</i>Encrypted transit</h3>
+          <p>The amount scrambles into cipher light that streams into the recipient.</p>
+          <ul class="checks"><li class="dot" data-s="p">Destination<span class="vh">: partly</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="c">Feels fast<span class="vh">: clears</span></li><li class="dot" data-s="x">Ships on white<span class="vh">: fails</span></li></ul>
+          <span class="tag">Dropped</span>
+          <p class="why">Needed the typed amount inside a separate Lottie asset, which dev couldn&rsquo;t pass in. The light lines read as decoration, not money.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.06s">
+          <img src="../../public/img/upi/dir-02.webp" alt="Gold coins climbing a white road on a green screen toward the recipient&rsquo;s photo" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>02</i>Road to the recipient</h3>
+          <p>Coins climb a perspective road. The vanishing point is the recipient.</p>
+          <ul class="checks"><li class="dot" data-s="c">Destination<span class="vh">: clears</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="c">Feels fast<span class="vh">: clears</span></li><li class="dot" data-s="p">Ships on white<span class="vh">: partly</span></li></ul>
+          <span class="tag tag--kept">Kept</span>
+          <p class="why">The only idea with a literal destination. Review said &ldquo;too close to Razorpay&rdquo;, so exploration continued.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.12s">
+          <img src="../../public/img/upi/dir-03.webp" alt="Two halves of a screen closing toward each other, one with a photo and one with a question mark" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>03</i>The Close</h3>
+          <p>Two halves of the screen close the gap; the impact becomes the tick.</p>
+          <ul class="checks"><li class="dot" data-s="p">Destination<span class="vh">: partly</span></li><li class="dot" data-s="x">Never stalls<span class="vh">: fails</span></li><li class="dot" data-s="p">Feels fast<span class="vh">: partly</span></li><li class="dot" data-s="x">Ships on white<span class="vh">: fails</span></li></ul>
+          <span class="tag">Dropped on paper</span>
+          <p class="why">Needs both people&rsquo;s photos and we only have one. Closing a gap also reads slow.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.18s">
+          <img src="../../public/img/upi/dir-04.webp" alt="Horizontal speed streaks on a dark screen passing a still photo" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>04</i>The Rake</h3>
+          <p>A velocity field rakes past a perfectly still recipient on a dark takeover.</p>
+          <ul class="checks"><li class="dot" data-s="x">Destination<span class="vh">: fails</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="c">Feels fast<span class="vh">: clears</span></li><li class="dot" data-s="x">Ships on white<span class="vh">: fails</span></li></ul>
+          <span class="tag">Evolved</span>
+          <p class="why">Speed read well, but nothing arrives. It grew into the shield storyboards.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.00s">
+          <img src="../../public/img/upi/dir-05.webp" alt="A red Airtel shield rising on red trails toward a small photo on a dark screen" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>05</i>Shield &middot; Impact</h3>
+          <p>The Airtel shield rockets up on red trails and finds the recipient on its way.</p>
+          <ul class="checks"><li class="dot" data-s="c">Destination<span class="vh">: clears</span></li><li class="dot" data-s="p">Never stalls<span class="vh">: partly</span></li><li class="dot" data-s="c">Feels fast<span class="vh">: clears</span></li><li class="dot" data-s="x">Ships on white<span class="vh">: fails</span></li></ul>
+          <span class="tag">Dropped</span>
+          <p class="why">The shield, not the person, became the hero, and the dark takeover broke the white app.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.06s">
+          <img src="../../public/img/upi/dir-06.webp" alt="A shield orbiting the recipient&rsquo;s photo on a dark screen" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>06</i>Shield &middot; Orbit</h3>
+          <p>The shield circles the recipient while the payment clears.</p>
+          <ul class="checks"><li class="dot" data-s="x">Destination<span class="vh">: fails</span></li><li class="dot" data-s="x">Never stalls<span class="vh">: fails</span></li><li class="dot" data-s="p">Feels fast<span class="vh">: partly</span></li><li class="dot" data-s="x">Ships on white<span class="vh">: fails</span></li></ul>
+          <span class="tag">Dropped</span>
+          <p class="why">An orbit is a spinner in disguise: motion with no destination.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.12s">
+          <img src="../../public/img/upi/dir-07.webp" alt="Coins inside a glowing vertical tube that ends at the recipient&rsquo;s photo" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>07</i>Secured channel</h3>
+          <p>A glowing tube shrinks into the tick. Tube length is progress.</p>
+          <ul class="checks"><li class="dot" data-s="p">Destination<span class="vh">: partly</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="x">Feels fast<span class="vh">: fails</span></li><li class="dot" data-s="p">Ships on white<span class="vh">: partly</span></li></ul>
+          <span class="tag">Dropped</span>
+          <p class="why">Honest progress, but nothing travels: no money and no speed cue.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.18s">
+          <img src="../../public/img/upi/dir-08.webp" alt="The recipient&rsquo;s photo inside a green bubble with coins converging from all sides" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>08</i>Security bubble</h3>
+          <p>The recipient sits in a shield bubble; coins converge from every side.</p>
+          <ul class="checks"><li class="dot" data-s="p">Destination<span class="vh">: partly</span></li><li class="dot" data-s="p">Never stalls<span class="vh">: partly</span></li><li class="dot" data-s="p">Feels fast<span class="vh">: partly</span></li><li class="dot" data-s="p">Ships on white<span class="vh">: partly</span></li></ul>
+          <span class="tag">Dropped</span>
+          <p class="why">Coins arrive from everywhere, so there&rsquo;s no single path for the eye to follow.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.00s">
+          <img src="../../public/img/upi/dir-09.webp" alt="White chevrons climbing a tapered beam on a green screen" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>09</i>Trail &amp; arrows</h3>
+          <p>Chevrons climb a tapered beam into the recipient.</p>
+          <ul class="checks"><li class="dot" data-s="c">Destination<span class="vh">: clears</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="p">Feels fast<span class="vh">: partly</span></li><li class="dot" data-s="p">Ships on white<span class="vh">: partly</span></li></ul>
+          <span class="tag">Explored</span>
+          <p class="why">Direction was clear, but chevrons read as UI, not money.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.06s">
+          <img src="../../public/img/upi/dir-10.webp" alt="A green comet trail circling the photo on white while coins rise" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>10</i>Orbiting trail</h3>
+          <p>A comet trail revolves around the photo while money flows up.</p>
+          <ul class="checks"><li class="dot" data-s="p">Destination<span class="vh">: partly</span></li><li class="dot" data-s="x">Never stalls<span class="vh">: fails</span></li><li class="dot" data-s="p">Feels fast<span class="vh">: partly</span></li><li class="dot" data-s="c">Ships on white<span class="vh">: clears</span></li></ul>
+          <span class="tag">Explored</span>
+          <p class="why">Works on white, but the orbit brings back the loop problem.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.12s">
+          <img src="../../public/img/upi/dir-11.webp" alt="A dial needle winding behind the photo above a road of coins" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>11</i>The Odometer</h3>
+          <p>A needle winds behind the photo; coins and lines speed up with it.</p>
+          <ul class="checks"><li class="dot" data-s="p">Destination<span class="vh">: partly</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="c">Feels fast<span class="vh">: clears</span></li><li class="dot" data-s="p">Ships on white<span class="vh">: partly</span></li></ul>
+          <span class="tag">Explored</span>
+          <p class="why">Best link between speed and progress, but a dial reads as a meter, not a transfer.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.18s">
+          <img src="../../public/img/upi/dir-12.webp" alt="Circuit traces behind the photo with coins climbing the road, on white" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>12</i>Circuit</h3>
+          <p>Light streaks run circuit traces behind the recipient. Dark &rarr; grey &rarr; white.</p>
+          <ul class="checks"><li class="dot" data-s="c">Destination<span class="vh">: clears</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="p">Feels fast<span class="vh">: partly</span></li><li class="dot" data-s="c">Ships on white<span class="vh">: clears</span></li></ul>
+          <span class="tag tag--kept">Picked &rarr; refined</span>
+          <p class="why">Picked by the team. On white it felt average, which led to a visual-polish pass.</p>
+        </li>
+        <li class="dir" data-r style="--d:0.00s">
+          <img src="../../public/img/upi/dir-13.webp" alt="The shipped screen: gold coins on a pale road toward the recipient, on white" width="564" height="940" loading="lazy" decoding="async">
+          <h3><i>13</i>Final: road on white</h3>
+          <p>Gold coins climb the road, speed lines rush past, a green ring pulses outward.</p>
+          <ul class="checks"><li class="dot" data-s="c">Destination<span class="vh">: clears</span></li><li class="dot" data-s="c">Never stalls<span class="vh">: clears</span></li><li class="dot" data-s="c">Feels fast<span class="vh">: clears</span></li><li class="dot" data-s="c">Ships on white<span class="vh">: clears</span></li></ul>
+          <span class="tag tag--ship">Shipped</span>
+          <p class="why">Clears all four checks and ships as two light Lottie files.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 07 · Converging -->
+  <section class="sec" aria-labelledby="h-converge" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>06</b>Converging</p>
+        <h2 class="h2" id="h-converge" data-r style="--d:.06s">The road kept winning, so we sharpened it.</h2>
+        <p class="lede" data-r style="--d:.12s">Six rounds on the chosen direction. Each one was triggered by a specific review comment or constraint.</p>
+      </div>
+      <ol class="evo">
+        <li data-r style="--d:0.00s">
+          <img src="../../public/img/upi/evo-1.webp" alt="Coins on a white road against green" width="374" height="600" loading="lazy" decoding="async">
+          <span class="when">Jul 23</span>
+          <h3>Road v1</h3>
+          <p>The vanishing point becomes the destination. Coins climb into the recipient.</p>
+          <span class="said">&ldquo;This is what I have visualised&rdquo;</span>
+        </li>
+        <li data-r style="--d:0.05s">
+          <img src="../../public/img/upi/evo-2.webp" alt="The road curve traced as a dashed outline, annotated 5.2 s to 3.5 s" width="374" height="600" loading="lazy" decoding="async">
+          <span class="when">Jul 27</span>
+          <h3>Pixel-true curve</h3>
+          <p>Curve rebuilt from the design SVG. Photo pulses outward only. 5.2 s cut to 3.5 s.</p>
+          <span class="said">&ldquo;5.2 s is too slow&rdquo;</span>
+        </li>
+        <li data-r style="--d:0.10s">
+          <img src="../../public/img/upi/evo-3.webp" alt="The same road on a white screen" width="374" height="600" loading="lazy" decoding="async">
+          <span class="when">Jul 31</span>
+          <h3>White ground</h3>
+          <p>Green background becomes white. Grey lines ride the curve. Green glow pulses with the photo.</p>
+          <span class="said">Brand: white is non-negotiable</span>
+        </li>
+        <li data-r style="--d:0.15s">
+          <img src="../../public/img/upi/evo-4.webp" alt="The road on white with thin circuit traces behind" width="374" height="600" loading="lazy" decoding="async">
+          <span class="when">Aug 4</span>
+          <h3>Circuit on white</h3>
+          <p>Circuit thinned in code so streaks never crowd. Light-grey traces, green streaks.</p>
+          <span class="said">&ldquo;Too dense, not crowded&rdquo;</span>
+        </li>
+        <li data-r style="--d:0.20s">
+          <img src="../../public/img/upi/evo-5.webp" alt="A close-up of one extruded gold coin with a contact shadow on the road" width="374" height="600" loading="lazy" decoding="async">
+          <span class="when">Aug 17</span>
+          <h3>Crafted visuals</h3>
+          <p>Coins get extrusion and contact shadows; road becomes an embossed channel; type gets hierarchy.</p>
+          <span class="said">&ldquo;Looks kinda average&rdquo;</span>
+        </li>
+        <li data-r style="--d:0.25s">
+          <img src="../../public/img/upi/evo-6.webp" alt="The final screen with status bar, name and Airtel Safe UPI mark" width="374" height="600" loading="lazy" decoding="async">
+          <span class="when">Nov</span>
+          <h3>Final &rarr; Lottie</h3>
+          <p>Gold coins, vertical speed lines, green ring. Shipped as two Lottie files.</p>
+          <span class="said">Handoff to dev</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 08 · Craft details -->
+  <section class="sec sec--white" aria-labelledby="h-craft">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>07</b>Craft details</p>
+        <h2 class="h2" id="h-craft" data-r style="--d:.06s">Small decisions that make it feel engineered.</h2>
+        <p class="lede" data-r style="--d:.12s">Lottie has no 3D, no blur and no expressions. Every effect had to be faked with plain shapes and baked keyframes.</p>
+      </div>
+      <ul class="crafts">
+        <li class="craft" data-r>
+          <img src="../../public/img/upi/craft-coin.webp" alt="One coin turning in seven steps: its face narrows from 100% to 16% and back while the rim stays visible" width="1048" height="520" loading="lazy" decoding="async">
+          <h3>A coin that never disappears</h3>
+          <p>Lottie can&rsquo;t rotate in 3D, so each coin is a face plus a rim, both keyed on width. The face squashes to 16%, the rim stays visible, and the coin never vanishes edge-on.</p>
+        </li>
+        <li class="craft" data-r style="--d:.06s">
+          <img src="../../public/img/upi/craft-perspective.webp" alt="Five coins shrinking up a narrowing road, with the rule d = 39 × (w ÷ 223)^0.45, where w is the road half-width at that height" width="1073" height="520" loading="lazy" decoding="async">
+          <h3>Perspective you can measure</h3>
+          <p>Coin size follows the road width at that height, so coins shrink as they travel toward the recipient. No guessing, just one rule.</p>
+        </li>
+        <li class="craft" data-r>
+          <img src="../../public/img/upi/craft-pulse.webp" alt="The ring around the photo growing outward, scale at or above 100%; beside it, crossed out, a ring shrinking over the face" width="1048" height="520" loading="lazy" decoding="async">
+          <h3>A pulse that only grows</h3>
+          <p>The recipient&rsquo;s photo is a native view under the Lottie. The ring only scales between 100% and 106%, so it can never creep over the face.</p>
+        </li>
+        <li class="craft" data-r style="--d:.06s">
+          <img src="../../public/img/upi/craft-loop.webp" alt="Six coins in three repeating styles, A B C A B C: 6 coins, a 1.33 s trip and a 2 s loop, so 2 s equals 1.5 trips equals 3 slots, and frame 162 matches frame 42" width="1048" height="520" loading="lazy" decoding="async">
+          <h3>Faster coins, still seamless</h3>
+          <p>Coins needed to go 1.5&times; faster, but a 1.33 s trip doesn&rsquo;t divide a 2 s loop. Fix: coin styles repeat every 3 slots, so after one loop every coin lands exactly where its twin started.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 09 · Feedback loops -->
+  <section class="sec" aria-labelledby="h-feedback">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>08</b>Feedback loops</p>
+        <h2 class="h2" id="h-feedback" data-r style="--d:.06s">Every review note became a measurable change.</h2>
+      </div>
+      <ul class="fbs">
+        <li class="fb" data-r>
+          <div class="fb-q">
+            <p class="cap">Review &middot; Nov</p>
+            <h3>&ldquo;Lines still feel slow.&rdquo;</h3>
+            <p>&rarr; Trails rebuilt as constant-velocity speed lines that cross the full screen, at two speeds for depth.</p>
+          </div>
+          <div class="fb-v">
+            <dl class="bars">
+              <div class="bar"><dt>V1 eased</dt><div class="track"><i style="--v:8.75;--i:0"></i></div><dd>~140 px/s</dd></div>
+              <div class="bar"><dt>V2 1.6&times;</dt><div class="track"><i class="b" style="--v:13.75;--i:1"></i></div><dd>~220 px/s</dd></div>
+              <div class="bar"><dt>V3 lines</dt><div class="track"><i class="a" style="--v:100;--i:2"></i></div><dd>1,070&ndash;1,600</dd></div>
+            </dl>
+          </div>
+        </li>
+        <li class="fb" data-r>
+          <div class="fb-q">
+            <p class="cap">Review &middot; Jul + Nov</p>
+            <h3>&ldquo;Coins can be a little faster.&rdquo;</h3>
+            <p>&rarr; Trip time cut from 2 s to 1.33 s (1.5&times;) without breaking the seamless loop.</p>
+          </div>
+          <div class="fb-v">
+            <dl class="bars">
+              <div class="bar"><dt>Before</dt><div class="track"><i style="--v:91;--i:0"></i></div><dd>2.0 s / trip</dd></div>
+              <div class="bar"><dt>After</dt><div class="track"><i class="a" style="--v:60.5;--i:1"></i></div><dd>1.33 s / trip</dd></div>
+            </dl>
+          </div>
+        </li>
+        <li class="fb" data-r>
+          <div class="fb-q">
+            <p class="cap">Review &middot; Jul</p>
+            <h3>&ldquo;5.2 s is too slow.&rdquo;</h3>
+            <p>&rarr; Prototype cut to a 1.6 s fast path and a 3.5 s full run.</p>
+          </div>
+          <div class="fb-v">
+            <dl class="bars">
+              <div class="bar"><dt>Before</dt><div class="track"><i style="--v:92.75;--i:0"></i></div><dd>5.2 s</dd></div>
+              <div class="bar"><dt>After</dt><div class="track"><i class="a" style="--v:62.5;--i:1"></i></div><dd>3.5 s</dd></div>
+              <div class="bar"><dt>Fast path</dt><div class="track"><i class="c" style="--v:28.5;--i:2"></i></div><dd>1.6 s</dd></div>
+            </dl>
+          </div>
+        </li>
+        <li class="fb" data-r>
+          <div class="fb-q">
+            <p class="cap">Review &middot; Jul</p>
+            <h3>&ldquo;It looks similar to Razorpay.&rdquo;</h3>
+            <p>&rarr; Exploration widened to 12 directions, each judged against the principle.</p>
+          </div>
+          <div class="fb-v">
+            <p class="fb-big"><b>12</b><span>directions prototyped after the comment</span></p>
+          </div>
+        </li>
+        <li class="fb" data-r>
+          <div class="fb-q">
+            <p class="cap">Review &middot; Nov</p>
+            <h3>&ldquo;Green should fill the whole screen, then the tick.&rdquo;</h3>
+            <p>&rarr; Success rebuilt as flood &rarr; full green &rarr; contract into the tick.</p>
+          </div>
+          <div class="fb-v">
+            <ul class="minis" role="img" aria-label="Three small screens: a green circle growing, a fully green screen, then a small tick mark"><li><i></i></li><li class="to" aria-hidden="true"><svg viewBox="0 0 18 14" fill="none"><path d="M1 7h15M10.5 1.5 16 7l-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li></li><li class="to" aria-hidden="true"><svg viewBox="0 0 18 14" fill="none"><path d="M1 7h15M10.5 1.5 16 7l-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><i></i></li></ul>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 · The payoff -->
+  <section class="sec sec--white" aria-labelledby="h-payoff">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>09</b>The payoff</p>
+        <h2 class="h2" id="h-payoff" data-r style="--d:.06s">Green floods the screen, then becomes the tick.</h2>
+        <p class="lede" data-r style="--d:.12s">The same green that glowed behind the photo now takes over the screen, then lands as the tick.</p>
+      </div>
+      <div class="strip-scroll" data-r>
+        <ol class="strip">
+          <li><div class="fr" aria-hidden="true"><i class="halo" style="--w:36.5%"></i><img src="../../public/img/upi/recipient.webp" alt="" style="--w:30.1%" width="400" height="400" loading="lazy"></div><span class="t">0.0 s</span><span class="l">Response</span></li>
+          <li><div class="fr" aria-hidden="true"><img src="../../public/img/upi/recipient.webp" alt="" style="--w:30.1%" width="400" height="400" loading="lazy"><i class="g" style="--w:114%"></i></div><span class="t">0.2 s</span><span class="l">Flood</span></li>
+          <li><div class="fr fr--full" aria-hidden="true"></div><span class="t">0.4 s</span><span class="l">Full green</span></li>
+          <li><div class="fr" aria-hidden="true"><i class="g" style="--w:74.4%"></i></div><span class="t">0.8 s</span><span class="l">Contract</span></li>
+          <li><div class="fr" aria-hidden="true"><i class="ring" style="--w:38.5%"></i><i class="disc" style="--w:30.1%"></i><i class="g" style="--w:15.4%"></i></div><span class="t">1.1 s</span><span class="l">Lands</span></li>
+          <li><div class="fr" aria-hidden="true"><i class="disc" style="--w:30.1%"></i><i class="g" style="--w:15.4%"></i><svg viewBox="0 0 12 12" style="--w:5.5%"><path d="M2.5 6.3l2.4 2.4 4.6-5"/></svg></div><span class="t">1.3 s</span><span class="l">Tick draws</span></li>
+          <li><div class="fr" aria-hidden="true"><i class="disc" style="--w:30.1%"></i><i class="g" style="--w:15.4%"></i><svg viewBox="0 0 12 12" style="--w:9%"><path d="M2.5 6.3l2.4 2.4 4.6-5"/></svg></div><span class="t">1.9 s</span><span class="l">Done</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · Handoff. Both previews are live: the first is the delivered file,
+       the second replays the takeover to the same timings. -->
+  <section class="sec" aria-labelledby="h-handoff">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>10</b>Handoff</p>
+        <h2 class="h2" id="h-handoff" data-r style="--d:.06s">Two Lottie files, audited for Android and iOS.</h2>
+        <p class="lede" data-r style="--d:.12s">Built only from features both runtimes render the same way, then checked in two different render engines.</p>
+      </div>
+      <div class="files">
+        <article class="file" data-r>
+          <div class="ph" data-pay="loop" role="img" aria-label="Airtel_UPI_Payment_Progress.json playing: intro, then the loop">
+          <div class="ph-in">
+            <img class="ph-photo" src="../../public/img/upi/recipient.webp" alt="" width="400" height="400">
+            <p class="ph-to">Paying securely to</p>
+            <p class="ph-name">Rahul Verma</p>
+            <div class="ph-film"></div>
+            <img class="ph-shield" src="../../public/img/upi/shield.svg" alt="" width="32" height="34">
+            <img class="ph-logo" src="../../public/img/upi/airtel-safe-upi.svg" alt="" width="118" height="14">
+            <div class="ph-ok" aria-hidden="true"><i class="ok-bg"></i><i class="ok-glow"></i><i class="ok-ring"></i><i class="ok-green"></i><svg class="ok-tick" viewBox="0 0 12 12"><path d="M2.5 6.3l2.4 2.4 4.6-5"/></svg></div>
+            <img class="ph-bar" src="../../public/img/upi/statusbar.svg" alt="" width="362" height="40">
+          </div>
+        </div>
+          <div>
+            <h3>Airtel_UPI_Payment_Progress.json</h3>
+            <dl>
+              <div><dt>Canvas</dt><dd>540 &times; 960 &middot; 9:16 &middot; transparent</dd></div>
+              <div><dt>Length</dt><dd>192 frames @ 60 fps</dd></div>
+              <div><dt>Size</dt><dd>222 KB</dd></div>
+              <div><dt>Layers</dt><dd>9 shape layers + 1 null</dd></div>
+            </dl>
+            <ul class="marks" aria-label="Markers"><li>INTRO</li><li>LOOP</li><li>OUT</li></ul>
+          </div>
+        </article>
+        <article class="file" data-r style="--d:.06s">
+          <div class="ph" data-pay="auto" role="img" aria-label="Airtel_UPI_Green_Fill_To_Tick.json: green floods the screen, contracts and becomes the tick">
+          <div class="ph-in">
+            <img class="ph-photo" src="../../public/img/upi/recipient.webp" alt="" width="400" height="400">
+            <p class="ph-to">Paying securely to</p>
+            <p class="ph-name">Rahul Verma</p>
+            <div class="ph-film"></div>
+            <img class="ph-shield" src="../../public/img/upi/shield.svg" alt="" width="32" height="34">
+            <img class="ph-logo" src="../../public/img/upi/airtel-safe-upi.svg" alt="" width="118" height="14">
+            <div class="ph-ok" aria-hidden="true"><i class="ok-bg"></i><i class="ok-glow"></i><i class="ok-ring"></i><i class="ok-green"></i><svg class="ok-tick" viewBox="0 0 12 12"><path d="M2.5 6.3l2.4 2.4 4.6-5"/></svg></div>
+            <img class="ph-bar" src="../../public/img/upi/statusbar.svg" alt="" width="362" height="40">
+          </div>
+        </div>
+          <div>
+            <h3>Airtel_UPI_Green_Fill_To_Tick.json</h3>
+            <dl>
+              <div><dt>Canvas</dt><dd>540 &times; 960 &middot; 9:16 &middot; transparent</dd></div>
+              <div><dt>Length</dt><dd>116 frames @ 60 fps</dd></div>
+              <div><dt>Size</dt><dd>5 KB</dd></div>
+              <div><dt>Layers</dt><dd>5 shape layers + 1 null</dd></div>
+            </dl>
+            <ul class="marks" aria-label="Markers"><li>FLOOD</li><li>FULL_GREEN</li><li>CONTRACT</li><li>TICK</li><li>HOLD</li></ul>
+          </div>
+        </article>
+      </div>
+      <div class="duo">
+        <div class="panel panel--night" data-r>
+          <p class="cap">Compatibility audit &middot; pass</p>
+          <ul class="pills pills--check">
+            <li>No expressions</li><li>No masks or mattes</li><li>No effects or blur</li><li>No 3D layers</li><li>No images or text</li><li>Nonzero fills only</li><li>Linear gradients, no alpha stops</li><li>Path &rarr; trim &rarr; stroke order</li><li>No zero scales</li><li>Seam-checked loop</li><li>lottie-web</li><li>rlottie</li>
+          </ul>
+        </div>
+        <div class="panel" data-r style="--d:.06s">
+          <p class="cap">Rules for the build</p>
+          <ol class="dev">
+            <li>Play 0 &rarr; 80, then loop 21 &rarr; 80.</li>
+            <li>On response, start the tick file right away. Stop progress at FULL_GREEN.</li>
+            <li>Drive the photo pulse from Lottie frame events, never a separate timer.</li>
+            <li>Keep playback at 1&times;. Slowing it down kills the speed lines.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · Reflection -->
+  <section class="sec sec--night" aria-labelledby="h-reflect">
+    <div class="wrap">
+      <div class="head">
+        <p class="kick" data-r><b>11</b>Reflection</p>
+        <h2 class="h2" id="h-reflect" data-r style="--d:.06s">What this taught me.</h2>
+      </div>
+      <ol class="learn">
+        <li data-r><span class="n">01</span><h3>A principle beats taste.</h3><p>Twelve ideas, one test. Reviews stopped being &ldquo;I like it&rdquo; and became &ldquo;does it stall?&rdquo;</p></li>
+        <li data-r style="--d:.06s"><span class="n">02</span><h3>Speed is kept frame by frame.</h3><p>No stall at 2 s, no freeze on frame 0, no wait for a loop to end. Each needed its own fix.</p></li>
+        <li data-r style="--d:.12s"><span class="n">03</span><h3>Design for the runtime.</h3><p>Lottie&rsquo;s limits shaped the craft: a faux-3D coin, an outward-only pulse, a loop that divides cleanly.</p></li>
+      </ol>
+      <div class="pills-wrap" data-r>
+        <p class="cap">What I&rsquo;d measure once it ships</p>
+        <ul class="pills">
+          <li>Back-presses and retries during payment</li><li>Support tickets for &ldquo;money debited, not confirmed&rdquo;</li><li>p50 / p90 latency vs. loops played</li><li>Repeat UPI usage</li>
+        </ul>
+      </div>
+      <nav class="out" aria-label="More work">
+        <a href="../../#sx-work"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M17.2 5H1.8M6.3 1.1 1.8 5l4.5 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All work</a>
+        <a href="../../work/hitman-cricket/"><span>Next</span>Hitman Cricket<svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </nav>
+    </div>
+  </section>
+
+</main>
+
+<script src="../../assets/vendor/lottie_light.min.js" defer></script>
+<script src="../../assets/js/upi.js?v=20261208b" defer></script>
+</body>
+</html>
