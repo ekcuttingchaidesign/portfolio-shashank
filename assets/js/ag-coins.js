@@ -54,12 +54,15 @@
     await Promise.all(jobs);
   }
 
-  /* run once when the demo scrolls into view */
-  function onSeen(el, fn) {
-    if (!('IntersectionObserver' in window)) return fn();
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); fn(); } }), { threshold: .45 });
-    io.observe(el);
+  /* the demos play on their own, in a loop, and only while they are on screen.
+     gate(el) returns a function; awaiting it waits until el is visible. */
+  function gate(el) {
+    if (!('IntersectionObserver' in window)) return () => Promise.resolve();
+    let vis = false, waiting = [];
+    new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis) { waiting.forEach(r => r()); waiting = []; } }), { threshold: .35 }).observe(el);
+    return () => vis ? Promise.resolve() : new Promise(r => waiting.push(r));
   }
+  const press = async b => { b.classList.add('press'); await wait(170); b.classList.remove('press'); };
 
   /* ---------- 1. home: coins fall, stack, then go into the pill ----------
      Follows the coin collection I built for Airtel coins in the Airtel Thanks app:
@@ -68,7 +71,7 @@
   document.querySelectorAll('[data-agc="home"]').forEach(root => {
     const stage = root.querySelector('.agc-ph'), veil = root.querySelector('.agc-veil'), reward = root.querySelector('.agc-reward');
     const stackEl = root.querySelector('.agc-stack'), fx = root.querySelector('.agc-fx'), top = root.querySelector('.agc-top');
-    const pill = root.querySelector('.agc-pill'), count = pill.querySelector('b'), tag = root.querySelector('.agc-claimtag'), again = root.querySelector('[data-again]');
+    const pill = root.querySelector('.agc-pill'), count = pill.querySelector('b'), tag = root.querySelector('.agc-claimtag'), seen = gate(root);
     const N = 16, WIN = 100, BOTTOM = 500, STEP = 6.7, COIN_H = 72;
     const FALL_GAP = 45, FALL = 480, OUT_GAP = 40, OUT = 560;
     const rand = (a, b) => a + Math.random() * (b - a);
@@ -162,8 +165,8 @@
     }
     function play() {
       if (busy) return;
-      reset(); busy = true; again.disabled = true;
-      if (calm) { count.textContent = WIN; tag.hidden = true; busy = false; again.disabled = false; return; }
+      reset(); busy = true;
+      if (calm) { count.textContent = WIN; tag.hidden = true; return; }
       at(450, () => { veil.classList.add('on'); reward.classList.add('glow'); });
       const fall = 700, fallEnd = fall + (N - 1) * FALL_GAP + FALL;
       at(fall, collect);
@@ -174,10 +177,9 @@
       at(out + 260, () => reward.classList.remove('glow'));
       at(outEnd + 50, () => { count.textContent = WIN; tag.hidden = true; veil.classList.remove('on'); reward.classList.remove('show'); });
       at(outEnd + 420, () => top.classList.remove('lift'));
-      at(outEnd + 640, () => { busy = false; again.disabled = false; });
+      at(outEnd + 2400, async () => { busy = false; await seen(); play(); });   // hold on the result, then play again
     }
-    again.addEventListener('click', play);
-    onSeen(root, play);
+    seen().then(play);
   });
 
   /* ---------- 2. earn: claim bar and watch goals ---------- */
@@ -186,26 +188,26 @@
     const bar = root.querySelector('.agc-claim'), fill = bar.querySelector('.agc-fill'), day = bar.querySelector('.agc-day');
     const claim = root.querySelector('[data-claim]'), claimNote = root.querySelector('.agc-claim-note');
     const goals = root.querySelector('.agc-goals'), gfill = goals.querySelector('.agc-gfill'), stops = [...goals.querySelectorAll('.agc-stop')];
-    const go = root.querySelector('[data-go]'), mins = root.querySelector('.agc-mins'), reset = root.querySelector('[data-reset]');
-    let balance = 10000, running = false;
+    const go = root.querySelector('[data-go]'), mins = root.querySelector('.agc-mins'), seen = gate(root);
+    let balance = 10000;
     const add = async (from, n) => { const was = balance; balance += n; await fly(stage, from, balBox, Math.min(8, Math.max(3, n / 25))); await tick(bal, was, balance, 400); };
 
     function start() {
-      balance = 10000; bal.textContent = fmt(balance); running = false;
+      balance = 10000; bal.textContent = fmt(balance);
       bar.classList.remove('done'); fill.style.width = '0%'; day.textContent = 'Day 1';
       claim.disabled = true; claim.textContent = 'Claim'; claimNote.textContent = 'Claim coins for 30 days continuously.';
       gfill.style.width = '0%'; stops.forEach(s => s.classList.remove('hit')); go.disabled = false; go.textContent = 'Go'; mins.textContent = 'Watched 0 mins today';
       requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = '100%'; }));
-      setTimeout(() => { claim.disabled = false; }, calm ? 0 : 1300);
     }
-    claim.addEventListener('click', async () => {
+    async function doClaim() {
+      claim.disabled = false; await press(claim);
       claim.disabled = true; claim.textContent = 'Claimed';
       await add(bar.querySelector('.agc-prize'), 100);
       bar.classList.add('done'); fill.style.width = '0%'; day.textContent = 'Day 2';
       claimNote.textContent = 'Day 1 claimed. Come back tomorrow for Day 2.';
-    });
-    go.addEventListener('click', async () => {
-      if (running) return; running = true; go.disabled = true; go.textContent = 'Watching';
+    }
+    async function doGo() {
+      await press(go); go.disabled = true; go.textContent = 'Watching';
       const marks = [{ m: 10, at: 17, c: 50 }, { m: 30, at: 50, c: 100 }, { m: 60, at: 100, c: 200 }];
       let m = 0;
       for (let k = 0; k < marks.length; k++) {
@@ -218,9 +220,15 @@
         await add(stops[k], g.c);
       }
       go.textContent = 'Done';
-    });
-    reset.addEventListener('click', start);
-    onSeen(root, start);
+    }
+    (async () => {
+      do {
+        await seen(); start();
+        await wait(1700); await doClaim();
+        await wait(900); await doGo();
+        await wait(2600);
+      } while (!calm);
+    })();
   });
 
   /* ---------- 3. redeem: the slot machine ---------- */
@@ -229,7 +237,7 @@
     const stage = root.querySelector('.agc-ph'), bal = root.querySelector('.agc-sbal b'), balBox = root.querySelector('.agc-sbal');
     const reels = [...root.querySelectorAll('.agc-reel')], hint = root.querySelector('.agc-hint');
     const btn = root.querySelector('[data-spin]'), left = root.querySelector('.agc-left'), win = root.querySelector('.agc-win');
-    const msg = root.querySelector('.agc-msg'), reset = root.querySelector('[data-reset]');
+    const msg = root.querySelector('.agc-msg'), seen = gate(root);
     const img = n => n ? `<span><img src="${base}i-${n}.png" alt="" width="40" height="40"></span>` : '<span></span>';
     const LOOPS = 4;                            // three rows show at a time
     // what each spin lands on, in order: two coin wins, then the jackpot
@@ -255,7 +263,7 @@
     function state() {
       left.textContent = `${spins} Spins Left`; left.classList.toggle('none', spins === 0);
       const out = spins === 0, poor = balance < 1000;
-      btn.disabled = busy || out || poor; btn.classList.toggle('off', out || poor);
+      btn.classList.toggle('off', out || poor);
       msg.hidden = !(out || poor) || busy;
       if (out) msg.innerHTML = '<b>You got no spins left</b>Come back tomorrow to spin or check out other prizes.';
       else if (poor) msg.innerHTML = '<b>Insufficient coins to spin</b>Go to earn section to earn coins.';
@@ -263,8 +271,8 @@
     }
     function start() { balance = 10000; spins = 10; turn = 0; busy = false; bal.textContent = fmt(balance); win.className = 'agc-win'; rest(); state(); }
 
-    btn.addEventListener('click', async () => {
-      if (busy || spins === 0 || balance < 1000) return;
+    async function spin() {
+      await press(btn);
       busy = true; state(); hint.hidden = true; win.className = 'agc-win';
       const plan = turn < PLAN.length ? PLAN[turn] : AFTER[(turn - PLAN.length) % AFTER.length]; turn++;
       const was = balance; balance -= 1000; spins -= 1; tick(bal, was, balance, 350); left.textContent = `${spins} Spins Left`;
@@ -293,8 +301,15 @@
       }
       win.className = 'agc-win';
       busy = false; state();
-    });
-    reset.addEventListener('click', start);
+    }
     start();
+    (async () => {
+      do {
+        await seen(); start();
+        await wait(1400);
+        for (let k = 0; k < PLAN.length; k++) { await seen(); await spin(); await wait(800); }
+        await wait(1200);
+      } while (!calm);
+    })();
   });
 })();

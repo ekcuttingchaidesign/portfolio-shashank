@@ -14,7 +14,7 @@
 <link rel="preload" as="font" type="font/woff2" href="../../../assets/fonts/Satoshi-Light.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../../../assets/fonts/Satoshi-Black.woff2" crossorigin>
 <link rel="stylesheet" href="../../../assets/css/case.css?v=20261030h">
-<link rel="stylesheet" href="../../../assets/css/airtel-gaming.css?v=20261209f">
+<link rel="stylesheet" href="../../../assets/css/airtel-gaming.css?v=20261209g">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="ag">
@@ -35,7 +35,7 @@
   <div class="wrap">
     <div>
       <p class="label" data-r><a class="link" href="../">Airtel Gaming</a> · <b>Case study 02</b></p>
-      <h1 class="hl ags-h1" data-r style="--d:.06s">Currency and <b>gamification</b></h1>
+      <h1 class="hl ags-h1" data-r style="--d:.06s"><span class="nw">Currency and</span> <b>gamification</b></h1>
       <p class="lede" data-r style="--d:.12s">How coins were added to the app: how users earn them, and how they spend them on rewards.</p>
     </div>
     <div class="agc-rig" data-r style="--d:.1s">
@@ -59,7 +59,7 @@
           <p>Airtel Gaming was a live game-streaming app for mobile gamers in India. People could watch live streams of popular games, and anyone could stream their own gameplay.</p>
           <p>Coins were designed to increase engagement and views. The design has two parts. <b>Earn</b> is how users get coins. <b>Redeem</b> is how they spend coins to win rewards.</p>
           <p>Only Earn went live. Redeem was still in development in January 2023, and the app was shut down that same month.</p>
-          <p>Some of the original screens had motion, like coins collecting into the balance and the slot machine spinning. I do not have those motion files any more, so I rebuilt the interactions for this page. You can try them below.</p>
+          <p>Some of the original screens had motion, like coins collecting into the balance and the slot machine spinning. I do not have those motion files any more, so I rebuilt the interactions for this page. They play on their own below.</p>
         </div>
         <dl class="ags-meta" data-r style="--d:.06s">
           <div><dt>Role</dt><dd>Product designer</dd></div>
@@ -157,7 +157,7 @@
                 <div class="agc-fx"></div>
               </div>
             </div>
-            <p class="agc-note">Rebuilt for this page, in the style of the Airtel Thanks version. <button class="btn" type="button" data-again>Play again</button></p>
+            <p class="agc-note">Rebuilt for this page, in the style of the Airtel Thanks version.</p>
           </div>
         </div>
       </article>
@@ -185,7 +185,7 @@
                 <p class="agc-claim-note">Claim coins for 30 days continuously.</p>
                 <div class="agc-line">
                   <div class="agc-claim"><span class="agc-fill"></span><span class="agc-day">Day 1</span><span class="agc-prize"><i class="agc-c"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#agc-coin"/></svg></i>100</span></div>
-                  <button class="agc-b" type="button" data-claim disabled>Claim</button>
+                  <button class="agc-b" type="button" data-claim disabled tabindex="-1">Claim</button>
                 </div>
                 <h5>Daily Watch Goals</h5>
                 <p class="agc-mins">Watched 0 mins today</p>
@@ -196,11 +196,11 @@
                     <span class="agc-stop">30 mins<b><i class="agc-c"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#agc-coin"/></svg></i> 100</b></span>
                     <span class="agc-stop">60 mins<b><i class="agc-c"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#agc-coin"/></svg></i> 200</b></span>
                   </div>
-                  <button class="agc-b" type="button" data-go>Go</button>
+                  <button class="agc-b" type="button" data-go tabindex="-1">Go</button>
                 </div>
               </div>
             </div>
-            <p class="agc-note">Tap Claim, then tap Go. <button class="btn" type="button" data-reset>Reset</button></p>
+            <p class="agc-note">Plays on its own: the daily claim, then the watch goals.</p>
           </div>
           <div class="ags-row">
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/earn.webp" alt="Earn tab: balance, Daily Claim, Daily Watch Goals, and two more rows that are disabled" width="360" height="800" loading="lazy"><figcaption><b>The Earn screen</b>Watch Ads and Play &amp; Earn are in the design in a disabled state.</figcaption></figure>
@@ -255,12 +255,12 @@
                   <p class="agc-hint"><span>Get</span><span>for Jackpot</span></p>
                   <p class="agc-msg" hidden></p>
                 </div>
-                <button class="agc-spin" type="button" data-spin aria-label="Spin"><svg viewBox="0 0 276 111" aria-hidden="true"><path class="t" d="M4 97v3q0 10.5 12 10.5h244q12 0 12-10.5v-3"/><path class="s" d="M4 62h268v6q0 6-5 12l-5 8q-5 7-14 7H28q-9 0-14-7l-5-8q-5-6-5-12z"/><g class="f"><path d="M38 0h200q14 0 18 12l15 45q6 23-13 23H18q-19 0-13-23l15-45Q24 0 38 0z"/><text x="138" y="50" class="sh">Spin</text><text x="136" y="48">Spin</text></g></svg></button>
+                <button class="agc-spin" type="button" data-spin aria-label="Spin" tabindex="-1"><svg viewBox="0 0 276 111" aria-hidden="true"><path class="t" d="M4 97v3q0 10.5 12 10.5h244q12 0 12-10.5v-3"/><path class="s" d="M10 72h256q0 5-3 9l-4 7q-5 7-14 7H31q-9 0-14-7l-4-7q-3-4-3-9z"/><g class="f"><path d="M38 0h200q14 0 18 12l15 45q6 23-13 23H18q-19 0-13-23l15-45Q24 0 38 0z"/><text x="138" y="50" class="sh">Spin</text><text x="136" y="48">Spin</text></g></svg></button>
                 <p class="agc-info"><span class="agc-left">10 Spins Left</span><span><i class="agc-c"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#agc-coin"/></svg></i> 1000 Per Spin</span></p>
                 <div class="agc-win" aria-live="polite"></div>
               </div>
             </div>
-            <p class="agc-note">Tap Spin. The fourth spin is the jackpot. <button class="btn" type="button" data-reset>Reset</button></p>
+            <p class="agc-note">Plays on its own. The fourth spin is the jackpot.</p>
           </div>
           <div class="ags-row">
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/slot-dialog.webp" alt="How to Play and Win sheet over the slot machine" width="360" height="800" loading="lazy"><figcaption><b>How to play</b>The rules, one tap away.</figcaption></figure>
@@ -270,7 +270,6 @@
           <div class="ags-row">
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/slot-0spins.webp" alt="Slot machine with the message You got no spins left" width="360" height="800" loading="lazy"><figcaption><b>No spins left</b>Come back tomorrow, or try another prize.</figcaption></figure>
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/slot-insufficient.webp" alt="Slot machine with the message Insufficient coins to spin and an Earn Coins button" width="360" height="800" loading="lazy"><figcaption><b>Not enough coins</b>A button takes the user to Earn.</figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/e-slot-error-click.webp" alt="Slot machine with an Unable to spin error" width="360" height="800" loading="lazy"><figcaption><b>Spin failed</b></figcaption></figure>
           </div>
         </div>
       </article>
@@ -295,22 +294,6 @@
         </div>
       </article>
 
-      <article class="ags-dec">
-        <div class="ags-dec-h" data-r>
-          <p class="ag-n">06 · Edge cases</p>
-          <h3>Empty and error states</h3>
-          <p>A new user has no rewards and no transactions. These screens say so in plain words instead of showing a blank page.</p>
-          <p>Coins feel like money to the user. So when a spin or a redeem fails, the screen says clearly that it did not go through.</p>
-        </div>
-        <div class="ags-dec-v" data-r style="--d:.06s">
-          <div class="ags-row">
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/my-rewards-empty.webp" alt="My Rewards with the message You got no rewards" width="360" height="800" loading="lazy"><figcaption><b>No rewards yet</b></figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/transactions-empty.webp" alt="Transactions with the message No detail to show" width="360" height="800" loading="lazy"><figcaption><b>No transactions yet</b></figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/e-redeem-error.webp" alt="Redeem tab with a Something is not right error" width="360" height="800" loading="lazy"><figcaption><b>Something went wrong</b></figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/coins/e-no-internet.webp" alt="No internet screen" width="360" height="800" loading="lazy"><figcaption><b>No internet</b></figcaption></figure>
-          </div>
-        </div>
-      </article>
     </div>
   </section>
 
@@ -351,7 +334,7 @@
   </div>
 </footer>
 
-<script src="../../../assets/js/ag-coins.js?v=20261209f" defer></script>
+<script src="../../../assets/js/ag-coins.js?v=20261209g" defer></script>
 <script>
 (() => {
   const els = document.querySelectorAll('[data-r]');
