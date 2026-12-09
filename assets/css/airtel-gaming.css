@@ -2,7 +2,7 @@
 
    Loaded after case.css. The page keeps the site's skeleton (nav, type scale,
    reveal) and swaps its skin for the app's own: the near-black ground the app
-   sat on, its lime, the purple it used for tags, its squared white button and
+   sat on, its lime, the purple it used for tags and
    the pixel dither that ran across the top of every screen. Colours are
    sampled from the shipped screens. */
 
@@ -27,19 +27,14 @@
 .ag .nav .me { box-shadow: 0 0 0 2px rgba(196,240,77,.6); }
 .ag .link { border-bottom-color: rgba(196,240,77,.5); }
 
-/* The app's button: white falling to grey, barely rounded. */
-.ag .btn {
-  border-radius: 4px; border: 0; color: #0A0A0A; letter-spacing: .12em;
-  background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 100%);
-  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 10px 30px rgba(0,0,0,.4);
-}
-.ag .btn:hover { background: linear-gradient(180deg, #FFFFFF 0%, #E6E6E6 100%); }
+/* Buttons keep the site's own shape; only the hover tint follows the lime. */
+.ag .btn:hover { border-color: var(--ag-lime); background: rgba(196,240,77,.12); }
 
 /* ---------- the pixel dither ----------
    One tile of scattered lime squares, thinning out downward, repeated across:
    the top edge breaks up the way the app's header did. */
 .ag-dither {
-  position: absolute; inset: 0 0 auto 0; height: 160px; z-index: -1; pointer-events: none; opacity: var(--do, .55);
+  position: absolute; inset: 0 0 auto 0; height: 160px; z-index: -1; pointer-events: none; opacity: var(--do, .32);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Crect x='0' y='0' width='16' height='16' fill='%234E6B1C' opacity='0.4'/%3E%3Crect x='32' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.25'/%3E%3Crect x='48' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='64' y='0' width='16' height='16' fill='%238CB93A' opacity='0.8'/%3E%3Crect x='80' y='0' width='16' height='16' fill='%238CB93A' opacity='0.8'/%3E%3Crect x='112' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='128' y='0' width='16' height='16' fill='%238CB93A' opacity='0.8'/%3E%3Crect x='160' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.4'/%3E%3Crect x='176' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.25'/%3E%3Crect x='192' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='208' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.4'/%3E%3Crect x='224' y='0' width='16' height='16' fill='%238CB93A' opacity='0.25'/%3E%3Crect x='240' y='0' width='16' height='16' fill='%234E6B1C' opacity='0.8'/%3E%3Crect x='272' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.8'/%3E%3Crect x='288' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='304' y='0' width='16' height='16' fill='%234E6B1C' opacity='0.55'/%3E%3Crect x='32' y='16' width='16' height='16' fill='%238CB93A' opacity='0.23'/%3E%3Crect x='48' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.37'/%3E%3Crect x='64' y='16' width='16' height='16' fill='%234E6B1C' opacity='0.74'/%3E%3Crect x='80' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.23'/%3E%3Crect x='96' y='16' width='16' height='16' fill='%234E6B1C' opacity='0.51'/%3E%3Crect x='128' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.23'/%3E%3Crect x='144' y='16' width='16' height='16' fill='%238CB93A' opacity='0.23'/%3E%3Crect x='176' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.74'/%3E%3Crect x='224' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.74'/%3E%3Crect x='240' y='16' width='16' height='16' fill='%234E6B1C' opacity='0.23'/%3E%3Crect x='256' y='16' width='16' height='16' fill='%238CB93A' opacity='0.51'/%3E%3Crect x='288' y='16' width='16' height='16' fill='%238CB93A' opacity='0.74'/%3E%3Crect x='304' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.74'/%3E%3Crect x='48' y='32' width='16' height='16' fill='%23C4F04D' opacity='0.69'/%3E%3Crect x='80' y='32' width='16' height='16' fill='%238CB93A' opacity='0.34'/%3E%3Crect x='96' y='32' width='16' height='16' fill='%238CB93A' opacity='0.34'/%3E%3Crect x='128' y='32' width='16' height='16' fill='%23C4F04D' opacity='0.34'/%3E%3Crect x='144' y='32' width='16' height='16' fill='%234E6B1C' opacity='0.34'/%3E%3Crect x='192' y='32' width='16' height='16' fill='%238CB93A' opacity='0.34'/%3E%3Crect x='288' y='32' width='16' height='16' fill='%238CB93A' opacity='0.69'/%3E%3Crect x='16' y='48' width='16' height='16' fill='%234E6B1C' opacity='0.32'/%3E%3Crect x='32' y='48' width='16' height='16' fill='%238CB93A' opacity='0.43'/%3E%3Crect x='48' y='48' width='16' height='16' fill='%238CB93A' opacity='0.32'/%3E%3Crect x='96' y='48' width='16' height='16' fill='%234E6B1C' opacity='0.32'/%3E%3Crect x='112' y='48' width='16' height='16' fill='%23C4F04D' opacity='0.43'/%3E%3Crect x='160' y='48' width='16' height='16' fill='%234E6B1C' opacity='0.63'/%3E%3Crect x='192' y='48' width='16' height='16' fill='%238CB93A' opacity='0.32'/%3E%3Crect x='288' y='48' width='16' height='16' fill='%238CB93A' opacity='0.43'/%3E%3Crect x='64' y='64' width='16' height='16' fill='%23C4F04D' opacity='0.4'/%3E%3Crect x='112' y='64' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='176' y='64' width='16' height='16' fill='%234E6B1C' opacity='0.29'/%3E%3Crect x='208' y='64' width='16' height='16' fill='%23C4F04D' opacity='0.58'/%3E%3Crect x='288' y='64' width='16' height='16' fill='%234E6B1C' opacity='0.4'/%3E%3Crect x='48' y='80' width='16' height='16' fill='%238CB93A' opacity='0.16'/%3E%3Crect x='144' y='80' width='16' height='16' fill='%238CB93A' opacity='0.36'/%3E%3Crect x='176' y='80' width='16' height='16' fill='%238CB93A' opacity='0.52'/%3E%3Crect x='208' y='80' width='16' height='16' fill='%238CB93A' opacity='0.36'/%3E%3Crect x='16' y='96' width='16' height='16' fill='%234E6B1C' opacity='0.23'/%3E%3Crect x='144' y='96' width='16' height='16' fill='%238CB93A' opacity='0.15'/%3E%3Crect x='208' y='112' width='16' height='16' fill='%238CB93A' opacity='0.41'/%3E%3Crect x='128' y='128' width='16' height='16' fill='%234E6B1C' opacity='0.11'/%3E%3C/svg%3E") 0 0 / 320px 160px repeat-x;
 }
 
@@ -81,7 +76,7 @@
 @media (prefers-reduced-motion: reduce) { .ag-chip.now::before { animation: none; } }
 
 /* 01 — streaming: the app's own dark, the game on a phone held sideways */
-.ag-stream { --do: .4; }
+.ag-stream { --do: .26; }
 .ag-stream .ag-land {
   position: relative; margin: clamp(28px, 4vw, 48px) calc(clamp(22px, 2.4vw, 32px) * -1) 0 clamp(40px, 9%, 120px); align-self: end;
   aspect-ratio: 800 / 360; border-radius: 18px 0 0 18px; overflow: hidden; background: #000;
