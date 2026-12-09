@@ -1,0 +1,126 @@
+/* /work/airtel-gaming/ — the overview and, later, its case studies.
+
+   Loaded after case.css. The page keeps the site's skeleton (nav, type scale,
+   reveal) and swaps its skin for the app's own: the near-black ground the app
+   sat on, its lime, the purple it used for tags, its squared white button and
+   the pixel dither that ran across the top of every screen. Colours are
+   sampled from the shipped screens. */
+
+.ag {
+  --ag-ground:  #121211;
+  --ag-surface: #1D1E1C;
+  --ag-raise:   #323532;
+  --ag-line:    rgba(255,255,255,.09);
+  --ag-lime:    #C4F04D;
+  --ag-green:   #8CB93A;          /* toggles, the selected chip */
+  --ag-purple:  #7A4DF3;          /* Recommended, Trending */
+  --ag-live:    #E5383B;
+  --ag-r:       14px;             /* the app is squarer than the site */
+
+  /* the site's accent, pointed at the app's */
+  --sx-key: var(--ag-lime);
+  --sx-key-2: var(--ag-lime);
+  --sx-wall: var(--ag-ground);
+  background: var(--ag-ground);
+}
+.ag ::selection { background: var(--ag-lime); color: #0A0A0A; }
+.ag .nav .me { box-shadow: 0 0 0 2px rgba(196,240,77,.6); }
+.ag .link { border-bottom-color: rgba(196,240,77,.5); }
+
+/* The app's button: white falling to grey, barely rounded. */
+.ag .btn {
+  border-radius: 4px; border: 0; color: #0A0A0A; letter-spacing: .12em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 10px 30px rgba(0,0,0,.4);
+}
+.ag .btn:hover { background: linear-gradient(180deg, #FFFFFF 0%, #E6E6E6 100%); }
+
+/* ---------- the pixel dither ----------
+   One tile of scattered lime squares, thinning out downward, repeated across:
+   the top edge breaks up the way the app's header did. */
+.ag-dither {
+  position: absolute; inset: 0 0 auto 0; height: 160px; z-index: -1; pointer-events: none; opacity: var(--do, .55);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Crect x='0' y='0' width='16' height='16' fill='%234E6B1C' opacity='0.4'/%3E%3Crect x='32' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.25'/%3E%3Crect x='48' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='64' y='0' width='16' height='16' fill='%238CB93A' opacity='0.8'/%3E%3Crect x='80' y='0' width='16' height='16' fill='%238CB93A' opacity='0.8'/%3E%3Crect x='112' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='128' y='0' width='16' height='16' fill='%238CB93A' opacity='0.8'/%3E%3Crect x='160' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.4'/%3E%3Crect x='176' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.25'/%3E%3Crect x='192' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='208' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.4'/%3E%3Crect x='224' y='0' width='16' height='16' fill='%238CB93A' opacity='0.25'/%3E%3Crect x='240' y='0' width='16' height='16' fill='%234E6B1C' opacity='0.8'/%3E%3Crect x='272' y='0' width='16' height='16' fill='%23C4F04D' opacity='0.8'/%3E%3Crect x='288' y='0' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='304' y='0' width='16' height='16' fill='%234E6B1C' opacity='0.55'/%3E%3Crect x='32' y='16' width='16' height='16' fill='%238CB93A' opacity='0.23'/%3E%3Crect x='48' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.37'/%3E%3Crect x='64' y='16' width='16' height='16' fill='%234E6B1C' opacity='0.74'/%3E%3Crect x='80' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.23'/%3E%3Crect x='96' y='16' width='16' height='16' fill='%234E6B1C' opacity='0.51'/%3E%3Crect x='128' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.23'/%3E%3Crect x='144' y='16' width='16' height='16' fill='%238CB93A' opacity='0.23'/%3E%3Crect x='176' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.74'/%3E%3Crect x='224' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.74'/%3E%3Crect x='240' y='16' width='16' height='16' fill='%234E6B1C' opacity='0.23'/%3E%3Crect x='256' y='16' width='16' height='16' fill='%238CB93A' opacity='0.51'/%3E%3Crect x='288' y='16' width='16' height='16' fill='%238CB93A' opacity='0.74'/%3E%3Crect x='304' y='16' width='16' height='16' fill='%23C4F04D' opacity='0.74'/%3E%3Crect x='48' y='32' width='16' height='16' fill='%23C4F04D' opacity='0.69'/%3E%3Crect x='80' y='32' width='16' height='16' fill='%238CB93A' opacity='0.34'/%3E%3Crect x='96' y='32' width='16' height='16' fill='%238CB93A' opacity='0.34'/%3E%3Crect x='128' y='32' width='16' height='16' fill='%23C4F04D' opacity='0.34'/%3E%3Crect x='144' y='32' width='16' height='16' fill='%234E6B1C' opacity='0.34'/%3E%3Crect x='192' y='32' width='16' height='16' fill='%238CB93A' opacity='0.34'/%3E%3Crect x='288' y='32' width='16' height='16' fill='%238CB93A' opacity='0.69'/%3E%3Crect x='16' y='48' width='16' height='16' fill='%234E6B1C' opacity='0.32'/%3E%3Crect x='32' y='48' width='16' height='16' fill='%238CB93A' opacity='0.43'/%3E%3Crect x='48' y='48' width='16' height='16' fill='%238CB93A' opacity='0.32'/%3E%3Crect x='96' y='48' width='16' height='16' fill='%234E6B1C' opacity='0.32'/%3E%3Crect x='112' y='48' width='16' height='16' fill='%23C4F04D' opacity='0.43'/%3E%3Crect x='160' y='48' width='16' height='16' fill='%234E6B1C' opacity='0.63'/%3E%3Crect x='192' y='48' width='16' height='16' fill='%238CB93A' opacity='0.32'/%3E%3Crect x='288' y='48' width='16' height='16' fill='%238CB93A' opacity='0.43'/%3E%3Crect x='64' y='64' width='16' height='16' fill='%23C4F04D' opacity='0.4'/%3E%3Crect x='112' y='64' width='16' height='16' fill='%238CB93A' opacity='0.4'/%3E%3Crect x='176' y='64' width='16' height='16' fill='%234E6B1C' opacity='0.29'/%3E%3Crect x='208' y='64' width='16' height='16' fill='%23C4F04D' opacity='0.58'/%3E%3Crect x='288' y='64' width='16' height='16' fill='%234E6B1C' opacity='0.4'/%3E%3Crect x='48' y='80' width='16' height='16' fill='%238CB93A' opacity='0.16'/%3E%3Crect x='144' y='80' width='16' height='16' fill='%238CB93A' opacity='0.36'/%3E%3Crect x='176' y='80' width='16' height='16' fill='%238CB93A' opacity='0.52'/%3E%3Crect x='208' y='80' width='16' height='16' fill='%238CB93A' opacity='0.36'/%3E%3Crect x='16' y='96' width='16' height='16' fill='%234E6B1C' opacity='0.23'/%3E%3Crect x='144' y='96' width='16' height='16' fill='%238CB93A' opacity='0.15'/%3E%3Crect x='208' y='112' width='16' height='16' fill='%238CB93A' opacity='0.41'/%3E%3Crect x='128' y='128' width='16' height='16' fill='%234E6B1C' opacity='0.11'/%3E%3C/svg%3E") 0 0 / 320px 160px repeat-x;
+}
+
+/* ---------- hero ---------- */
+.ag .hh::before { background: none; filter: none; transform: none; inset: 0; }
+.ag .hh::after {
+  background:
+    radial-gradient(48% 56% at 74% 52%, rgba(196,240,77,.16), transparent 70%),
+    linear-gradient(180deg, transparent 62%, var(--ag-ground) 100%);
+}
+.ag .hh .label b { color: var(--ag-lime); font-weight: 500; }
+.ag .ph { --r-phone: 22px; }
+.ag-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; padding: 0; list-style: none; }
+.ag-facts li {
+  padding: .55em .9em; border-radius: 4px; background: var(--ag-surface); border: 1px solid var(--ag-line);
+  font-size: var(--t-small); font-weight: 500; letter-spacing: .04em; color: var(--sx-ink-2);
+}
+.ag-facts li b { color: var(--sx-ink); font-weight: 700; }
+
+/* ---------- the bento ---------- */
+.ag-bento { display: grid; gap: 16px; }
+.ag-card {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: start;
+  min-height: 420px; padding: clamp(22px, 2.4vw, 32px); border-radius: var(--ag-r);
+  background: var(--bg, var(--ag-surface)); color: var(--ink, var(--sx-ink)); text-decoration: none;
+  border: 1px solid var(--ag-line);
+}
+.ag-card h3 { margin-top: 14px; max-width: 12em; font-weight: 900; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1; letter-spacing: -.025em; }
+.ag-card p { margin-top: 12px; max-width: 26rem; font-size: clamp(.95rem, 1.1vw, 1.0625rem); line-height: 1.45; font-weight: 500; color: color-mix(in srgb, var(--ink, var(--sx-ink)) 76%, transparent); }
+.ag-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ag-n { font-size: var(--t-small); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--ink, var(--sx-ink)) 62%, transparent); }
+.ag-chip {
+  display: inline-flex; align-items: center; gap: .5em; padding: .5em .8em; border-radius: 4px;
+  font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  background: var(--chip, rgba(255,255,255,.1)); color: var(--chip-ink, var(--sx-ink));
+}
+.ag-chip.now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ag-live); animation: ag-pulse 1.6s ease-in-out infinite; }
+@keyframes ag-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ag-chip.now::before { animation: none; } }
+
+/* 01 — streaming: the app's own dark, the game on a phone held sideways */
+.ag-stream { --do: .4; }
+.ag-stream .ag-land {
+  position: relative; margin: clamp(28px, 4vw, 48px) calc(clamp(22px, 2.4vw, 32px) * -1) 0 clamp(40px, 9%, 120px); align-self: end;
+  aspect-ratio: 800 / 360; border-radius: 18px 0 0 18px; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 0 0 7px #050505, 0 30px 80px rgba(0,0,0,.6);
+}
+.ag-stream .ag-land img { width: 100%; height: 100%; object-fit: cover; }
+.ag-stream .ag-port { position: absolute; left: clamp(22px, 2.4vw, 32px); bottom: -8%; width: clamp(104px, 17%, 168px); z-index: 1; rotate: -4deg; }
+
+/* 02 — currency: the lime, flat, with the coin drawn in pixels */
+.ag-coins { --bg: var(--ag-lime); --ink: #0C0F04; --chip: rgba(12,15,4,.12); --chip-ink: #0C0F04; border-color: transparent; }
+.ag-coin { position: absolute; z-index: -1; right: -18px; bottom: -22px; width: min(46%, 230px); image-rendering: pixelated; }
+
+/* 03 — home feed: the tag purple, the feed rising out of the floor */
+.ag-feed { --bg: #24135C; --chip: rgba(255,255,255,.14); border-color: transparent; }
+.ag-feed::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(70% 80% at 85% 100%, var(--ag-purple), transparent 70%); }
+.ag-feed .ph { position: absolute; z-index: -1; right: clamp(16px, 5%, 40px); top: 50%; width: min(34%, 180px); rotate: 6deg; }
+.ag-feed h3 { max-width: 8.5em; }
+
+.ag-coins, .ag-feed { min-height: 340px; }
+.ag-coins p, .ag-feed p { max-width: 13rem; }
+.ag-coins h3 { max-width: 8em; }
+
+@media (min-width: 900px) {
+  .ag-bento { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(300px, auto)); }
+  .ag-stream { grid-column: 1 / span 7; grid-row: 1 / span 2; }
+  .ag-coins  { grid-column: 8 / span 5; grid-row: 1; min-height: 0; }
+  .ag-feed   { grid-column: 8 / span 5; grid-row: 2; min-height: 0; }
+  .ag-bento .ticker { grid-column: 1 / -1; }
+}
+
+.ag .ticker { border-radius: var(--ag-r); background: var(--ag-surface); color: var(--sx-ink); border: 1px solid var(--ag-line); }
+.ag .ticker::before { background: linear-gradient(90deg, var(--ag-surface), transparent); }
+.ag .ticker::after { background: linear-gradient(-90deg, var(--ag-surface), transparent); }
+/* the separator is a pixel, not the site's spark */
+.ag .ticker li::after { width: 10px; height: 10px; -webkit-mask: none; mask: none; background: var(--ag-lime); }
+
+/* ---------- footer ---------- */
+.ag .foot { background: #0A0A0A; padding-bottom: clamp(64px, 8vw, 112px); }
+.ag .foot::before { background: none; filter: none; }
+.ag .foot::after { background: radial-gradient(50% 70% at 80% 100%, rgba(196,240,77,.14), transparent 70%); }
+.ag .foot-in { grid-template-columns: minmax(0, 1fr); }
+.ag .foot-in > div:first-child { padding-bottom: 0; }
