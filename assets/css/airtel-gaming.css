@@ -452,11 +452,12 @@ li:has(> .agc-ico) { position: relative; } li:has(> .agc-ico)::before { margin-b
 .ag .nw { white-space: nowrap; }
 .ag li, .ag figcaption { text-wrap: pretty; }
 .ag dd, .ags-flow p, .agc-loop p, .ags-goals p, .ags-out p { text-wrap: balance; }
-/* the way back: a pill in the top-left corner on wide screens, a round arrow at
-   the start of the nav on narrow ones. Both stay on screen while scrolling. */
-.ag-back { position: fixed; z-index: 60; left: clamp(16px, 2.4vw, 40px); top: calc(clamp(.9rem, 2.6vh, 1.8rem) + env(safe-area-inset-top, 0px)); display: none; align-items: center; gap: .7em; height: 3.7em; padding: 0 1.5em 0 1.1em; font-size: clamp(.75rem, .84vw, .83rem); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--sx-ink-2); border-radius: 200px; border: 1px solid rgba(255,255,255,.11); background: linear-gradient(rgba(255,255,255,.085), rgba(255,255,255,.02) 46%, rgba(255,255,255,.05)), rgba(16,16,15,.78); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); transition: color .3s var(--sx-ease), border-color .3s var(--sx-ease); }
-.ag-back:hover { color: var(--sx-ink); border-color: rgba(196,240,77,.5); }
-.ag-back svg, .nav .back svg { flex: none; width: 1.35em; height: 1.35em; transition: translate .3s var(--sx-ease); }
-.ag-back:hover svg { translate: -3px 0; }
-.nav .back { flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; margin-right: -.35rem; border-radius: 50%; background: rgba(255,255,255,.09); color: var(--sx-ink); }
-@media (min-width: 1100px) { .ag-back { display: inline-flex; } .nav .back { display: none; } }
+/* the way back: a round arrow that stays with the nav. On wide screens it sits
+   just left of the pill; on narrow ones, where there is no room, inside it. */
+.nav .back { flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; margin-right: -.35rem; border-radius: 50%; background: rgba(255,255,255,.09); color: var(--sx-ink); transition: border-color .3s var(--sx-ease); }
+.nav .back svg { width: 1.35em; height: 1.35em; transition: translate .3s var(--sx-ease); }
+.nav .back:hover svg { translate: -2px 0; }
+@media (min-width: 640px) {
+  .nav .back { position: absolute; right: calc(100% + 10px); top: -1px; bottom: -1px; width: auto; height: auto; aspect-ratio: 1; margin: 0; border: 1px solid rgba(255,255,255,.11); background: linear-gradient(rgba(255,255,255,.085), rgba(255,255,255,.02) 46%, rgba(255,255,255,.05)), rgba(16,16,15,.78); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); }
+  .nav .back:hover { border-color: rgba(196,240,77,.5); }
+}
