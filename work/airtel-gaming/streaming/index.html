@@ -14,7 +14,7 @@
 <link rel="preload" as="font" type="font/woff2" href="../../../assets/fonts/Satoshi-Light.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../../../assets/fonts/Satoshi-Black.woff2" crossorigin>
 <link rel="stylesheet" href="../../../assets/css/case.css?v=20261030h">
-<link rel="stylesheet" href="../../../assets/css/airtel-gaming.css?v=20261209c">
+<link rel="stylesheet" href="../../../assets/css/airtel-gaming.css?v=20261209d">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="ag">
@@ -35,11 +35,6 @@
       <p class="label" data-r><a class="link" href="../">Airtel Gaming</a> · <b>Case study 01</b></p>
       <h1 class="hl ags-h1" data-r style="--d:.06s">Designing the <b>streaming experience</b></h1>
       <p class="lede" data-r style="--d:.12s">How a streamer sets up a game stream on their phone, goes live, and controls the stream while playing.</p>
-      <ul class="ag-facts" data-r style="--d:.16s">
-        <li><b>Role</b> Product designer</li>
-        <li><b>Team</b> Me, a PM, engineering</li>
-        <li><b>Platform</b> Android</li>
-      </ul>
     </div>
     <div class="ags-rig" data-r style="--d:.1s">
       <div class="ags-land"><img src="../../../public/img/airtel-gaming/s-live-chat.webp" alt="A match in progress with the stream's chat and controls open over it" width="800" height="360"></div>
@@ -50,28 +45,87 @@
 
 <main id="main">
 
-  <!-- who -->
-  <section class="sec" aria-labelledby="who-h" style="padding-top:clamp(48px,6vw,88px)">
+  <!-- overview -->
+  <section class="sec" aria-labelledby="ov-h" style="padding-top:clamp(48px,6vw,88px)">
     <div class="wrap">
       <div class="sec-head">
-        <p class="label" data-r>Who it was for</p>
-        <h2 class="h2 hl" id="who-h" data-r style="--d:.06s">New and <b>aspiring streamers</b></h2>
+        <p class="label" data-r>Overview</p>
+        <h2 class="h2 hl" id="ov-h" data-r style="--d:.06s">About the <b>project</b></h2>
       </div>
-      <div class="ags-who">
-        <div data-r><b>They watch streams and want to stream too.</b><p>Mobile gamers who follow streamers and want to become one.</p></div>
-        <div data-r style="--d:.06s"><b>Hard to grow on big platforms.</b><p>YouTube and Twitch already had big streamers. It was not easy for a small streamer to grow there.</p></div>
-        <div class="bet" data-r style="--d:.12s"><b>On a new platform, everyone starts from zero.</b><p>So the goal was to make the first stream easy to set up.</p></div>
+      <div class="ags-two">
+        <div class="ags-prose" data-r>
+          <p>Airtel Gaming was a live game-streaming app for mobile gamers in India. People could watch live streams of popular games, and anyone could stream their own gameplay from their phone.</p>
+          <p>The app had two sides: watching and streaming. This case study is about the streaming side. It covers how a streamer sets up a stream, goes live, and controls the stream while playing.</p>
+          <p>I was the designer on this. I worked with a product manager and the engineering team, from early wireframes to the final shipped design.</p>
+        </div>
+        <dl class="ags-meta" data-r style="--d:.06s">
+          <div><dt>Role</dt><dd>Product designer</dd></div>
+          <div><dt>Team</dt><dd>Me, a product manager and engineering</dd></div>
+          <div><dt>Platform</dt><dd>Android</dd></div>
+          <div><dt>Timeline</dt><dd>2021 – 2023</dd></div>
+          <div><dt>Status</dt><dd>Shipped. The app was shut down in 2023.</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- references -->
+  <!-- problem and goals -->
+  <section class="sec" aria-labelledby="pr-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label" data-r>Problem</p>
+        <h2 class="h2 hl" id="pr-h" data-r style="--d:.06s">Why streaming <b>needed design</b></h2>
+      </div>
+      <div class="ags-prose" data-r>
+        <p>A streaming app is only useful if people stream on it. The big platforms, YouTube and Twitch, already had well-known streamers. It was hard for a small streamer to grow there.</p>
+        <p>Airtel Gaming was a new platform, so everyone started from zero. That was a good reason for a new streamer to try it. But most of them had never streamed before, and stream setup has many technical parts: quality, orientation, platforms, mic and camera.</p>
+        <p>The streaming flow had to be simple enough for someone doing it for the first time, and quick enough for someone doing it every day.</p>
+      </div>
+      <h3 class="ags-sub" data-r>Goals</h3>
+      <ol class="ags-goals">
+        <li data-r><b>Make the first stream easy</b><p>A new streamer should be able to go live without help.</p></li>
+        <li data-r style="--d:.06s"><b>Make the next stream quick</b><p>A returning streamer should not repeat the full setup every time.</p></li>
+        <li data-r style="--d:.12s"><b>Keep streamers on Airtel Gaming</b><p>The product goal was to grow streams and audience on our own platform.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- users -->
+  <section class="sec" aria-labelledby="who-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label" data-r>Users</p>
+        <h2 class="h2 hl" id="who-h" data-r style="--d:.06s">Who we <b>designed for</b></h2>
+        <p class="lede" data-r style="--d:.12s">Our main users were aspiring streamers. These are people who already watch game streams and want to become streamers themselves. We looked at them at two stages.</p>
+      </div>
+      <div class="ags-personas">
+        <article class="ags-persona" data-r>
+          <div><span class="ag-n">Persona 01</span><h3>The first-time streamer</h3><p>Plays mobile games daily and watches streams regularly. Has never streamed before.</p></div>
+          <dl>
+            <div><dt>Goals</dt><dd><ul><li>Go live for the first time.</li><li>Build an audience from zero.</li></ul></dd></div>
+            <div><dt>Pain points</dt><dd><ul><li>Big platforms are crowded with established streamers.</li><li>Stream setup feels technical.</li><li>Not sure if the stream is working before viewers join.</li></ul></dd></div>
+            <div><dt>Needs</dt><dd><ul><li>A short, guided setup.</li><li>Good default settings.</li><li>A safe way to test the stream.</li></ul></dd></div>
+          </dl>
+        </article>
+        <article class="ags-persona" data-r style="--d:.06s">
+          <div><span class="ag-n">Persona 02</span><h3>The regular streamer</h3><p>Has streamed on the app before. Usually streams the same few games.</p></div>
+          <dl>
+            <div><dt>Goals</dt><dd><ul><li>Start a stream quickly.</li><li>Talk to viewers while playing.</li><li>Get support from viewers.</li></ul></dd></div>
+            <div><dt>Pain points</dt><dd><ul><li>Repeating the same setup every time.</li><li>Controls that cover the game.</li><li>No easy way to show a UPI ID or social handles on stream.</li></ul></dd></div>
+            <div><dt>Needs</dt><dd><ul><li>Settings that are remembered.</li><li>Quick access to recent games.</li><li>Small controls on top of the game.</li></ul></dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- benchmarking -->
   <section class="sec" aria-labelledby="refs-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="label" data-r>Research</p>
-        <h2 class="h2 hl" id="refs-h" data-r style="--d:.06s">Competitor <b>study</b></h2>
-        <p class="lede" data-r style="--d:.12s">I went through the streaming flow of three apps and compared their screens.</p>
+        <p class="label" data-r>Benchmarking</p>
+        <h2 class="h2 hl" id="refs-h" data-r style="--d:.06s">What other apps <b>were doing</b></h2>
+        <p class="lede" data-r style="--d:.12s">Before designing, I went through the streaming flow of three apps and captured every screen: Turnip, Twitch and Omlet Arcade.</p>
       </div>
       <div class="ags-refs">
         <figure class="ags-ref" data-r>
@@ -79,13 +133,44 @@
           <figcaption><b>Turnip</b> An Indian mobile game-streaming app.</figcaption>
         </figure>
         <figure class="ags-ref" data-r style="--d:.06s">
-          <img src="../../../public/img/airtel-gaming/ref-twitch.webp" alt="Twitch's go-live screens: a full page of streaming tips, then a category picker" width="1800" height="728" loading="lazy">
-          <figcaption><b>Twitch</b> Shows a full page of tips before setup.</figcaption>
+          <img src="../../../public/img/airtel-gaming/ref-twitch.webp" alt="Twitch's go-live screens: a page of streaming tips, then a category picker" width="1800" height="728" loading="lazy">
+          <figcaption><b>Twitch</b> The biggest game-streaming platform.</figcaption>
         </figure>
         <figure class="ags-ref wide" data-r>
           <img src="../../../public/img/airtel-gaming/ref-omlet.webp" alt="Omlet Arcade's stream settings spread over several screens" width="1800" height="162" loading="lazy">
-          <figcaption><b>Omlet Arcade</b> Settings are spread over several screens.</figcaption>
+          <figcaption><b>Omlet Arcade</b> A mobile streaming app with many advanced settings.</figcaption>
         </figure>
+      </div>
+
+      <h3 class="ags-sub" data-r>How they compare</h3>
+      <div class="ags-table-wrap" data-r>
+        <table class="ags-table">
+          <thead><tr><th scope="col">Step</th><th scope="col">Turnip</th><th scope="col">Twitch</th><th scope="col">Omlet Arcade</th><th scope="col" class="us">Airtel Gaming</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Getting started</th><td>Intro slides, then setup.</td><td>A full page of streaming tips to read.</td><td>System steps and an invite-friends prompt.</td><td class="us">One welcome screen. Three optional slides.</td></tr>
+            <tr><th scope="row">Selecting a game</th><td>Popular games as a grid, the rest in a dropdown. Also asks for mood and playing style.</td><td>A grid of categories with search.</td><td>One featured game and &ldquo;Other games&rdquo;.</td><td class="us">Popular games as cards, a full list and search.</td></tr>
+            <tr><th scope="row">Stream details</th><td>Title, description and thumbnail.</td><td>Title, category, tags and language.</td><td>Description inside settings.</td><td class="us">Title, description, thumbnail, tags and language on one screen.</td></tr>
+            <tr><th scope="row">Settings</th><td>Quality, private stream and platforms on one screen.</td><td>Volume, quality and saved broadcasts.</td><td>Spread over Settings, Stream Settings and Advanced Settings.</td><td class="us">One screen. Last used settings are remembered.</td></tr>
+            <tr><th scope="row">Other platforms</th><td>YouTube, Facebook, Twitch and RTMP shown as equal toggles.</td><td>Twitch only.</td><td>Multi-stream and RTMP.</td><td class="us">Airtel Gaming by default. Others under Add Platform.</td></tr>
+            <tr><th scope="row">Game not installed</th><td>A sheet with Install and Continue Anyway.</td><td>Not handled.</td><td>Not handled.</td><td class="us">A sheet, plus a widget on home to continue setup.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="ags-sub" data-r>What we learned</h3>
+      <div class="ags-took">
+        <div data-r><h4>What we kept</h4><ul>
+          <li>Show popular games first when selecting a game.</li>
+          <li>Handle the case where the game is not installed.</li>
+          <li>Offer a private stream so streamers can test.</li>
+          <li>Show how much data each quality option needs.</li>
+        </ul></div>
+        <div class="no" data-r style="--d:.06s"><h4>What we avoided</h4><ul>
+          <li>Long reading before setup, like a full page of tips.</li>
+          <li>Settings spread over many screens.</li>
+          <li>Extra questions that do not help the stream, like mood.</li>
+          <li>Showing every platform as an equal choice.</li>
+        </ul></div>
       </div>
     </div>
   </section>
@@ -96,6 +181,7 @@
       <div class="sec-head">
         <p class="label" data-r>Final design</p>
         <h2 class="h2 hl" id="flow-h" data-r style="--d:.06s">The <b>final flow</b></h2>
+        <p class="lede" data-r style="--d:.12s">The streamer starts from Create and goes through four steps: select a game, add stream details, check settings and preview. After that the game opens, and the stream is controlled from a floating widget.</p>
       </div>
     </div>
     <ol class="ags-flow" data-r aria-label="The go-live flow, step by step">
@@ -104,7 +190,7 @@
       <li><span class="n"><i>2</i>Details</span><img src="../../../public/img/airtel-gaming/stream-details.webp" alt="Add stream details: title, description, thumbnail, tags, language" width="360" height="800" loading="lazy"><p>Add title, thumbnail, tags and language.</p></li>
       <li><span class="n"><i>3</i>Settings</span><img src="../../../public/img/airtel-gaming/s-settings.webp" alt="Stream settings: quality, orientation, where it streams to, mic level, visibility" width="360" height="1060" loading="lazy"><p>Set quality, orientation and platforms.</p></li>
       <li class="land"><span class="n"><i>4</i>Preview</span><img src="../../../public/img/airtel-gaming/s-preview-camera.webp" alt="Preview: mic and camera toggles and a Start Stream button over the blurred game" width="800" height="360" loading="lazy"><p>Check mic and camera, then start.</p></li>
-      <li class="land live"><span class="n"><i>LIVE</i>In the game</span><img src="../../../public/img/airtel-gaming/s-live-game.webp" alt="The match, with a small round widget in the top-left corner showing the stream is live" width="800" height="360" loading="lazy"><p>A floating widget controls the stream.</p></li>
+      <li class="land live"><span class="n"><i>LIVE</i>In the game</span><img src="../../../public/img/airtel-gaming/s-widget-shipped.webp" alt="The game, with a small green widget in the corner showing the stream is live" width="800" height="360" loading="lazy"><p>A floating widget controls the stream.</p></li>
     </ol>
   </section>
 
@@ -112,27 +198,28 @@
   <section class="sec" id="decisions" aria-labelledby="dec-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="label" data-r>The decisions</p>
+        <p class="label" data-r>Design decisions</p>
         <h2 class="h2 hl" id="dec-h" data-r style="--d:.06s">Key <b>design decisions</b></h2>
+        <p class="lede" data-r style="--d:.12s">These are the main decisions in the flow, in the order the streamer sees them. For each one: the problem, what we tried, and what we shipped.</p>
       </div>
 
       <article class="ags-dec">
         <div class="ags-dec-h" data-r>
           <span class="ag-n">01 · Welcome</span>
           <h3>A simpler welcome screen</h3>
-          <p>The first version asked users to choose between learning how to stream and setting up a stream. It also had a how-to video.</p>
-          <ul class="ags-why">
-            <li>Setup was easy, so one main button was enough.</li>
-            <li>The video needed too much attention from the user, so we removed it.</li>
-            <li>The three slides are one Lottie animation in a carousel. The button stays in the same place and the user does not need to scroll.</li>
-          </ul>
+          <h4>Problem</h4>
+          <p>A first-time streamer needs to know what the setup involves before starting. But a long explanation at the start can make them leave.</p>
+          <h4>What we tried</h4>
+          <p>The first version had two options: learn how to stream, or set up the stream. It also had a how-to video. The video needed too much attention from the user for a setup that was already easy.</p>
+          <h4>Decision</h4>
+          <p>We kept one main button. Users who want to learn can see three short slides, and others can skip. The three slides are one Lottie animation in a carousel, so the button stays in the same place and the user does not need to scroll.</p>
         </div>
         <div class="ags-dec-v" data-r style="--d:.06s">
           <div class="ags-row">
-            <figure class="ags-s was"><img src="../../../public/img/airtel-gaming/wf-welcome-two-paths.webp" alt="Wireframe: a welcome screen with two cards, one for people who don't know how to stream and one for pro streamers" width="360" height="800" loading="lazy"><span class="ags-tag no">Dropped</span><figcaption><b>Two options</b>Learn or set up</figcaption></figure>
+            <figure class="ags-s was"><img src="../../../public/img/airtel-gaming/wf-welcome-two-paths.webp" alt="Wireframe: a welcome screen with two cards, one to learn how to stream and one to set up the stream" width="360" height="800" loading="lazy"><span class="ags-tag no">Dropped</span><figcaption><b>Two options</b>Learn or set up</figcaption></figure>
             <figure class="ags-s was"><img src="../../../public/img/airtel-gaming/wf-welcome-video.webp" alt="Wireframe: a how-to-stream video in a bottom sheet" width="360" height="800" loading="lazy"><span class="ags-tag no">Dropped</span><figcaption><b>How-to video</b>Removed</figcaption></figure>
             <svg class="ags-arrow" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 14h20M16 6l8 8-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-welcome-1.webp" alt="Final welcome screen: Hey gamerpreet, can't wait to see you live, with one button" width="360" height="800" loading="lazy"><span class="ags-tag yes">Shipped</span><figcaption><b>Final screen</b>One main button, with Skip</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-welcome-1.webp" alt="Final welcome screen with one button" width="360" height="800" loading="lazy"><span class="ags-tag yes">Shipped</span><figcaption><b>Final screen</b>One main button, with Skip</figcaption></figure>
           </div>
           <div class="ags-row">
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-welcome-2.webp" alt="Slide: select your game" width="360" height="800" loading="lazy"><figcaption><b>Slide 1</b>Select your game</figcaption></figure>
@@ -141,58 +228,56 @@
           </div>
         </div>
       </article>
-
       <article class="ags-dec">
         <div class="ags-dec-h" data-r>
           <span class="ag-n">02 · Create</span>
-          <h3>Create screen iterations</h3>
-          <p>We tried a few visual styles for the same options before the final one.</p>
-          <ul class="ags-why">
-            <li>The final design is a simple list.</li>
-            <li>Returning streamers see their recent games under Stream Game.</li>
-          </ul>
+          <h3>The Create screen</h3>
+          <h4>Problem</h4>
+          <p>Create is the starting point for everything a user can make: a game stream, an audio stream, a video upload or a recording. It had to be easy to scan.</p>
+          <h4>What we tried</h4>
+          <p>We made a few visual versions of the same options: outlined boxes, angled cards and stacked cards.</p>
+          <h4>Decision</h4>
+          <p>The final design is a simple list in two groups, Go Live and Upload or Record. Returning streamers also see their recent games under Stream Game, so they can start with one tap.</p>
         </div>
         <div class="ags-dec-v" data-r style="--d:.06s">
           <div class="ags-row">
             <figure class="ags-s was"><img src="../../../public/img/airtel-gaming/create-v2.webp" alt="Create, second version: outlined boxes" width="360" height="800" loading="lazy"><span class="ags-tag no">V2</span></figure>
-            <figure class="ags-s was"><img src="../../../public/img/airtel-gaming/create-v3.webp" alt="Create, third version: angled cards with descriptions" width="360" height="800" loading="lazy"><span class="ags-tag no">V3</span></figure>
+            <figure class="ags-s was"><img src="../../../public/img/airtel-gaming/create-v3.webp" alt="Create, third version: angled cards" width="360" height="800" loading="lazy"><span class="ags-tag no">V3</span></figure>
             <figure class="ags-s was"><img src="../../../public/img/airtel-gaming/create-v4.webp" alt="Create, fourth version: stacked cards" width="360" height="800" loading="lazy"><span class="ags-tag no">V4</span></figure>
             <svg class="ags-arrow" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 14h20M16 6l8 8-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-create-rux.webp" alt="Final Create screen for a returning streamer, with recent games under Stream Game" width="360" height="800" loading="lazy"><span class="ags-tag yes">Shipped</span></figure>
           </div>
         </div>
       </article>
-
       <article class="ags-dec">
         <div class="ags-dec-h" data-r>
-          <span class="ag-n">03 · Game</span>
+          <span class="ag-n">03 · Select game</span>
           <h3>When the game is not installed</h3>
-          <p>If the game is not on the phone, the streamer has to leave the app to install it. We wanted them to come back and finish the setup.</p>
-          <ul class="ags-why">
-            <li>If the app detects the game, it opens the game automatically when the stream starts.</li>
-            <li>Detection may fail on modded or rooted phones, so there is a <b>Continue anyway</b> option.</li>
-            <li>When the streamer comes back, the home screen shows a widget to continue the setup.</li>
-          </ul>
+          <h4>Problem</h4>
+          <p>If the selected game is not on the phone, the streamer has to leave the app to install it. Many would not come back to finish the setup.</p>
+          <h4>Decision</h4>
+          <p>The app checks if the game is installed. If it is not, a sheet offers <b>Install Game</b> or <b>Continue anyway</b>. Detection can fail on modded or rooted phones, so Continue anyway lets those users go ahead and open the game themselves.</p>
+          <p>When the streamer returns after installing, the home screen shows a <b>Continue Stream Setup</b> widget. This idea came from the design team, to bring back users who dropped off.</p>
+          <p>When the game is detected, it opens automatically once the stream starts.</p>
         </div>
         <div class="ags-dec-v" data-r style="--d:.06s">
           <div class="ags-row">
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-select-game-full.webp" alt="Select game, full length: popular games, more games, view more" width="360" height="1112" loading="lazy"><figcaption><b>Select game</b>Popular games and a full list</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-select-game-full.webp" alt="Select game: popular games, more games, view more" width="360" height="1112" loading="lazy"><figcaption><b>Select game</b>Popular games and a full list</figcaption></figure>
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-game-not-installed.webp" alt="A sheet saying the game is not installed, with Install Game and Continue anyway" width="360" height="800" loading="lazy"><figcaption><b>Game not installed</b>Install or continue</figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-continue-widget.webp" alt="The home feed with a small prompt at the bottom: BGMI has been installed, continue stream setup" width="360" height="800" loading="lazy"><figcaption><b>Home screen</b>Continue Stream Setup widget</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-continue-widget.webp" alt="The home feed with a prompt at the bottom: BGMI has been installed, continue stream setup" width="360" height="800" loading="lazy"><figcaption><b>Home screen</b>Continue Stream Setup widget</figcaption></figure>
           </div>
         </div>
       </article>
-
       <article class="ags-dec">
         <div class="ags-dec-h" data-r>
           <span class="ag-n">04 · Settings</span>
           <h3>Settings are saved automatically</h3>
-          <p>Early versions had options to save settings manually. We removed them.</p>
-          <ul class="ags-why">
-            <li>Streamers do not change their settings often.</li>
-            <li>The app keeps the last used settings until the streamer changes them.</li>
-            <li>A returning streamer can start a stream quickly.</li>
-          </ul>
+          <h4>Problem</h4>
+          <p>Streamers should not have to set quality, orientation and platforms every time they go live.</p>
+          <h4>What we tried</h4>
+          <p>Early wireframes let the streamer save settings manually: a &ldquo;use once or save&rdquo; choice, a screen to name the saved settings, and a save checkbox.</p>
+          <h4>Decision</h4>
+          <p>We removed manual saving. Streamers do not change their settings often, so the app keeps the last used settings until the streamer changes them. A returning streamer can check the screen and continue.</p>
         </div>
         <div class="ags-dec-v" data-r style="--d:.06s">
           <div class="ags-row">
@@ -204,54 +289,74 @@
           </div>
         </div>
       </article>
-
       <article class="ags-dec">
         <div class="ags-dec-h" data-r>
-          <span class="ag-n">05 · Defaults</span>
+          <span class="ag-n">05 · Settings</span>
           <h3>Default settings</h3>
-          <p>Two defaults on this screen came from product goals.</p>
-          <ul class="ags-why">
-            <li><b>Landscape first.</b> The most watched games, like BGMI, COD Mobile and Apex Legends, were landscape games.</li>
-            <li><b>Airtel Gaming first.</b> Streaming to many platforms divides the audience, and we wanted streamers to stream on Airtel Gaming. Other platforms can still be added.</li>
-          </ul>
+          <h4>Problem</h4>
+          <p>Most new streamers will go with whatever is selected by default. So the defaults had to work for the streamer and for the product.</p>
+          <h4>Decision</h4>
+          <p><b>Landscape is the default orientation.</b> The most watched games, like BGMI, COD Mobile and Apex Legends, were landscape games.</p>
+          <p><b>Airtel Gaming is the default platform.</b> We wanted streamers to stream on Airtel Gaming, because streaming to many platforms divides the audience. Twitch, YouTube, Facebook and a custom RTMP link are still available under Add Platform.</p>
+          <p>The quality options also show how much data each one uses per hour, which helps users on mobile data.</p>
         </div>
         <div class="ags-dec-v" data-r style="--d:.06s">
           <div class="ags-row">
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-settings.webp" alt="Settings with only Airtel Gaming listed under Streaming to, and an Add Platform button" width="360" height="1060" loading="lazy"><figcaption><b>Default</b>Airtel Gaming, landscape</figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-add-platform.webp" alt="Add Platform sheet: Twitch, YouTube, Facebook, Custom RTMP" width="360" height="800" loading="lazy"><figcaption><b>Add Platform</b>Twitch, YouTube, Facebook</figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-rtmp-filled.webp" alt="Custom RTMP: a server URL and a stream key" width="360" height="800" loading="lazy"><figcaption><b>Custom RTMP</b>For other platforms</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-settings.webp" alt="Settings with only Airtel Gaming under Streaming to, and an Add Platform button" width="360" height="1060" loading="lazy"><figcaption><b>Default</b>Airtel Gaming, landscape</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-quality.webp" alt="Stream quality options with data use per hour" width="360" height="800" loading="lazy"><figcaption><b>Quality</b>Shows data use per hour</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-add-platform.webp" alt="Add Platform sheet: Twitch, YouTube, Facebook, Custom RTMP" width="360" height="800" loading="lazy"><figcaption><b>Add Platform</b>Twitch, YouTube, Facebook, RTMP</figcaption></figure>
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-settings-platforms.webp" alt="Settings with Twitch and a custom RTMP destination added below Airtel Gaming" width="360" height="1360" loading="lazy"><figcaption><b>Platforms added</b>Each has its own toggle</figcaption></figure>
           </div>
         </div>
       </article>
-
       <article class="ags-dec">
         <div class="ags-dec-h" data-r>
-          <span class="ag-n">06 · In the game</span>
-          <h3>The floating widget</h3>
-          <p>While playing, the streamer controls the stream from a small floating widget on top of the game.</p>
-          <ul class="ags-why">
-            <li>We tried six options for the widget. We chose the Airtel Gaming logo for brand awareness and recognition.</li>
-            <li>Chat and controls open only when the streamer taps the widget.</li>
-            <li>The chat window is sized so it is easy to read.</li>
-            <li>Private stream lets a streamer test the stream before going public.</li>
-          </ul>
+          <span class="ag-n">06 · Preview</span>
+          <h3>A preview before going live</h3>
+          <h4>Problem</h4>
+          <p>A first-time streamer is not sure how the stream will look, or if the mic and camera are working.</p>
+          <h4>Decision</h4>
+          <p>The preview screen is the last step. The streamer can turn the mic and camera on or off and then start the stream.</p>
+          <p>We also added <b>Private Stream</b>. A private stream is visible only to the streamer, so they can test everything before going public.</p>
         </div>
         <div class="ags-dec-v" data-r style="--d:.06s">
-          <ul class="ags-badges" aria-label="Six versions of the floating widget">
-            <li class="won"><img src="../../../public/img/airtel-gaming/widget-1.webp" alt="Green Airtel Gaming logo badge" width="240" height="144" loading="lazy"></li>
-            <li><img src="../../../public/img/airtel-gaming/widget-2.webp" alt="Black Airtel Gaming logo badge" width="240" height="144" loading="lazy"></li>
-            <li><img src="../../../public/img/airtel-gaming/widget-3.webp" alt="The streamer's own avatar as the badge" width="240" height="144" loading="lazy"></li>
-            <li><img src="../../../public/img/airtel-gaming/widget-4.webp" alt="Green Airtel mark without the word Gaming" width="240" height="144" loading="lazy"></li>
+          <div class="ags-row land">
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-preview-camera.webp" alt="Preview with mic and camera on and a Start Stream button" width="800" height="360" loading="lazy"><figcaption><b>Preview</b>Mic and camera on</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-preview-private.webp" alt="Preview with a Start Private Stream button and a note that the stream is visible only to you" width="800" height="360" loading="lazy"><figcaption><b>Private stream</b>Visible only to the streamer</figcaption></figure>
+          </div>
+        </div>
+      </article>
+      <article class="ags-dec">
+        <div class="ags-dec-h" data-r>
+          <span class="ag-n">07 · In the game</span>
+          <h3>The floating widget</h3>
+          <h4>Problem</h4>
+          <p>Once the game starts, the streamer cannot come back to the app to read chat or stop the stream. The controls had to sit on top of the game without covering it.</p>
+          <h4>What we tried</h4>
+          <p>We explored six options for the widget: the Airtel Gaming logo in different styles, the streamer&rsquo;s own avatar, and an icon.</p>
+          <h4>Decision</h4>
+          <p>The widget that went live is a green circle with a stack icon. The icon looks like the stacked chat messages the streamer sees when the widget is open.</p>
+          <p>Tapping the widget opens the chat with mic, camera and stop controls. Chat opens only on tap because it is an action the streamer chooses to take. The chat window is sized so it is easy to read.</p>
+          <p>When the front camera is on, the widget shows the streamer&rsquo;s camera feed. This puts the streamer&rsquo;s face in the stream using the phone camera.</p>
+        </div>
+        <div class="ags-dec-v" data-r style="--d:.06s">
+          <ul class="ags-badges" aria-label="Six explored versions of the floating widget">
+            <li><img src="../../../public/img/airtel-gaming/widget-1.webp" alt="Green Airtel Gaming logo" width="240" height="144" loading="lazy"></li>
+            <li><img src="../../../public/img/airtel-gaming/widget-2.webp" alt="Black Airtel Gaming logo" width="240" height="144" loading="lazy"></li>
+            <li><img src="../../../public/img/airtel-gaming/widget-3.webp" alt="The streamer's own avatar" width="240" height="144" loading="lazy"></li>
+            <li><img src="../../../public/img/airtel-gaming/widget-4.webp" alt="Green Airtel mark" width="240" height="144" loading="lazy"></li>
             <li><img src="../../../public/img/airtel-gaming/widget-5.webp" alt="Black Airtel mark" width="240" height="144" loading="lazy"></li>
-            <li><img src="../../../public/img/airtel-gaming/widget-6.webp" alt="A pixel-art invader as the badge" width="240" height="144" loading="lazy"></li>
+            <li><img src="../../../public/img/airtel-gaming/widget-6.webp" alt="A pixel-art icon" width="240" height="144" loading="lazy"></li>
           </ul>
           <div class="ags-row land">
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-coach.webp" alt="A coach mark: tap on the floating widget when you are ready to go live" width="800" height="360" loading="lazy"><figcaption><b>Coach mark</b>Explains the widget</figcaption></figure>
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-live-lobby.webp" alt="The game lobby with the widget showing LIVE" width="800" height="360" loading="lazy"><figcaption><b>Live</b>Widget with LIVE tag</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-widget-shipped.webp" alt="The game lobby with a green round widget showing a stack icon and a LIVE tag" width="800" height="360" loading="lazy"><span class="ags-tag yes">Shipped</span><figcaption><b>The widget that went live</b>Green, with a stack icon and a LIVE tag</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-live-chat.webp" alt="The widget opened: timer, viewer count, chat, and mic, camera and stop buttons" width="800" height="360" loading="lazy"><figcaption><b>On tap</b>Chat, mic, camera and stop</figcaption></figure>
           </div>
           <div class="ags-row land">
-            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-live-chat.webp" alt="The widget opened: timer, viewer count, chat, and mic, camera and stop buttons" width="800" height="360" loading="lazy"><figcaption><b>On tap</b>Chat, mic, camera and stop</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-live-camera.webp" alt="A match with the streamer's face shown in the round widget" width="800" height="360" loading="lazy"><figcaption><b>Camera on</b>The widget shows the streamer&rsquo;s face</figcaption></figure>
+            <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-coach.webp" alt="A coach mark: tap on the floating widget when you are ready to go live" width="800" height="360" loading="lazy"><figcaption><b>Coach mark</b>Explains the widget the first time</figcaption></figure>
+          </div>
+          <div class="ags-row land">
             <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-stop.webp" alt="A confirmation: stop streaming?" width="800" height="360" loading="lazy"><figcaption><b>Stop</b>Confirmation before ending</figcaption></figure>
           </div>
         </div>
@@ -263,13 +368,14 @@
   <section class="sec" aria-labelledby="shelf-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="label" data-r>Designed, not shipped</p>
+        <p class="label" data-r>Not shipped</p>
         <h2 class="h2 hl" id="shelf-h" data-r style="--d:.06s">Designed but <b>not shipped</b></h2>
       </div>
       <div class="ags-shelf" data-r>
         <div>
           <h3>Stream overlays</h3>
-          <p>Many streamers showed their UPI or Paytm ID on stream so viewers could send them money. We designed overlay presets for this. The streamer picks a preset and fills in a form, and the details show on the overlay.</p>
+          <p>Many streamers showed their UPI or Paytm ID on stream so viewers could send them money. We designed overlay presets for this. The streamer selects a preset and fills in a form with payment and social details, and these details show on the overlay during the stream.</p>
+          <p>This was designed but did not go live.</p>
         </div>
         <div class="ags-row land">
           <figure class="ags-s"><img src="../../../public/img/airtel-gaming/s-overlay-select.webp" alt="Select overlay: three preset strips and an upload option" width="800" height="360" loading="lazy"><figcaption><b>Select a preset</b></figcaption></figure>
@@ -285,13 +391,22 @@
     <div class="wrap">
       <div class="sec-head">
         <p class="label" data-r>Outcome</p>
-        <h2 class="h2 hl" id="out-h" data-r style="--d:.06s"><b>Outcome</b></h2>
+        <h2 class="h2 hl" id="out-h" data-r style="--d:.06s">What <b>happened</b></h2>
       </div>
       <div class="ags-out">
         <div data-r><b>3</b><p>Features shipped: game streaming, video upload and video recording.</p></div>
         <div data-r style="--d:.06s"><b>~250K</b><p>Play Store installs for the whole app.</p></div>
-        <div data-r style="--d:.12s"><b>2023</b><p>The app was shut down in 2023, so I do not have streaming metrics. A few things from the app were later used in other Airtel apps, such as Airtel Xstream.</p></div>
+        <div data-r style="--d:.12s"><b>2023</b><p>The app was shut down, so I do not have streaming metrics to share.</p></div>
       </div>
+      <div class="ags-prose" data-r style="margin-top:clamp(32px,4vw,56px)">
+        <p>A few things from the app were later used in other Airtel apps, such as Airtel Xstream.</p>
+      </div>
+      <h3 class="ags-sub" data-r>What I learned</h3>
+      <ol class="ags-goals">
+        <li data-r><b>Defaults matter more than options</b><p>Most users keep the default. Good defaults made the setup short without removing control.</p></li>
+        <li data-r style="--d:.06s"><b>Removing things helped</b><p>Dropping the how-to video and manual saving made the flow simpler.</p></li>
+        <li data-r style="--d:.12s"><b>Plan for users who leave</b><p>Users leave to install a game. The flow should help them come back and continue.</p></li>
+      </ol>
     </div>
   </section>
 </main>
