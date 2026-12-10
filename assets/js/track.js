@@ -85,6 +85,43 @@
     if (k >= .9) track('video-watched: ' + film(v));
   }, true);
 
+  /* ---- photographs and memes, by what the viewer is showing ----
+     Named off the viewer's image rather than the thumbnail's click, so paging
+     with the arrows counts too. */
+  const lbImg = $('.lw-lb-img');
+  if (lbImg && 'MutationObserver' in window) new MutationObserver(() => {
+    const m = /\/(photography|memes)\/[a-z]+_(\d+)/.exec(lbImg.getAttribute('src') || '');
+    if (m) track((m[1] === 'memes' ? 'meme-open: ' : 'photo-open: ') + m[2]);
+  }).observe(lbImg, { attributes: true, attributeFilter: ['src'] });
+
+  /* ---- things going wrong ----
+     A script error, a file that failed to arrive, and a page that took too
+     long. A page that never loads at all cannot report itself: this file is
+     part of that page. Capped, so one broken loop cannot flood the counter. */
+  let errs = 0;
+  const oops = name => { if (errs < 5) { errs++; track(name); } };
+  const base = u => String(u || '').split('?')[0].split('/').pop() || 'inline';
+  addEventListener('error', e => {
+    const t = e.target;
+    if (t && t !== window && t.tagName) {                    // an image, film, script or stylesheet
+      if (/gc\.zgo\.at|goatcounter/.test(t.src || t.href || '')) return;
+      return oops('load-failed: ' + base(t.currentSrc || t.src || t.href) + ' on ' + page);
+    }
+    if (!e.filename) return oops('js-error: outside the site, on ' + page);   // an extension, usually
+    oops('js-error: ' + base(e.filename) + ':' + (e.lineno || 0) + ' on ' + page);
+  }, true);
+  addEventListener('unhandledrejection', e => {
+    const n = e.reason && e.reason.name;
+    if (n === 'AbortError' || n === 'NotAllowedError') return;   // a film the browser would not autoplay
+    oops('js-error: promise ' + (n || 'rejected') + ' on ' + page);
+  });
+  addEventListener('load', () => setTimeout(() => {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const ms = nav ? nav.loadEventEnd : 0;
+    if (ms > 15000) track('slow-load-15s: ' + page);
+    else if (ms > 8000) track('slow-load-8s: ' + page);
+  }, 0));
+
   /* ---- stayed a minute, with the tab actually in view ---- */
   let secs = 0;
   const t = setInterval(() => {
