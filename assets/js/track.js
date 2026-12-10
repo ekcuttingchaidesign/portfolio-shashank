@@ -28,11 +28,16 @@
     if (a.id === 'sx-to-work') return track('hero-go-to-work');
     if (a.matches('[data-nda-ask], [data-nda-mailto]')) return track('nda-request-access');
     if (a.matches('[data-nda]')) return track('case-open: ' + a.getAttribute('data-nda'));
-    if (a.matches('.sx-cel-plate')) return track('motion-piece-open');
     if (a.matches('.back')) return track('back-button: ' + page);
     if (/^mailto:/i.test(href)) return track('contact-email');
     if (/^https?:/i.test(href) && a.hostname && a.hostname !== location.hostname)
       return track('outbound: ' + a.hostname.replace(/^www\./, ''));
+    /* a card or link that opens a case study, named by where it goes */
+    if (a.tagName === 'A' && a.hostname === location.hostname && !a.closest('.nav, .sx-nav')) {
+      const to = a.pathname.replace(/index\.html$/, '');
+      if (to.indexOf('/work/') === 0 && to !== page)
+        return track((a.matches('.sc, .ag-card, .sx-feat-view, .cc-card-in') ? 'card-click: ' : 'link-click: ') + to.slice(6).replace(/\/$/, ''));
+    }
   }, true);
 
   /* ---- the mascots: hover, focus or tap ---- */
@@ -54,10 +59,31 @@
     const d = document.documentElement, max = d.scrollHeight - innerHeight;
     if (max < 200) return;
     const k = scrollY / max;
+    if (k >= .25) track('scroll-25: ' + page);
     if (k >= .5) track('scroll-half: ' + page);
+    if (k >= .75) track('scroll-75: ' + page);
     if (k >= .97) track('scroll-end: ' + page);
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(depth); } }, { passive: true });
+
+  /* ---- Things That Move: the strip, and the films in the viewer ----
+     Only films a visitor opens count. The short muted loops that play by
+     themselves inside the case studies are decoration and are left out.
+     Media events do not bubble, so these listen on the way down. */
+  on($('#sx-reel'), 'pointerdown', () => track('motion-strip-touch'));
+  const film = v => {
+    const file = (v.currentSrc || v.src || '').split('/').pop().split('?')[0];
+    const plate = file && document.querySelector('.sx-cel-plate[data-video$="' + file + '"]');
+    return (plate && plate.getAttribute('data-title')) || file.replace(/\.\w+$/, '');
+  };
+  const viewer = e => e.target && e.target.matches && e.target.matches('video[controls]') ? e.target : null;
+  document.addEventListener('play', e => { const v = viewer(e); if (v) track('video-play: ' + film(v)); }, true);
+  document.addEventListener('timeupdate', e => {
+    const v = viewer(e); if (!v || !v.duration) return;
+    const k = v.currentTime / v.duration;
+    if (k >= .5) track('video-half: ' + film(v));
+    if (k >= .9) track('video-watched: ' + film(v));
+  }, true);
 
   /* ---- stayed a minute, with the tab actually in view ---- */
   let secs = 0;
