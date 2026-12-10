@@ -1483,33 +1483,9 @@
   const navFloat = document.getElementById('sx-nav');
   /* The resume button stands beside the pill and keeps its hours. */
   const navSide = document.getElementById('sx-resume');
-  /* Share stands left of the resume button, so it needs that button's width,
-     which changes with the breakpoints (label, no label, label again). */
-  const navShare = document.getElementById('sx-share');
-  if (navShare && navSide) {
-    const fit = () => navShare.style.setProperty('--sx-rw', navSide.offsetWidth + 'px');
-    fit();
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(navSide); else addEventListener('resize', fit);
-    const tip = navShare.querySelector('.sx-share-tip');
-    let tipT;
-    const say = t => { tip.textContent = t; navShare.dataset.tip = ''; clearTimeout(tipT); tipT = setTimeout(() => { delete navShare.dataset.tip; }, 1800); };
-    const note = n => { if (window.sxTrack) window.sxTrack(n); };
-    navShare.addEventListener('click', async () => {
-      const url = location.origin + '/';
-      note('share-click');
-      try {
-        if (navigator.share) { await navigator.share({ title: document.title, url }); note('share-sent'); return; }
-        await navigator.clipboard.writeText(url);
-        note('share-link-copied'); say('Link copied');
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;          // the visitor closed the share sheet
-        say('Could not copy');
-      }
-    });
-  }
   const heroNodes = HERO_STEPS.map(([sel, a, b]) => ({
     els: sel === '.sx-nav'
-      ? [navFloat, navSide, navShare].filter(Boolean)
+      ? [navFloat, navSide].filter(Boolean)
       : (heroLayer ? [...heroLayer.querySelectorAll(sel)] : []),
     a, b,
     gate: sel === '.sx-nav',
