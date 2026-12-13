@@ -766,8 +766,14 @@
       <button class="sx-stamp" id="sx-to-work" type="button" aria-label="Go to the work">
         <svg class="sx-stamp-ring" viewBox="0 0 100 100" aria-hidden="true">
           <defs><path id="sx-ring" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs>
-          <text font-size="9.4" letter-spacing="2.5">
-            <textPath href="#sx-ring">SELECTED WORK · SCROLL DOWN · SELECTED WORK · </textPath>
+          <!-- One lap of words, stretched to exactly the circle (232.5 = 2π × 37), so
+               the end meets the start on every phone. The old string ran past the
+               end on purpose and relied on the overflow being cut, but where the
+               face set narrower (iOS) the next lap's S landed on the first one.
+               The closing &#160; survives whitespace stripping and is the gap at
+               the seam. -->
+          <text font-size="9.4" letter-spacing="2.5" textLength="232.5" lengthAdjust="spacing">
+            <textPath href="#sx-ring" textLength="232.5" lengthAdjust="spacing">SELECTED WORK · SCROLL DOWN ·&#160;</textPath>
           </text>
         </svg>
         <span class="sx-stamp-dot" aria-hidden="true">

@@ -4775,6 +4775,9 @@ a.sx-feat-view { text-decoration: none; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   animation: sx-spin 22s linear infinite;
   fill: var(--sx-ink-3);
+  /* A button does not inherit the page's face, so the ring fell back to each
+     platform's system font and no two phones laid it out the same. */
+  font-family: var(--sx-ui);
 }
 .sx-stamp:hover svg.sx-stamp-ring { animation-duration: 7s; }
 @keyframes sx-spin { to { transform: rotate(360deg) } }
