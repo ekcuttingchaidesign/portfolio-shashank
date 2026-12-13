@@ -70,7 +70,7 @@ just dived into.
    inverts the page's habit: everything else assembles out of stillness and
    stops, this arrives already running and slows down as you reach it.
 6. **`#sx-archive`** — Built with AI.
-7. **`#sx-exp`** — *No design degree / 10 years anyway.* Newest first: Airtel,
+7. **`#sx-exp`** — *Ten years, / four desks.* Newest first: Airtel,
    the current job, first, then *Before Airtel* — Gamezop,
    Appinventiv, MediaAgility — down one rail. On desktop a sticky stage beside
    it changes the character as you scroll; at 1080px and under each stop draws
