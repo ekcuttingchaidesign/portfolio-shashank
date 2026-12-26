@@ -1060,7 +1060,9 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   const all = [wings.g, wings.front, bird.g, veil, inn.m, outT.m, ...Object.values(room.words).flatMap(w => [w.face, w.floor, w.shaft].filter(Boolean))];
   all.forEach(o => { o.visible = true; });
   aim(cam, VW / 2, VH * .8, VH * .3);
-  await renderer.compileAsync(scene, cam);
+  /* This asks the driver over and over whether it is done. One that never says so
+     must not be the reason nobody sees any of it. */
+  await Promise.race([renderer.compileAsync(scene, cam), new Promise(k => setTimeout(k, 6000))]);
   renderer.render(scene, cam); renderer.clear();
   all.forEach(o => { o.visible = false; });
   stage.querySelector('.lw-world').after(canvas);

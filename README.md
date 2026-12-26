@@ -256,8 +256,9 @@ Work, and the Patronus that leaves it, are `assets/js/sorting.js`, a module that
 `sorting-wings.js`, `sorting-kit.js`,
 `assets/vendor/three-sorting.js` (165KB gzipped, only the parts of three.js it
 uses) and two models from `public/models/`: `hat.glb` and `wizard.glb`. It is not fetched under
-reduced motion or data saver. If it fails, the copy already reads "I'm a
-Ravenclaw" and `public/img/sorting-hero.webp`, a render of the same room, stands
+reduced motion or data saver. All of it is asked for at once, four screens out,
+and asked again if it stalls or drops; the later stops' pictures wait for it. If
+it still fails, the copy already reads "I'm a Ravenclaw" and `public/img/sorting-hero.webp`, a render of the same room, stands
 in for it. To rebuild:
 
 ```sh

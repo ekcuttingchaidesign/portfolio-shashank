@@ -2142,7 +2142,11 @@
        missing API). The query runs when the section warms, so the clones the
        gallery mirror makes are covered whichever order the two happen in.
        outside.js listens for `lw:warm` to hand its injected mascots their
-       files at the same moment. -->
+       files at the same moment.
+
+       The sorting comes before all of them and needs the line to itself: with
+       these beside it the scene started seconds late. So they wait for
+       outside.js to say `lw:go`, or for five seconds if it never does. -->
   <script>
   (function () {
     var sec = document.getElementById('outside-work');
@@ -2160,7 +2164,9 @@
     var io = new IntersectionObserver(function (es) {
       if (!es.some(function (e) { return e.isIntersecting; })) return;
       io.disconnect();
-      warm();
+      if (sec.dataset.lwGo) { warm(); return; }
+      sec.addEventListener('lw:go', warm, { once: true });
+      setTimeout(warm, 5000);
     }, { rootMargin: '100% 0px' });
     io.observe(sec);
   })();

@@ -46,7 +46,10 @@
      make no visible difference, but leaving an attribute set that says "JS has
      not taken over yet" when JS has decided never to is the kind of thing that
      is true until someone changes that stylesheet. */
-  if (reduced) { openGate(); sec.dataset.lwMode = 'stack'; return; }
+  /* The pictures further on may be fetched now (the inline script after
+     #outside-work holds them for this). */
+  const letGo = () => { sec.dataset.lwGo = '1'; sec.dispatchEvent(new CustomEvent('lw:go')); };
+  if (reduced) { letGo(); openGate(); sec.dataset.lwMode = 'stack'; return; }
 
   const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
   const clamp   = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -605,7 +608,10 @@
        #outside-work). Setting src here asked for every mascot with the page,
        sixteen screens before any of them could be seen. */
     const arm = () => { img.src = IMG + spec.file; };
-    if (sec.dataset.lwWarm) arm();
+    /* The sorting's is a stand-in, a quarter of a megabyte that nobody sees when
+       the scene arrives, so it is only sent for when the scene is late. */
+    if (spec.station === 'sort') sec.addEventListener('lw:still', arm, { once: true });
+    else if (sec.dataset.lwWarm) arm();
     else sec.addEventListener('lw:warm', arm, { once: true });
     img.addEventListener('load', request);
     img.addEventListener('error', () => {
@@ -1256,8 +1262,8 @@
      most of a megabyte. So it is a module of its own, fetched when the section
      comes near and never before, and this file only tells it where things are.
 
-     If it fails, for any reason, nothing here notices: `sorting` stays null,
-     the still picture stays where it is, and the copy already says the answer.
+     If it fails for good, `sorting` stays null, a still picture takes its place
+     (see `lw:still`), and the copy already says the answer.
      ====================================================================== */
   let shown = {};
   const sortAt = { x: 0, y: 0 };
@@ -1298,12 +1304,52 @@
     if (o.front !== driveSorting.front) { driveSorting.front = o.front; sec.toggleAttribute('data-lw-front', o.front); }
   }
 
+  /* Everything the scene is made of. Left to themselves these arrive in a queue,
+     each naming the next only once it has been read, and one dropped request
+     anywhere along it leaves the still up for good: which looks exactly like the
+     scene, except that it never moves. So they are all asked for at once, and
+     asked again if they do not come. import() and the model loader then find them
+     in the browser's cache. */
+  const SORT_FILES = ['assets/vendor/three-sorting.js', 'assets/js/sorting.js', 'assets/js/sorting-kit.js',
+    'assets/js/sorting-room.js', 'assets/js/sorting-wings.js', 'public/models/wizard.glb', 'public/models/hat.glb'];
+  async function fetchFile(url) {
+    for (let i = 1; ; i++) {
+      /* Four seconds to start answering, then eight, and so on: a request that is
+         stuck is usually quicker asked again. How long it takes to arrive once it
+         has started is the line's business. */
+      const quit = new AbortController(), t = setTimeout(() => quit.abort(), 4000 * i);
+      try {
+        const r = await fetch(url, { signal: quit.signal, priority: 'high' });
+        clearTimeout(t);
+        if (!r.ok) throw new Error(r.status + ' ' + url);
+        await r.arrayBuffer();
+        return;
+      } catch (e) {
+        clearTimeout(t);
+        if (i >= 6) throw e;
+        await new Promise(k => setTimeout(k, 400 * i * i));
+      }
+    }
+  }
+  const lite = () => navigator.connection && navigator.connection.saveData;
+  let sortModule = null;
+  /* A browser may remember that an import failed, so the second go is by another name. */
+  const fetchSorting = () => sortModule || (sortModule = Promise.all(SORT_FILES.map(fetchFile))
+    .then(() => import('./sorting.js').catch(() => import('./sorting.js?again'))));
+
   function loadSorting() {
-    if (navigator.connection && navigator.connection.saveData) return;
-    import('./sorting.js')
+    const still = () => sec.dispatchEvent(new CustomEvent('lw:still'));
+    if (lite()) { still(); return; }
+    /* The still is how the scene ends. While there is a scene on its way, showing
+       it would give that away and then take it back, so for eight seconds the
+       room is only dark. */
+    sec.dataset.lwSort = 'wait';
+    const giveUp = () => { if (sec.dataset.lwSort === 'wait') { delete sec.dataset.lwSort; still(); } };
+    setTimeout(giveUp, 8000);
+    fetchSorting()
       .then(m => { SWAP = m.SWAP; return m.mount({ sec, stage, base: 'public/', stations: THREAD_STOPS, light: phone, wake: request }); })
       .then(s => { sorting = s; sec.dataset.lwSort = 'live'; request(); })
-      .catch(e => console.warn('[outside-work] the sorting did not load, showing the still:', e && e.message));
+      .catch(e => { giveUp(); console.warn('[outside-work] the sorting did not load, showing the still:', e && e.message); });
   }
 
   function request() {
@@ -1811,13 +1857,21 @@
     if (onScreen) request();
   }, { rootMargin: '10% 0px' }).observe(sec);
 
+  /* The sorting is the heaviest thing here and the first, so its files set off
+     earlier than the rest: four screens out. */
+  const early = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    early.disconnect();
+    if (lite()) letGo(); else fetchSorting().then(letGo, letGo);
+  }, { rootMargin: '400% 0px' });
+  early.observe(sec);
+
   const warm = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     warm.disconnect();
     Object.keys(BLOCKS).forEach(loadBlock);
     /* When there is a gap: the film above may still be scrubbing. */
     (window.requestIdleCallback || setTimeout)(loadSorting, { timeout: 1200 });
-    STATIONS.forEach(s => { const i = new Image(); i.src = IMG + s.mascot; });
   }, { rootMargin: '100% 0px' });
   warm.observe(sec);
 

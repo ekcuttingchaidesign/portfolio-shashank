@@ -1568,6 +1568,7 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
 
      data-lw-sort="live"   the scene is running. Without it this block shows the
                            finished sentence and the still, and nothing else
+     data-lw-sort="wait"   it is on its way: neither, for a few seconds at most
      data-lw-house="…"     what the hat is currently thinking
    ========================================================================== */
 .lw-gl {
@@ -1576,8 +1577,23 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   pointer-events: none;
   /* over the world, under the copy (3) */
   z-index: 2;
+  /* It may turn up with someone already standing in it. */
+  animation: lw-gl-in .6s ease both;
 }
+@keyframes lw-gl-in { from { opacity: 0; } }
 .lw[data-lw-sort="live"] .lw-node[data-still] { display: none; }
+.lw[data-lw-sort="wait"] :is(.lw-node[data-still] img, .lw-ima, .lw-name-w, .lw-copy-sort) { visibility: hidden; }
+/* Where he is about to be, so it comes and goes with the stop like he does. Held
+   back a moment: on most lines the scene beats it. */
+.lw[data-lw-sort="wait"] .lw-node[data-still]::after {
+  content: "Fetching the hat\2026";
+  /* margin, not top: with no picture in it the node is as wide as the scene and
+     no height at all, and a margin in % is a share of the width. */
+  position: absolute; left: 50%; top: 0; margin-top: 29%; transform: translateX(-50%);
+  font: 500 1.05rem/1 var(--sx-sans); white-space: nowrap;
+  color: #B9C8F5; animation: lw-wait 1.8s ease-in-out .5s infinite alternate both;
+}
+@keyframes lw-wait { from { opacity: 0; } to { opacity: .85; } }
 
 /* --- THE NAME -------------------------------------------------------------
    The house. It is written along the wall in windows, and sorting-room.js has
