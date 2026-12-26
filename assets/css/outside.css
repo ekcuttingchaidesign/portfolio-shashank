@@ -1709,9 +1709,6 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
    formula beside it in the markup: 883 of 1000vh. */
 [data-lw-cut] .lw { height: 1100vh; }
 [data-lw-cut] .lw-zone { top: 84.818%; }
-/* And 144vh shorter in the hat's, which is quick to make its mind up: 859 of 976vh. */
-[data-lw-cut="hat"] .lw { height: 1076vh; }
-[data-lw-cut="hat"] .lw-zone { top: 84.480%; }
 [data-lw-cut] .lw[data-lw-sort="wait"] .lw-node[data-still]::after { content: none; }
 [data-lw-cut] .lw[data-lw-sort="wait"] .lw-stage::after {
   content: "Winding the clock\2026";
@@ -1719,6 +1716,23 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   font: 500 1.05rem/1 var(--sx-sans); white-space: nowrap;
   color: #B9C8F5; animation: lw-wait 1.8s ease-in-out .5s infinite alternate both;
 }
+
+/* In the hat's there is a picture of the clock to look at in the meantime
+   (outside.js), and it only says anything if that goes on for a while. 1.30 is how
+   much of the picture is round the clock and not the clock. */
+[data-lw-cut="hat"] .lw[data-lw-sort="wait"] .lw-stage::after { content: none; }
+.lw-nine {
+  position: absolute; z-index: 1; display: none; pointer-events: none;
+  left: calc(var(--dial-x) - var(--dial-r) * 1.30); top: calc(var(--dial-y) - var(--dial-r) * 1.30);
+  width: calc(var(--dial-r) * 2.60); height: calc(var(--dial-r) * 2.60);
+  transition: opacity .3s .35s;
+}
+.lw:is([data-lw-sort="wait"], [data-lw-sort="live"]) .lw-nine { display: block; background: url("../../public/img/clock-nine.webp") center / 100% no-repeat; }
+.lw-nine::after {
+  content: "Winding the clock\2026"; position: absolute; left: 50%; top: 92%; transform: translateX(-50%);
+  font: 500 .95rem/1 var(--sx-sans); white-space: nowrap; color: #B9C8F5; animation: lw-wait 1.8s ease-in-out 3s infinite alternate both;
+}
+.lw[data-lw-sort="live"] .lw-nine::after { content: none; }
 
 /* The title, round the clock. The clock is the word between the nine and the five,
    so the word itself is only for whoever is being read to. outside.js measures the
@@ -1768,6 +1782,7 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   font-weight: 500;                       /* how wide it may be: seat() in sorting.js */
   font-size: clamp(1.05rem, 1.5vw, 1.7rem); line-height: 1.34; letter-spacing: -.012em; color: #D9E3FF;
 }
+@media (max-aspect-ratio: 6/5) { .lw-says[data-plain] p[data-say="look"] { font-size: min(1.55rem, 4.9vw); color: #E6ECFF; } }
 .lw-says p[data-on] [data-find] i { transition-delay: 0s; }
 .lw-says p[data-on] [data-find] i + i { transition-delay: .16s; }
 .lw-says p[data-on] [data-find]:not([data-on]) i { opacity: 0; transform: translate(-.3em, .35em) rotate(-3deg); }

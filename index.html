@@ -83,6 +83,16 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || (n && n.saveData)) return;
     try { if (!document.createElement('canvas').getContext('webgl2')) return; } catch (e) { return; }
     document.documentElement.setAttribute('data-lw-cut', c);
+    /* Somebody who has been sent straight to it: everything it is made of sets off
+       now, and not when the rest of the page has been read, but behind the page itself:
+       until it is there the picture of the clock is what counts. outside.js has the
+       list that matters; one missing from here is only later. */
+    if (location.hash !== '#outside-work') return;
+    function go(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous'; l.fetchPriority = as === 'image' ? 'high' : 'low'; document.head.appendChild(l); }
+    if (c === 'hat') go('preload', 'public/img/clock-nine.webp', 'image');
+    ['sorting', 'sorting-kit', 'sorting-room', 'sorting-wings', 'sorting-clock'].concat(c === 'hat' ? ['sorting-hall', 'sorting-mind'] : []).forEach(function (f) { go('modulepreload', 'assets/js/' + f + '.js'); });
+    go('modulepreload', 'assets/vendor/three-sorting.js');
+    go('preload', 'public/models/wizard.glb', 'fetch'); go('preload', 'public/models/hat.glb', 'fetch');
   })();
 </script>
 

@@ -574,6 +574,22 @@ is taken back if you scroll up past it. The wings and the way out are scrubbed.
 sorting holds for 280 and the way out takes 174. Three numbers have to agree:
 `.lw`'s height, `TRAVEL`, and `.lw-zone`'s `top`, which `index.html` derives.
 
+**Loading.** The files are asked for when the section is four windows away
+(`early`), and the scene is put together straight after, a few milliseconds at a
+time (`breath()` in `outside.js`, awaited between the pieces in `mount()`), so that
+whoever is scrolling through the film above does not feel it. Each thing's shaders
+are sent to the driver as soon as it exists (`prime`), and everything is drawn once
+into four pixels before anybody sees it, because the first time is the slow one. When
+the page has loaded and is idle the files are fetched into the browser's cache, for
+whoever comes by the nav. **A new piece in `mount()` that takes long should have an
+`await breath()` before it.**
+
+**Keeping up.** `size()` in `sorting.js` caps the canvas at 1.75 pixels to the CSS
+pixel (1.6 on a phone) and at 3.9 million in all. If the middle one of forty frames
+still takes longer than 21ms it is drawn a fifth coarser, and again, down to half. If two
+steps make no difference it goes back and stays there (`keepUp()`): then it was
+not the drawing that was slow.
+
 **Without it.** No WebGL, reduced motion or data saver gets
 `public/img/sorting-hero.webp`, a render of the whole room. If the room changes,
 render it again; `MASCOTS` in `outside.js` says where his foot is in it and how
@@ -611,8 +627,8 @@ What the two share:
 - The hat is smaller (`HAT_SCALE` 1.20, not 1.40).
 - One house. The hat speaks in large plain type with the thread under it, and there
   is no bubble. How it gets to RAVENCLAW is different in each, below. It is less
-  scroll than the page without a cut: 120vh in `window`, 144vh in `hat` (`SKIP` in
-  `outside.js`, `.lw`'s height and `.lw-zone` in the CSS, `last` in `CUTS`).
+  scroll than the page without a cut: 120vh in both (`SKIP` in `outside.js`, `.lw`'s
+  height and `.lw-zone` in the CSS, `last` in `CUTS`).
 - The moon in the window is a moon, with seas and craters (`REAL` in the window's
   shader).
 - No green is seen until the Patronus opens the smoke. Then the blocks come up
@@ -635,16 +651,35 @@ there, is an hour hand at five, so that is where the hat grows from, out to the
 brim. Then the floor lights, he is under it, it falls onto his head and the camera
 swings down to the front.
 
-Then it reads him, under its breath and quickly: "Hmm. Curious. Picky. Witty,
+Then it reads him, under its breath: "Hmm. Curious. Picky. Witty,
 allegedly." Those are the three knots further down the thread, where the evidence for
 them is, so nothing is claimed here that is not shown there, and the line under the
 name says as much (`data-then` on `.lw-why`). Each word is there when the thread, out
 of the hat's tip, has drawn what it means: a telescope, a quill, and the diadem, which
 has the line about wit written on it. They are small and faint, one unbroken line for
 all three (`sorting-mind.js`), and go round him the way the hands went. Then the hat
-takes them back, the candles go low, and it says it. From the hat landing to the name
-is about 45vh. An earlier version (commit `776bdff`) had four, large, with a claim and a
-fact under each: it took three times as long and read as a list of his own virtues.
+takes them back, the candles go low, and it says it. The reading is about 60vh. It has
+been twice that (commit `776bdff`: four of them, large, with a claim and a fact under
+each, which read as a list of his own virtues) and half (`3645689`: nobody could read
+it).
+
+**It has a speed limit.** However it is spaced, one flick of a thumb goes past three
+words. So the scene follows the scroll, but forwards no faster than `PACE` in
+`outside.js`: so many vh a second up to each place. At any ordinary speed that means
+the line is there for two and a half to three seconds, and whole for more than one of them. A slow
+scroll never meets the limit. The scene is never more than `REACH` behind, catches up
+after the name, has caught up by the end of the section, and has no limit going
+back. If `CUTS.hat` moves, the places in `PACE` move with it.
+
+**The clock is there from the start.** `public/img/clock-nine.webp` is a picture of it
+at nine, taken from the scene, and `.lw-nine` puts it where the clock will be until
+there is one. It only says "Winding the clock" if that takes more than three seconds.
+Whoever scrolls on before then stays at nine, and the day starts when there is something
+to show it with; past `REACH` they are let go.
+On a link straight to `#outside-work` the script in the head of `index.html` sends for
+the picture and everything the scene is made of before the rest of the page is read.
+**If the clock or its light changes, take the picture again**: the dial's radius is
+the picture's width divided by 2.6, and it fades out from 1.03 of the radius to 1.28.
 
 `read` and `each` in `CUTS.hat` are where the reading starts and how much scroll each
 one gets; `MIND` is what is drawn, and `[data-find]` in the hat's line is the words.
@@ -661,7 +696,7 @@ Both are timed in vh of the section's own scroll, in `CUTS` at the top of
 `sorting.js`. `cutTo()` there is their camera, `tell()` drives the clock, and
 `sorting-clock.js` builds it, in units of the dial's radius.
 
-**The clock** is geometry, lit in its own shader: about 109,000 triangles, no
+**The clock** is geometry, lit in its own shader: about 96,000 triangles, no
 textures and no downloads beyond the script. Nothing on it glows. It reflects a
 studio with four lamps in it, the flat parts are brushed, and once a frame its
 heights are drawn into a small picture that every part reads its shade and its
@@ -681,4 +716,4 @@ If one of these is chosen, make it the page: drop the switch, put its numbers in
 
 Tested in headless Chromium with software WebGL, at 1920x1080, 1440x810,
 1366x768, 1024x768, 1000x820, 430x932, 390x844 and 360x640. Frame rate on real
-machines and phones has not been measured.
+machines and phones has not been measured, which is what `keepUp()` is for.

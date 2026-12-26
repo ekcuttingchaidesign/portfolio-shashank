@@ -69,14 +69,17 @@ const TRIES = {
              breath: three things, one every `each`, from `read`. It takes them
              back in (`gather`), and says what they come to
 
+   The reading has to be read, and a wheel can throw the page past it in a blink. So
+   outside.js also has a speed limit (PACE), placed against these numbers.
+
    `last` is where the stop's dwell ends, and outside.js has to agree with it: 441
-   less the SKIP of that cut.                                                */
+   less the SKIP of the cuts.                                                */
 const FIVE = 100;
 const CUTS = {
   window: { hours: [38, 98], strike: 101, out: [103, 172], works: [102, 136], iron: [128, 160], room: [104, 142], turn: [134, 180],
             drop: [160, 187], thread: [104, 124, 176, 200], ask: 188, eat: [206, 251], shout: 255, wings: [279, 315], last: 321 },
   hat:    { hours: [38, 98], strike: 101, grow: [103, 133], room: [106, 150],
-            drop: [131, 172], out: [160, 208], thread: [104, 150, 186, 201], ask: 190, read: 201, each: 8, eat: [201, 226], gather: [226, 234], shout: 235, wings: [257, 291], last: 297 }
+            drop: [131, 172], out: [160, 208], thread: [104, 150, 186, 201], ask: 187, read: 200, each: 12, eat: [200, 250], gather: [250, 258], shout: 259, wings: [281, 315], last: 321 }
 };
 const onDwell = (C, v) => (v - FIVE) / (C.last - FIVE);
 const asQ = C => { const at = v => onDwell(C, v); return { drop: C.drop.map(at), weigh: [at(C.ask), at(C.shout)], eat: C.eat.map(at), shout: at(C.shout), wings: C.wings.map(at), reads: !!C.read }; };
@@ -446,7 +449,12 @@ function buildHat(gltf, uni, rim, grow) {
 const FOV = 24, DIST = 9, PITCH = 13 * Math.PI / 180, LENS = 2 * Math.tan(FOV * Math.PI / 360);
 const CHEST = 1.12;
 
-export async function mount({ sec, stage, base, stations, light, wake, cut: opens }) {
+/* Put together a piece at a time. `breath` lets the page have a turn if it is owed
+   one: somebody may well be scrolling through the film above while this goes on.
+   `files` are the two models, already on their way. And the graphics driver, which
+   is what takes longest on most machines, is told what it will have to compile as
+   soon as each thing exists, so it does that beside the rest and not after it. */
+export async function mount({ sec, stage, base, stations, light, wake, cut: opens, files = {}, breath = () => {} }) {
   const C = CUTS[opens] || null, Q = C ? asQ(C) : TRIES, reads = !!(C && C.read), HAT_SCALE = C ? 1.20 : 1.40;
   const canvas = document.createElement('canvas');
   canvas.className = 'lw-gl'; canvas.setAttribute('aria-hidden', 'true');
@@ -454,7 +462,9 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   renderer.setClearColor(0, 0); renderer.toneMapping = T.NoToneMapping;
 
   const loader = new T.GLTFLoader();
-  const [manG, hatG, works, halls, head_] = await Promise.all([loader.loadAsync(base + 'models/wizard.glb'), loader.loadAsync(base + 'models/hat.glb'), C && import('./sorting-clock.js'), reads && import('./sorting-hall.js'), reads && import('./sorting-mind.js')]);
+  const model = async id => (files[id] ? loader.parseAsync(await files[id], base + 'models/') : loader.loadAsync(base + 'models/' + id + '.glb'));
+  const models = Promise.all([model('wizard'), model('hat')]); models.catch(() => {});      // it is waited for, and heard, below
+  const [works, halls, head_] = await Promise.all([C && import('./sorting-clock.js'), reads && import('./sorting-hall.js'), reads && import('./sorting-mind.js')]);
 
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, .3, 40), rest = cam.clone();
   cam.rotation.set(-PITCH, 0, 0); cam.updateMatrixWorld(true); rest.rotation.set(-PITCH, 0, 0);
@@ -493,6 +503,9 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
      page pixels at the world's own scale, y down. Everything that has to agree
      with the page is placed on it. --- */
   const sheet = new T.Group(); sheet.quaternion.copy(cam.quaternion); scene.add(sheet);
+  const prime = o => renderer.compile(o, cam, scene);
+  /* The clock first: it is the first thing there is to see, and needs no model. */
+  const clock = C ? await works.buildClock({ light, breath, prime }) : null;
   const common = { uRes: { value: new T.Vector2(1, 1) }, uPx: { value: 1 }, uTime: { value: 0 } };
 
   /* --- the room, and his shadow on the floor of it ---
@@ -501,6 +514,8 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
      have to be down before he is. --- */
   const room = buildRoom(light, !!C, reads), hall = reads ? halls.buildHall(light, room) : null; scene.add(room.g);
   if (hall) room.g.add(hall.g);
+  prime(room.g); await breath();
+  const [manG, hatG] = await models; await breath();
   const flat = { uDark: { value: 0 } };
   const shade = (geo, skin) => {
     const m = new T.MeshBasicMaterial({ color: 0, transparent: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthFunc: T.LessDepth });
@@ -531,6 +546,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   const st = stool(); turn.add(st.g);
   const wear = { uHat: { value: new T.Matrix4() }, uWear: { value: 0 } };
   const man = buildMan(manG, { ...rim, ...wear }, shade); turn.add(man.g);
+  await breath();
   const hatU = { uJaw: { value: 0 }, uBrow: { value: 0 }, uFlop: { value: 0 }, uSquash: { value: 0 }, uGlow: { value: 0 }, uTip: { value: new T.Vector2() } };
   const grow = C && C.grow ? { uGrow: { value: 0 }, uTrim: { value: 1 }, uSun: { value: new V3() }, uBrim: { value: Array.from({ length: 6 }, () => new T.Vector2()) } } : null;
   const hat = buildHat(hatG, hatU, rim, grow); scene.add(hat);
@@ -557,7 +573,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
   /* --- the clock, in the cuts that have one. `rim_` is how wide the hat's brim is
      and `tipAt` where on a dial its tip points, seen from above. --- */
-  const clock = C ? works.buildClock({ light }) : null;
+  prime(turn); prime(hat); await breath();
   let brimR = 0, tipAt = 0; const TIP = new V3();
   if (C) {
     scene.add(clock.g); if (opens === 'hat') clock.g.rotation.x = -Math.PI / 2;
@@ -585,6 +601,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   }
 
   /* --- the wings at his back, and the bird that leads --- */
+  await breath();
   const wings = buildWings({ lite: light }), bird = buildWings({ lite: light, ghost: true });
   wings.back.renderOrder = -2; wings.front.renderOrder = 5; bird.back.renderOrder = 6; bird.body.renderOrder = 7;
   const onWing = r => { const s = r() < .5 ? -1 : 1, a = r(); return [s * (.15 + 1.7 * a), .10 + .5 * a + (r() - .75) * (.5 + .6 * a), (r() - .3) * .5]; };
@@ -663,6 +680,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   const minds = reads ? head_.MIND.map(m => { const o = strand(4.2, 50, [1, .80, .56]); o.id = m.id; o.pic = head_.trace(m.draw(), .010); o.u.uPin.value.set(2, 3); o.m.renderOrder = 3; o.p = o.head = 0; return o; }) : [];
   outT.m.renderOrder = 5.6;
   let key = '', coil = [0, 1], mark = {}, five = 0;
+  prime(wings.g); prime(bird.g); prime(sheet); await breath();
 
   function lay(s, M) {
     const k = [s.spacing, s.phone, s.clock.x | 0, s.clock.y | 0, s.off.x | 0, s.off.y | 0, M | 0, C && [dial.r, dial.at.y].map(v => v.toFixed(3))].join();
@@ -787,9 +805,12 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   const hoverP = new V3(), hoverQ = new T.Quaternion(), landP = new V3(), landQ = new T.Quaternion(), _m = new T.Matrix4(), _s = new V3(), _e = new T.Euler(), _p = new V3();
   const mouth = new V3(), out = { hat: { x: 0, y: 0, r: 0 }, foot: 0, knots: [], reveal: {}, front: false, hrs: 9 };
 
+  /* How finely it is drawn: as finely as the screen, up to a point, and up to so
+     many pixels in all. */
+  let ease = 1;
   function size() {
     VW = innerWidth; VH = innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, light ? 1.6 : 1.75);
+    dpr = Math.min(devicePixelRatio || 1, light ? 1.6 : 1.75); dpr = Math.max(Math.min(dpr, .8), Math.min(dpr, Math.sqrt(3.9e6 / (VW * VH))) * ease);
     renderer.setPixelRatio(dpr); renderer.setSize(VW, VH, false);
     common.uRes.value.set(VW, VH); veil.material.uniforms.uAsp.value = VW / VH;
   }
@@ -797,6 +818,24 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
   const toScreen = (v, c = cam) => { _p.copy(v).project(c); return { x: (_p.x + 1) / 2 * VW, y: (1 - _p.y) / 2 * VH }; };
   const toSheet = v => sheet.worldToLocal(v.clone());
+
+  /* And if this machine cannot keep up with that, less finely. Nobody can see a
+     fifth fewer pixels in something that moves, and everybody can see it stutter.
+     It goes by the middle one of forty frames, or of a second and a half of them, so
+     that one slow one means nothing, and if it is no quicker for it then it is not the
+     drawing that is slow (a phone saving its battery, say), and it is put back and
+     left alone. */
+  const beats = [], best = { ease: 1, mid: 0, goes: 0 }; let beatT = 0, beatsT = 0, settled = false;
+  function keepUp(now) {
+    const gap = now - beatT; beatT = now; if (settled || gap > 800 || !cur.any) { beats.length = beatsT = 0; return; }
+    beatsT += gap; if (beats.push(gap) < 40 && (beatsT < 1400 || beats.length < 6)) return;
+    const mid = beats.sort((a, b) => a - b)[beats.length >> 1]; beats.length = beatsT = 0;
+    if (mid <= 21) { best.mid = 0; return; }
+    /* A screen shows a frame or waits for the next one, so a step that was half of
+       what it needed shows nothing. It gets two before it is told off. */
+    if (!best.mid || mid < best.mid * .92) { best.ease = ease; best.mid = mid; best.goes = 0; } else best.goes++;
+    settled = best.goes > 1 || ease < .5; ease = settled ? best.ease : ease * .82; size();
+  }
 
   /* The names are laid to the window: as far along the wall as it can see and as
      far up. Measuring that many letters takes a moment, so it is done when the
@@ -822,6 +861,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   function frame(s) {
     const t = s.still ? 4 : s.now / 1000, dt = s.still ? 1 : Math.min(.05, Math.max(.001, t - last)); last = t;
     if (C) s.v = s.p * s.travel;
+    if (!s.still) keepUp(s.now);
     const here = s.near > -.50 && s.w < W.swap && (!C || s.seen), shut = here ? ss(s.w, W.close[0], W.close[1]) : 0, idle = s.still ? 0 : 1;
 
     /* --- the camera. It travels with the page's own, and near things pass
@@ -1323,8 +1363,9 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     /* What it finds it says one word at a time, and the line under them gets there with it. */
     const xe = say.id === 'look' ? lerp(x0 + say.w * .16, x1, Math.min(1, mind.sure * 1.12)) : x1, full = d + `L${xe.toFixed(1)} ${base.toFixed(1)}`;
     string.setAttribute('d', full); haze.setAttribute('d', full);
-    const len = string.getTotalLength(), at = string.getPointAtLength(len * e);
-    string.style.strokeDasharray = haze.style.strokeDasharray = `${(len * e).toFixed(1)} ${(len + 9).toFixed(1)}`;
+    /* Measuring a path is slow, and once it is all there it does not need it. */
+    const whole = e >= 1, len = whole ? 0 : string.getTotalLength(), at = whole ? { x: xe, y: base } : string.getPointAtLength(len * e), dash = whole ? 'none' : `${(len * e).toFixed(1)} ${(len + 9).toFixed(1)}`;
+    if (line.dash !== dash) line.dash = string.style.strokeDasharray = haze.style.strokeDasharray = dash;
     tip.setAttribute('cx', at.x.toFixed(1)); tip.setAttribute('cy', at.y.toFixed(1));
     p.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
   }
@@ -1370,9 +1411,15 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   aim(cam, VW / 2, VH * .8, VH * .3);
   /* This asks the driver over and over whether it is done. One that never says so
      must not be the reason nobody sees any of it. */
-  await Promise.race([renderer.compileAsync(scene, cam), new Promise(k => setTimeout(k, 6000))]);
-  if (clock) clock.heights(renderer);
-  renderer.render(scene, cam); renderer.clear();
+  await Promise.race([Promise.all([renderer.compileAsync(scene, cam), clock && clock.ready(renderer)]), new Promise(k => setTimeout(k, 6000))]);
+  await breath(); if (clock) { clock.heights(renderer); await breath(); }
+  /* One at a time: the first time anything is drawn is when it is handed over. Into
+     four pixels of it, since nobody is looking. */
+  renderer.setScissorTest(true); renderer.setScissor(0, 0, 2, 2);
+  const each = []; scene.traverse(o => { if (o.isMesh || o.isPoints) { each.push([o, o.layers.mask]); o.layers.mask = 0; } });
+  for (const [o, mask] of each) { o.layers.mask = mask; renderer.render(scene, cam); o.layers.mask = 0; await breath(); }
+  for (const [o, mask] of each) o.layers.mask = mask;
+  renderer.setScissorTest(false); renderer.clear();
   all.forEach(o => { o.visible = false; }); if (hall) hall.all.forEach(o => { o.visible = true; });
   stage.querySelector('.lw-world').after(canvas);
 

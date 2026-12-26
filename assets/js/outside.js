@@ -433,8 +433,20 @@
      tower from the start, with a clock there, and the first green thing in the
      section is what the Patronus lets in. The hat makes its mind up in one go too,
      which is SKIP vh less of it. assets/js/sorting.js has the cuts. */
-  const CUT = document.documentElement.dataset.lwCut || null, SKIP = CUT === 'hat' ? 144 : CUT ? 120 : 0;
+  const CUT = document.documentElement.dataset.lwCut || null, SKIP = CUT ? 120 : 0;
   const TRAVEL = 1120 - SKIP, at = vh => vh / TRAVEL, past = vh => at(vh - SKIP);
+
+  /* How fast the hat's cut may go by, in vh a second, each up to a place in the scroll.
+     The scroll is still what moves it, and nobody who takes it gently will ever meet
+     one of these. But one flick of a wheel or a thumb is worth most of a scene, and
+     the hat says three words in there that are to be read, and wings that close in two
+     frames have not closed. So it finishes what it is
+     saying (written by 229, and there for two seconds after that) and catches up. It is
+     never more than REACH behind, less than that towards the end so that the last of
+     it is not left behind, and it has no limit going back. */
+  const PACE = CUT === 'hat' ? [[100, 160], [200, 110], [229, 26], [258, 15], [321, 70], [400, 60], [495, 120], [760, 340]] : null, REACH = 320;
+  const reach = v => at(Math.min(REACH, 20 + .8 * Math.max(0, TRAVEL - v)));
+  const paceAt = v => { for (const [to, rate] of PACE) if (v < to) return rate; return 0; };
 
   const KEYS = [
     /* In vh of scroll, so what each stop is given can be read straight off.
@@ -880,13 +892,14 @@
     const v = p * TRAVEL, h = sorting ? clamp01((hrs - 9) / 8) : ss01((v - 38) / 60), go = ss01((v - 102) / 8), last = ss01((v - 106) / 8), hot = Math.exp(-Math.pow((v - 101) / 2.6, 2));
     titleEl.style.visibility = last >= 1 || reveal < .01 ? 'hidden' : '';
     titleEl.style.transform = `translate3d(${(-.36 * vw * Math.pow(1 - wall.open, 1.35)).toFixed(1)}px,0,0)`;
+    if (standIn && standIn.isConnected) { standIn.style.transform = titleEl.style.transform; standIn.style.opacity = sorting ? 0 : (1 - ss01((v - 104) / 24)).toFixed(3); }
     nine.style.setProperty('--fill', (1 - h).toFixed(3)); five.style.setProperty('--fill', h.toFixed(3));
     five.style.setProperty('--hot', hot.toFixed(3));
     serif_.style.opacity = (1 - last).toFixed(3);
     if (face.round) {
       nine.style.opacity = five.style.opacity = (1 - go).toFixed(3); tail_.style.opacity = '';
       nine.style.transform = `translate3d(${(-.05 * vw * go).toFixed(1)}px,0,0)`; five.style.transform = `translate3d(${(.05 * vw * go).toFixed(1)}px,0,0)`;
-      serif_.querySelectorAll('.lw-w').forEach(el => { el.style.cssText = el.style.cssText.replace(/(opacity|transform|filter):[^;]*;?/g, ''); });
+      serif_.querySelectorAll('.lw-w').forEach(el => { const s = el.style; if (s.opacity || s.transform || s.filter) s.opacity = s.transform = s.filter = ''; });
     } else tail_.style.opacity = (1 - go).toFixed(3);
   }
   /* `.lw-name` is the sorting's other half: the house, set behind him. Same
@@ -1155,6 +1168,11 @@
      side the line is written out, above it. */
   const face = { x: 0, y: 0, r: 0, round: false, none: false };
   /* No scene, no clock: then the line is written out, and stands by itself. */
+  /* Until the scene can draw the clock there is a picture of it, taken from the scene,
+     at nine, where and as big as it is going to be. The scene comes up over it and it
+     is taken away. Whoever scrolled here never sees it: by then there is a scene. */
+  const standIn = CUT === 'hat' ? stage.appendChild(Object.assign(document.createElement('div'), { className: 'lw-nine' })) : null;
+  if (standIn) standIn.setAttribute('aria-hidden', 'true');
   const noClock = v => { if (!CUT || face.none === v) return; face.none = v; sec.toggleAttribute('data-lw-noclock', v); placeDial(); };
   function placeDial() {
     face.round = !phone && vw / vh >= 1.15 && !face.none;
@@ -1413,8 +1431,9 @@
      scene, except that it never moves. So they are all asked for at once, and
      asked again if they do not come. import() and the model loader then find them
      in the browser's cache. */
+  const SORT_MODELS = { wizard: 'public/models/wizard.glb', hat: 'public/models/hat.glb' };
   const SORT_FILES = ['assets/vendor/three-sorting.js', 'assets/js/sorting.js', 'assets/js/sorting-kit.js',
-    'assets/js/sorting-room.js', 'assets/js/sorting-wings.js', 'public/models/wizard.glb', 'public/models/hat.glb',
+    'assets/js/sorting-room.js', 'assets/js/sorting-wings.js',
     ...(CUT ? ['assets/js/sorting-clock.js'] : []), ...(CUT === 'hat' ? ['assets/js/sorting-hall.js', 'assets/js/sorting-mind.js'] : [])];
   async function fetchFile(url) {
     for (let i = 1; ; i++) {
@@ -1426,8 +1445,7 @@
         const r = await fetch(url, { signal: quit.signal, priority: 'high' });
         clearTimeout(t);
         if (!r.ok) throw new Error(r.status + ' ' + url);
-        await r.arrayBuffer();
-        return;
+        return await r.arrayBuffer();
       } catch (e) {
         clearTimeout(t);
         if (i >= 6) throw e;
@@ -1438,21 +1456,45 @@
   const lite = () => navigator.connection && navigator.connection.saveData;
   let sortModule = null;
   /* A browser may remember that an import failed, so the second go is by another name. */
-  const fetchSorting = () => sortModule || (sortModule = Promise.all(SORT_FILES.map(fetchFile))
-    .then(() => import('./sorting.js').catch(() => import('./sorting.js?again'))));
+  const sortModels = {};
+  const fetchSorting = () => {
+    if (sortModule) return sortModule;
+    for (const id in SORT_MODELS) (sortModels[id] = fetchFile(SORT_MODELS[id])).catch(() => {});      // mount() waits for them, and hears it
+    return (sortModule = Promise.all(SORT_FILES.map(fetchFile)).then(() => import('./sorting.js').catch(() => import('./sorting.js?again'))));
+  };
 
+  /* Putting it together is a second's work on a slow machine, and is done in the gaps:
+     a few milliseconds, and then whoever is scrolling has the page back. While the
+     section is still a way off those are the gaps the browser says are free. Once
+     somebody is nearly at it, all of them. */
+  let hurry = false, since = 0;
+  const pipe = new MessageChannel(), turns = []; pipe.port1.onmessage = () => turns.shift()();
+  function breath() {
+    if (performance.now() - since < (hurry ? 10 : 5)) return;
+    return new Promise(k => {
+      const go = () => { since = performance.now(); k(); };
+      if (hurry || !window.requestIdleCallback) { turns.push(go); pipe.port2.postMessage(0); } else requestIdleCallback(go, { timeout: 250 });
+    });
+  }
+
+  /* The still is how the scene ends. While there is a scene on its way, showing
+     it would give that away and then take it back, so for eight seconds from when
+     somebody is close enough to see, the room is only dark. */
+  const noScene = () => sec.dispatchEvent(new CustomEvent('lw:still'));
+  let waits = 0;
+  const giveUp = () => {
+    if (sec.dataset.lwSort !== 'wait') return;
+    /* Somebody looking at the picture of the clock is looking at a clock. */
+    if (standIn && render.p * TRAVEL < 104 && ++waits < 5) { setTimeout(giveUp, 3000); return; }
+    delete sec.dataset.lwSort; noClock(true); noScene();
+  };
   function loadSorting() {
-    const still = () => sec.dispatchEvent(new CustomEvent('lw:still'));
-    if (lite()) { still(); return; }
-    /* The still is how the scene ends. While there is a scene on its way, showing
-       it would give that away and then take it back, so for eight seconds the
-       room is only dark. */
+    if (loadSorting.on) return; loadSorting.on = true;
+    if (lite()) { noScene(); return; }
     sec.dataset.lwSort = 'wait';
-    const giveUp = () => { if (sec.dataset.lwSort === 'wait') { delete sec.dataset.lwSort; noClock(true); still(); } };
-    setTimeout(giveUp, 8000);
     fetchSorting()
-      .then(m => { SWAP = m.SWAP; return m.mount({ sec, stage, base: 'public/', stations: THREAD_STOPS, light: phone, wake: request, cut: CUT }); })
-      .then(s => { sorting = s; sec.dataset.lwSort = 'live'; noClock(false); request(); })
+      .then(m => { SWAP = m.SWAP; return m.mount({ sec, stage, base: 'public/', stations: THREAD_STOPS, light: phone, wake: request, cut: CUT, files: sortModels, breath }); })
+      .then(s => { sorting = s; sec.dataset.lwSort = 'live'; noClock(false); request(); if (standIn) setTimeout(() => standIn.remove(), 1200); })
       .catch(e => { giveUp(); console.warn('[outside-work] the sorting did not load, showing the still:', e && e.message); });
   }
 
@@ -1473,10 +1515,19 @@
        than being it, about a tenth of a second behind. A jump is a jump: a link in
        the nav, or the End key, does not get played back. Both ends of it are in a
        dwell, where letting go cannot be seen. */
-    const dt = Math.min(.05, (now - (render.last || now)) / 1000); render.last = now;
-    const held = sorting && !still && render.p !== undefined && Math.abs(at_ - render.p) < at(130) &&
-                 at_ > at(CUT ? 8 : 80) && at_ < past(650);
-    const p = render.p = held ? at_ + (render.p - at_) * Math.exp(-dt / (wingAt(at_) > 0 && wingAt(at_) < 1 ? .15 : .09)) : at_;
+    const gone = (now - (render.last || now)) / 1000, dt = Math.min(.05, gone); render.last = now;
+    const held = sorting && !still && render.p !== undefined && Math.abs(at_ - render.p) < at(PACE ? REACH + 60 : 130) &&
+                 at_ > at(CUT ? 8 : 80) && (at_ < past(650) || render.late);
+    let p = held ? at_ + (render.p - at_) * Math.exp(-(PACE ? Math.min(.25, gone) : dt) / (wingAt(at_) > 0 && wingAt(at_) < 1 ? .15 : .09)) : at_;
+    if (held && PACE && p > render.p) {
+      const rate = paceAt(render.p * TRAVEL);
+      /* So many vh a second, however few frames that second had. */
+      if (rate) p = Math.max(Math.min(p, render.p + at(rate) * Math.min(.25, gone)), at_ - reach(at_ * TRAVEL));
+    }
+    /* Until there is a scene there is only the picture of the clock, at nine. So it
+       stays nine, and the day starts when there is something to show it with. */
+    if (standIn && !sorting && sec.dataset.lwSort === 'wait' && at_ < at(36 + REACH)) p = Math.min(p, at(36));
+    render.p = p; render.late = held && at_ - p > at(.3);
 
     /* The reveal normally arrives from the landing engine, which is the only
        thing that knows where the film is. If it never calls — the engine is
@@ -1578,6 +1629,9 @@
          the next frame's subject is standing in the middle of the window. */
       const trail = n.last ? 1 : 1 - clamp01((behind - (n.keep ?? TRAIL_KEEP) * spacing) / (TRAIL_FADE * spacing));
       let e = entrance(n, camT) * trail * (n.last ? 1 : dissolve) * (hero ? afterFive : outdoors);
+      /* Indoors that is nought for nearly all of them, frame after frame. */
+      if (e < .0005 && n.kind !== 'mascot') { if (!n.gone) { n.gone = true; n.el.style.opacity = 0; } continue; }
+      n.gone = false;
       if (lands && n.kind !== 'mascot') {
         const k = clamp01((wing - .575 - .30 * Math.min(1, Math.hypot(x - cx, y - cy) / vw)) / .17);
         e *= clamp01(k * 2.6); y += (1 - SPRING(k)) * 190 * worldScale;
@@ -1715,12 +1769,16 @@
       }
     }
 
+    /* Half way between two stops both are at a fifth, one over the other, and on a
+       phone that is the same few lines of the screen. In the hat's the one has gone
+       before the other comes. */
+    const FADE = (CUT === 'hat' ? 330 : 420) * spacing;
     /* Copy drifts at its reduced rate and fades on a proximity band, so it is
        legible for the whole dwell and gone well before the next stop. */
     for (const c of copyEls) {
       const d = (c.t * spacing - camT);
       const dist = Math.abs(d);
-      let op = 1 - clamp((dist - 380 * spacing) / (420 * spacing), 0, 1);
+      let op = 1 - clamp((dist - 380 * spacing) / FADE, 0, 1);
       /* The camera does not move while the wings close, so distance says nothing
          here. These two go before they do, and come once it has cleared. */
       if (c.id === 'sort') op *= afterFive;
@@ -1740,7 +1798,7 @@
        frame, not three elements that happen to agree. */
     if (endFrame.length) {
       const md = Math.abs(CONTACT_T * spacing - camT);
-      const ef = 1 - clamp((md - 380 * spacing) / (420 * spacing), 0, 1);
+      const ef = 1 - clamp((md - 380 * spacing) / FADE, 0, 1);
       const eo = ef.toFixed(3);
       for (const el of endFrame) el.style.opacity = eo;
 
@@ -1983,12 +2041,14 @@
     if (onScreen) request();
   }, { rootMargin: '10% 0px' }).observe(sec);
 
-  /* The sorting is the heaviest thing here and the first, so its files set off
-     earlier than the rest: four screens out. */
+  /* The sorting is the heaviest thing here and the first, so it sets off earlier
+     than the rest: four screens out, and with luck it is standing there by the time
+     anybody is. */
   const early = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     early.disconnect();
-    if (lite()) letGo(); else fetchSorting().then(letGo, letGo);
+    if (lite()) { letGo(); return; }
+    loadSorting(); fetchSorting().then(() => Promise.all(Object.values(sortModels))).then(letGo, letGo);
   }, { rootMargin: '400% 0px' });
   early.observe(sec);
 
@@ -1996,10 +2056,17 @@
     if (!es.some(e => e.isIntersecting)) return;
     warm.disconnect();
     Object.keys(BLOCKS).forEach(loadBlock);
-    /* When there is a gap: the film above may still be scrubbing. */
-    (window.requestIdleCallback || setTimeout)(loadSorting, { timeout: 1200 });
+    hurry = true; loadSorting(); setTimeout(giveUp, 8000);
   }, { rootMargin: '100% 0px' });
   warm.observe(sec);
+
+  /* And its files before that, when the page has nothing better to do, for whoever
+     comes here by the nav. This only puts them in the browser's cache: if it goes
+     wrong nothing is lost, and the real asking is still to come. */
+  const ahead = () => (window.requestIdleCallback || setTimeout)(() => {
+    if (!sortModule && !lite()) [...SORT_FILES, ...Object.values(SORT_MODELS)].reduce((last, url) => last.then(() => fetch(url, { priority: 'low' }).then(r => r.arrayBuffer())).catch(() => {}), Promise.resolve());
+  }, { timeout: 5000 });
+  if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead, { once: true });
 
   /* ==========================================================================
      13 · LOOP

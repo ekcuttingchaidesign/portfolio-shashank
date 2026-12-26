@@ -50,18 +50,28 @@ const M = {
    ====================================================================== */
 const circle = (r, n, x = 0, y = 0) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * TAU) * r, y + Math.sin(i / n * TAU) * r]);
 const ROUND = 3;                    // steps in a rounded edge
+const BALL = (g => { g.computeBoundingSphere(); return g.boundingSphere; })(new T.PlaneGeometry(1.5, 1.5));
 
 function forge() {
-  const P = [], N = [], S = [], C = []; let m = M.black, ox = 0, oy = 0;
+  /* Written straight into what the card will be handed: there is a third of a
+     million of these numbers, and the page is waiting. */
+  let cap = 4096, count = 0, P = new Float32Array(cap * 3), N = new Int16Array(cap * 3), S = new Int8Array(cap * 4), C = new Uint8Array(cap * 4);
+  const I = []; let m = M.black, ox = 0, oy = 0;
+  const more = () => { cap *= 2; [P, N, S, C] = [P, N, S, C].map(A => { const B = new A.constructor(A.length * 2); B.set(A); return B; }); };
   const put = (p, n) => {
-    P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]);
+    if (count === cap) more();
+    const i3 = count * 3, i4 = count * 4;
+    P[i3] = p[0]; P[i3 + 1] = p[1]; P[i3 + 2] = p[2];
+    for (let k = 0; k < 3; k++) N[i3 + k] = Math.round(clamp(n[k]) * 32767);
     let a = 0, b = 0;
     if (m.k) { const x = p[0] - ox, y = p[1] - oy, l = Math.hypot(x, y) || 1, s = m.s || 0;
       if (m.k === 1 || m.k === 4) { a = -y / l * s; b = x / l * s; } else if (m.k === 2) { a = x / l * s; b = y / l * s; } else if (m.d) { a = m.d[0] * s; b = m.d[1] * s; } }
-    S.push(a / 2, b / 2, 0, m.k / 8); C.push(...m.c, m.r);
+    S[i4] = Math.round(clamp(a / 2) * 127); S[i4 + 1] = Math.round(clamp(b / 2) * 127); S[i4 + 2] = 0; S[i4 + 3] = Math.round(m.k / 8 * 127);
+    const q = m.q || (m.q = [...m.c, m.r].map(v => Math.round(Math.sqrt(clamp01(v)) * 255))); C[i4] = q[0]; C[i4 + 1] = q[1]; C[i4 + 2] = q[2]; C[i4 + 3] = q[3];
+    return count++;
   };
-  const quad = (a, b, c, d, na, nb = na, nc = na, nd = na) => { put(a, na); put(b, nb); put(c, nc); put(a, na); put(c, nc); put(d, nd); };
-  const tri = (a, b, c, n) => { put(a, n); put(b, n); put(c, n); };
+  const quad = (a, b, c, d, na, nb = na, nc = na, nd = na) => { const i = put(a, na); put(b, nb); put(c, nc); put(d, nd); I.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+  const tri = (a, b, c, n) => { I.push(put(a, n), put(b, n), put(c, n)); };
 
   /* What an outline needs to be drawn smaller all round by the same amount, and
      which way each of its edges faces. Anticlockwise, facing out. */
@@ -83,12 +93,13 @@ function forge() {
   const o = {
     from(x, y) { ox = x; oy = y; return o; },
     /* A plate of any outline you can see all of from its middle, with a rounded
-       edge. With `inn`, the same number of points further in, it has a hole. */
-    plate(out, { inn, z = 0, h, bev = .006, top, edge, side = edge, flat, flatIn, mid }) {
+       edge. With `inn`, the same number of points further in, it has a hole, and `hid`
+       is for one nobody can see the inside of. */
+    plate(out, { inn, z = 0, h, bev = .006, top, edge, side = edge, flat, flatIn, mid, hid }) {
       const zt = z + h, E = edges(out, 1, flat); lip(out, E, z, zt, bev, side, edge);
       const oT = out.map((p, i) => [p[0] - E.mi[i][0] * bev, p[1] - E.mi[i][1] * bev, zt]), n = out.length;
       if (inn) {
-        const I = edges(inn, -1, flatIn); lip(inn, I, z, zt, bev, side, edge); const iT = inn.map((p, i) => [p[0] - I.mi[i][0] * bev, p[1] - I.mi[i][1] * bev, zt]);
+        const I = edges(inn, -1, flatIn); if (!hid) lip(inn, I, z, zt, bev, side, edge); const iT = inn.map((p, i) => [p[0] - I.mi[i][0] * bev, p[1] - I.mi[i][1] * bev, zt]);
         m = top; for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad(iT[i], oT[i], oT[j], iT[j], [0, 0, 1]); }
       } else {
         const c = mid || out.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]);
@@ -128,9 +139,9 @@ function forge() {
       return o;
     },
     done() {
-      const g = new T.BufferGeometry(), i8 = a => Int8Array.from(a, v => Math.round(clamp(v) * 127)), at = (n, a, c) => g.setAttribute(n, new T.BufferAttribute(a, c, true));
-      g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
-      at('normal', Int16Array.from(N, v => Math.round(clamp(v) * 32767)), 3); at('aSmear', i8(S), 4); at('aMetal', Uint8Array.from(C, v => Math.round(Math.sqrt(clamp01(v)) * 255)), 4);
+      const g = new T.BufferGeometry(), at = (n, a, c, fit = true) => g.setAttribute(n, new T.BufferAttribute(a.slice(0, count * c), c, fit));
+      at('position', P, 3, false); at('normal', N, 3); at('aSmear', S, 4); at('aMetal', C, 4); g.setIndex(new T.BufferAttribute(new Uint32Array(I), 1));
+      g.boundingSphere = BALL;      // or three works it out, corner by corner, to sort by
       return g;
     }
   };
@@ -322,7 +333,11 @@ const TRAIN = [
 ];
 const SKY = [-.182, .345, .152], BAL = [.095, -.335], BAL_R = .196, BEAT = 5.2;
 
-export function buildClock({ light }) {
+/* `breath` gives the page a turn, if it has been waiting for one; it is called
+   between the pieces, none of which takes long by itself. `prime` is told about
+   each mesh as soon as there is one, so that the driver can be putting its program
+   together while the next is still being cut. */
+export async function buildClock({ light, breath = () => {}, prime = () => {} }) {
   const g = new T.Group(), dial = new T.Group(); g.add(dial);
   const all = [], relief = new T.Scene(), casts = [];
   const lamps = { uL: { value: [0, 1, 2, 3].map(() => new T.Vector3(0, 0, 1)) }, uU: { value: [0, 1, 2, 3].map(() => new T.Vector3(1, 0, 0)) }, uV: { value: [0, 1, 2, 3].map(() => new T.Vector3(0, 1, 0)) }, uC: { value: [0, 1, 2, 3].map(() => new T.Vector3()) },
@@ -336,7 +351,7 @@ export function buildClock({ light }) {
     m.renderOrder = m.userData.order = order; m.frustumCulled = false; dial.add(m); all.push(m);
     const c = new T.Mesh(geo, new T.ShaderMaterial({ vertexShader: HIGH_VERT, fragmentShader: extra.back ? HIGH_FRAG.replace('void main() {', `varying vec2 vP; ${IRIS} void main() { if (iris(vP).x < 0.) discard;`) : HIGH_FRAG, side: T.DoubleSide, uniforms: { uAt: { value: m.matrix }, uShow: u.uShow, uIris: all_.uIris } }));
     c.frustumCulled = false; relief.add(c); casts.push([m, c]);
-    m.show = v => { u.uShow.value = v; m.visible = v > .004; }; m.glow = u.uGlow; return m;
+    m.show = v => { u.uShow.value = v; m.visible = v > .004; }; m.glow = u.uGlow; prime(m); return m;
   };
 
   /* --- the back, and the light round it --- */
@@ -350,7 +365,7 @@ export function buildClock({ light }) {
     const up = by[d.on || d.ax], w = { ...d };
     if (d.on) { w.r = up.r * d.N / up.N; const a = d.dir * DEG; w.at = [up.at[0] + Math.cos(a) * (up.r + w.r), up.at[1] + Math.sin(a) * (up.r + w.r)]; w.phi = a; }
     if (d.ax) w.at = up.at;
-    w.up = up; w.m = metal(wheel(w), -5.6); by[d.id] = w; wheels.push(w);
+    w.up = up; w.m = metal(wheel(w), -5.6); by[d.id] = w; wheels.push(w); await breath();
   }
   /* The one that goes to and fro, on the spring that sends it back, whether or not
      anybody is scrolling: everything else on here is waiting for it. */
@@ -360,7 +375,7 @@ export function buildClock({ light }) {
   for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; screw(b, Math.cos(a) * br * .92, Math.sin(a) * br * .92, -.006, .0125, a * 3); }
   for (let i = 0, n = 300, q = null; i <= n; i++) { const a = i / n * TAU * 7.4, r = lerp(.022, br * .60, i / n), p = [Math.cos(a) * r, Math.sin(a) * r]; if (q) b.baton(q, p, .0017, .0017, -.016, .010, .0008, M.steel, 0); q = p; }
   b.plate(circle(.024, 28), { z: -.03, h: .034, bev: .005, top: M.steelTurned, edge: M.steel });
-  const balance = metal(b.done(), -5.55); wheels.push({ m: balance, at: BAL, id: 'balance' });
+  const balance = metal(b.done(), -5.55); wheels.push({ m: balance, at: BAL, id: 'balance' }); await breath();
   /* The part that ticks: it lets one tooth of the escape wheel by, and then the
      next, each time that swings past. */
   const fk = forge(), e = by.escape.at, pv = [lerp(e[0], BAL[0], .40), lerp(e[1], BAL[1], .40)], fa = Math.atan2(BAL[1] - e[1], BAL[0] - e[0]);
@@ -373,7 +388,7 @@ export function buildClock({ light }) {
   sk.from(0, up_).turned([[.034, -.080], [.031, -.070], [.024, -.063], [.013, -.059], [0, -.058]], 32, { c: BRONZE, r: .40, k: 0 });
   sk.from(0, -up_).turned([[.044, -.080], [.040, -.068], [.031, -.060], [.017, -.055], [0, -.054]], 36, { c: [.74, .73, .72], r: .42, k: 0 }).from(0, 0);
   for (const [x, y, q] of [[.075, -.05, .0034], [-.088, -.045, .0026], [.052, -.118, .0024], [-.066, -.112, .0036], [-.052, -.022, .0022], [.112, -.082, .0026], [.030, -.018, .0020], [-.118, -.074, .0020]]) sk.plate(circle(q, 8, x, y), { z: -.081, h: .004, bev: .001, top: M.steel, edge: M.steel });
-  const sky = metal(sk.done(), -5.55); sky.position.set(SKY[0], SKY[1], 0);
+  const sky = metal(sk.done(), -5.55); sky.position.set(SKY[0], SKY[1], 0); await breath();
 
   /* --- what holds them: thin arms in from the edge, and a jewel at every pivot --- */
   const at = id => by[id].at, br1 = forge(), rr = (a, r) => [Math.cos(a * DEG) * r, Math.sin(a * DEG) * r];
@@ -390,23 +405,24 @@ export function buildClock({ light }) {
   for (let i = 1; i < 24; i++) { const u = -i / 24 * Math.PI; lid.push([Math.cos(u) * (sr + .004), Math.sin(u) * (sr + .004)]); }
   br1.plate(lid.map(q => [q[0] + sx, q[1] + sy]).reverse(), { z: -.070, h: .018, bev: .004, top: { ...M.blackSatin, d: [0, 1] }, edge: M.bronze, flat: true, mid: [sx, sy - sr * .45] }).from(0, 0);
   const [bx, by_] = at('barrel'); br1.from(bx, by_).plate(circle(.128, 60, bx, by_), { z: -.096, h: .020, bev: .005, top: M.steelSun, edge: M.steel }).plate(circle(.062, 40, bx, by_), { z: -.080, h: .018, bev: .005, top: M.bronzeSun, edge: M.bronze }).from(0, 0); screw(br1, bx, by_, -.064, .034, 1.0);
-  const bridges = metal(br1.done(), -5.5);
+  const bridges = metal(br1.done(), -5.5); await breath();
 
   /* --- the dial --- */
   const f = forge(), n = light ? 120 : 200;
   /* the case: a coin edge, a round shoulder, and a thin bronze lip inside it */
-  f.plate(toothed(240, .990), { inn: circle(.90, 240 * 7), z: -.12, h: .20, bev: .003, top: M.black, edge: M.black, flat: true });
+  f.plate(toothed(240, .990), { inn: circle(.90, 240 * 7), z: -.12, h: .20, bev: .003, top: M.black, edge: M.black, flat: true, hid: true });
   const dome = Array.from({ length: 15 }, (_, i) => { const u = i / 14 * Math.PI; return [.947 + Math.cos(u) * .037, .085 + Math.pow(Math.sin(u), .8) * .078]; });
-  f.turned([[.984, .06], ...dome, [.910, .06]], n, M.case);
+  await breath(); f.turned([[.984, .06], ...dome, [.910, .06]], n, M.case); await breath();
   f.turned([[.911, .110], [.909, .122], [.903, .128], [.897, .124], [.894, .114], [.894, .088]], n, M.bronze);
   /* the flange the minutes are on, falling to the dial */
   f.turned([[.895, .112], [.848, FACE + .004], [.846, FACE - .01]], n, [M.blackTurned, M.black]);
   for (let i = 0; i < 60; i++) { const a = i / 60 * TAU, s = Math.sin(a), c = Math.cos(a), five = i % 5 === 0, r0 = five ? .852 : .857, r1 = five ? .890 : .879, w = five ? .0052 : .0017; f.baton([s * r0, c * r0], [s * r1, c * r1], w, w, FACE + .013, five ? .014 : .010, five ? .005 : .001, five ? M.bronze : M.steel, five ? .8 : 0); }
+  await breath();
   /* the ring the hours are on, and the edge of the hole in it */
   f.plate(circle(.850, n), { inn: circle(.598, n), z: .015, h: FACE - .015, bev: .004, top: M.dial, edge: M.black });
   f.turned([[.612, FACE - .004], [.609, FACE + .010], [.602, FACE + .015], [.594, FACE + .011], [.586, FACE - .004], [.580, .020], [.584, .0]], n, [M.bronze, M.bronze, M.bronze, M.bronze, M.blackTurned, M.black]);
   for (let i = 0; i < 12; i++) if (i !== 9 && i !== 5) numeral(f, i);
-  const face = metal(f.done(), -5.4), hour = i => { const h = forge(); numeral(h, i); return metal(h.done(), -5.4); }, nine = hour(9), five = hour(5);
+  const face = metal(f.done(), -5.4), hour = i => { const h = forge(); numeral(h, i); return metal(h.done(), -5.4); }, nine = hour(9), five = hour(5); await breath();
 
   /* --- the hands --- */
   const satin = M.bronzeSatin;
@@ -474,6 +490,8 @@ export function buildClock({ light }) {
     for (const [m, c] of casts) c.visible = m.visible;
     const was = renderer.getRenderTarget(); renderer.setRenderTarget(high); renderer.clear(); renderer.render(relief, from); renderer.setRenderTarget(was);
   }
-  return { g, pose, heights, all: [...all, pool, crystal], relief };
+  /* The programs of that picture, asked for ahead like the rest of them. */
+  const ready = renderer => { const was = renderer.getRenderTarget(); renderer.setRenderTarget(high); const p = renderer.compileAsync(relief, from); renderer.setRenderTarget(was); return p; };
+  return { g, pose, heights, ready, all: [...all, pool, crystal], relief };
 }
 export const DAY_R = .872;      // where the thread lies on it, between the minutes and the case

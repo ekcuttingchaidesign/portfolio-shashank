@@ -83,16 +83,18 @@ function glyph(ch, w, h, s) {
 /* How wide each is against the others. `I` is only ever a stroke. */
 const WIDE = { W: 1.56, M: 1.56, E: .92, F: .88, L: .86, C: .94, T: .96, S: .96 };
 
+/* Asked half a million times, so it is Math.sqrt: Math.hypot is careful about things
+   that cannot happen here, and takes several times as long over it. */
 function dist(g, x, y, s) {
   let d = 9;
   for (const p of g) {
     let e;
     if (p.R !== undefined) {
-      e = Math.abs(Math.hypot(x - p.x, y - p.y) - p.R) - s / 2;
+      const u = x - p.x, v = y - p.y; e = Math.abs(Math.sqrt(u * u + v * v) - p.R) - s / 2;
       for (const c of p.cut) e = Math.max(e, c[0] * x + c[1] * y - c[2]);
     } else {
       const a = Math.abs(x - p.x) - p.w, b = Math.abs(y - p.y) - p.h;
-      e = Math.min(Math.max(a, b), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0));
+      e = a > 0 && b > 0 ? Math.sqrt(a * a + b * b) : a > b ? a : b;
     }
     if (e < d) d = e;
   }
