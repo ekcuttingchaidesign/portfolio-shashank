@@ -1332,9 +1332,11 @@
   function setWall() {
     const ask = wall.asked * 111, far = Math.abs(wall.frame - ask) > 14;
     if (!far) wall.jump = false;
-    /* A link in the nav goes past the film altogether, and a film can fail to come. */
-    const gone = wall.jump || ((far || wall.asked >= .999) && performance.now() - wall.since > 900);
-    const f = gone ? 111 : Math.min(110, clamp(ask, wall.frame, wall.frame + 1.15)), key = f + '|' + wall.frame + '|' + vw + '|' + vh;
+    /* A link in the nav goes past the film altogether, and a film can fail to come.
+       Then it goes by the scroll and not by the picture: out of the way below, and
+       above, where the wall has not begun to move, shut. */
+    const late = wall.jump || ((far || wall.asked >= .999) && performance.now() - wall.since > 900), gone = late && ask >= EDGE[0][0];
+    const f = gone ? 111 : late ? EDGE[0][0] : Math.min(110, clamp(ask, wall.frame, wall.frame + 1.15)), key = f + '|' + wall.frame + '|' + vw + '|' + vh;
     if (key === wall.key) return; wall.key = key;
     const edge = f => { let i = 1; while (i < EDGE.length - 1 && EDGE[i][0] < f) i++; const [a, b] = [EDGE[i - 1], EDGE[i]], u = clamp((f - a[0]) / (b[0] - a[0]), 0, 1); return [lerp_(a[1], b[1], u), lerp_(a[2], b[2], u)]; };
     const k = Math.max(vw / 1920, vh / 1080), [top, foot] = edge(f);
