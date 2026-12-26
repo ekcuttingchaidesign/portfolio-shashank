@@ -1709,9 +1709,9 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
    formula beside it in the markup: 883 of 1000vh. */
 [data-lw-cut] .lw { height: 1100vh; }
 [data-lw-cut] .lw-zone { top: 84.818%; }
-/* And 58vh shorter where the hat says what it finds: 945 of 1062vh. */
-[data-lw-cut="hat"] .lw { height: 1162vh; }
-[data-lw-cut="hat"] .lw-zone { top: 85.628%; }
+/* And 144vh shorter in the hat's, which is quick to make its mind up: 859 of 976vh. */
+[data-lw-cut="hat"] .lw { height: 1076vh; }
+[data-lw-cut="hat"] .lw-zone { top: 84.480%; }
 [data-lw-cut] .lw[data-lw-sort="wait"] .lw-node[data-still]::after { content: none; }
 [data-lw-cut] .lw[data-lw-sort="wait"] .lw-stage::after {
   content: "Winding the clock\2026";
@@ -1762,23 +1762,15 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   font-size: clamp(1.6rem, 3.1vw, 3.8rem); line-height: 1.08; letter-spacing: -.022em; color: #F4F1EC;
 }
 
-/* What it finds in him (?cut=hat). The thing is drawn in the scene, and this is what
-   it is called and how the hat knows. sorting.js puts each under its drawing. */
-.lw-traits { display: none; }
-/* "I'm a" is behind the canvas otherwise, and here the canvas has a wall in it. */
-[data-lw-cut="hat"] .lw[data-lw-sort="live"] .lw-name { z-index: 3; }
-[data-lw-cut="hat"] .lw[data-lw-sort="live"] .lw-traits { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.lw-traits p {
-  position: absolute; margin: 0; width: max-content; transform: translateX(-50%); text-align: center; text-wrap: balance;
-  font-family: var(--sx-sans); color: #F4F1EC; opacity: 0; transition: opacity .22s ease;
-  text-shadow: 0 0 .9em rgba(4, 6, 16, .85), 0 1px .2em rgba(4, 6, 16, .6);
+/* What it finds in him (?cut=hat). It is muttering, so this is smaller than what it
+   says out loud, and each word is there when it has drawn what it means. */
+.lw-says[data-plain] p[data-say="look"] {
+  font-weight: 500;                       /* how wide it may be: seat() in sorting.js */
+  font-size: clamp(1.05rem, 1.5vw, 1.7rem); line-height: 1.34; letter-spacing: -.012em; color: #D9E3FF;
 }
-.lw-traits p[data-on] { opacity: 1; transition: opacity .3s ease; }
-.lw-traits p[data-on][data-old] { opacity: .70; transition: opacity .5s ease; }
-.lw-traits b { display: block; font-weight: 700; font-size: 1em; line-height: 1.12; letter-spacing: -.022em; }
-.lw-traits span { display: block; max-width: 15em; margin: .42em auto 0; text-wrap: balance; font-weight: 500; font-size: max(.52em, .875rem); line-height: 1.35; color: #CBD6F6; }
-.lw-traits i { display: inline-block; font-style: normal; opacity: 0; transform: translateY(.35em); transition: opacity .12s ease, transform .16s ease; }
-.lw-traits p[data-on] i { opacity: 1; transform: none; transition: opacity .3s ease calc(var(--i) * 55ms), transform .55s cubic-bezier(.22,1,.36,1) calc(var(--i) * 55ms); }
+.lw-says p[data-on] [data-find] i { transition-delay: 0s; }
+.lw-says p[data-on] [data-find] i + i { transition-delay: .16s; }
+.lw-says p[data-on] [data-find]:not([data-on]) i { opacity: 0; transform: translate(-.3em, .35em) rotate(-3deg); }
 
 /* The two models' authors. Small, and on the page's own last line. */
 .lw-credit { display: block; margin-top: .55em; font-size: .82em; }

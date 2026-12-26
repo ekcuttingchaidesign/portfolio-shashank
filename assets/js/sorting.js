@@ -22,7 +22,7 @@
      sorting-room.js    the window, the names and the floor
      sorting-wings.js   the feathers, his and the Patronus's
      sorting-clock.js   the clock, in the two cuts that open on one
-     sorting-hall.js    stone and candles, and
+     sorting-hall.js    the candles, and
      sorting-mind.js    what the hat finds: both only in the cut called hat
      sorting-kit.js     what all of them share
 
@@ -35,7 +35,7 @@
    ========================================================================== */
 
 import { T, clamp01, lerp, ramp, ss, follow, GLOW, OVER, NOISE } from './sorting-kit.js';
-import { buildRoom, onWall, DAIS, WALL_Z, FLOOR_Y, BEND } from './sorting-room.js';
+import { buildRoom, onWall, DAIS, WALL_Z, FLOOR_Y } from './sorting-room.js';
 import { buildWings, buildDust } from './sorting-wings.js';
 
 const V3 = T.Vector3;
@@ -65,9 +65,9 @@ const TRIES = {
      window  the clock hangs in the tower's window. At five the shutter at the back
              of it opens on the moon, and we back out past him into the room
      hat     the clock is seen from straight above. At five it is the hat, seen
-             from straight above, and it falls. Then it reads him, out loud:
-             four things, one every `each`, from `read`. It stops for a moment with
-             all four up, takes them back in (`gather`), and says what they come to
+             from straight above, and it falls. Then it reads him, under its
+             breath: three things, one every `each`, from `read`. It takes them
+             back in (`gather`), and says what they come to
 
    `last` is where the stop's dwell ends, and outside.js has to agree with it: 441
    less the SKIP of that cut.                                                */
@@ -76,7 +76,7 @@ const CUTS = {
   window: { hours: [38, 98], strike: 101, out: [103, 172], works: [102, 136], iron: [128, 160], room: [104, 142], turn: [134, 180],
             drop: [160, 187], thread: [104, 124, 176, 200], ask: 188, eat: [206, 251], shout: 255, wings: [279, 315], last: 321 },
   hat:    { hours: [38, 98], strike: 101, grow: [103, 133], room: [106, 150],
-            drop: [131, 172], out: [160, 208], thread: [104, 150, 188, 206], ask: 190, read: 209, each: 23, eat: [209, 301], gather: [308, 320], shout: 321, wings: [343, 377], last: 383 }
+            drop: [131, 172], out: [160, 208], thread: [104, 150, 186, 201], ask: 190, read: 201, each: 8, eat: [201, 226], gather: [226, 234], shout: 235, wings: [257, 291], last: 297 }
 };
 const onDwell = (C, v) => (v - FIVE) / (C.last - FIVE);
 const asQ = C => { const at = v => onDwell(C, v); return { drop: C.drop.map(at), weigh: [at(C.ask), at(C.shout)], eat: C.eat.map(at), shout: at(C.shout), wings: C.wings.map(at), reads: !!C.read }; };
@@ -499,7 +499,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
      All of it is marked solid, though it blends: three draws what is marked
      transparent after everything that is not, whatever its order says, and these
      have to be down before he is. --- */
-  const room = buildRoom(light, !!C, reads), hall = reads ? halls.buildHall(light, room, renderer) : null; scene.add(room.g);
+  const room = buildRoom(light, !!C, reads), hall = reads ? halls.buildHall(light, room) : null; scene.add(room.g);
   if (hall) room.g.add(hall.g);
   const flat = { uDark: { value: 0 } };
   const shade = (geo, skin) => {
@@ -601,7 +601,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   veil.frustumCulled = false; veil.renderOrder = 5.5; veil.visible = false; scene.add(veil);
 
   /* --- sparks: head of the thread, three knots, the hat's mouth, the bird --- */
-  const SP = 10, spG = new T.BufferGeometry();
+  const SP = 9, spG = new T.BufferGeometry();
   const spP = new Float32Array(SP * 3), spS = new Float32Array(SP), spC = new Float32Array(SP * 3);
   spG.setAttribute('position', new T.BufferAttribute(spP, 3)); spG.setAttribute('aSize', new T.BufferAttribute(spS, 1)); spG.setAttribute('aCol', new T.BufferAttribute(spC, 3));
   const sparks = new T.Points(spG, new T.ShaderMaterial({ vertexShader: SPARK_VERT, fragmentShader: SPARK_FRAG, uniforms: { uPx: { value: 1 } }, ...GLOW }));
@@ -658,9 +658,9 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     return o;
   }
   const inn = strand(7, .62, [1, .62, .30]), outT = strand(7, .34, [.70, .88, 1]);
-  /* What it finds in him: each a length of the same thread, out of the hat's tip and
-     into a drawing. `from` is how far along the drawing starts. */
-  const minds = reads ? head_.MIND.map(m => { const o = strand(6.4, 50, [1, .80, .56]); o.id = m.id; o.pic = head_.trace(m.draw(), .010); o.u.uPin.value.set(2, 3); o.m.renderOrder = 3; o.p = o.head = 0; o.face = m.face || 1; return o; }) : [];
+  /* What it finds in him: each a length of the same thread, and a drawing at the end
+     of it. `from` is how far along the drawing starts. */
+  const minds = reads ? head_.MIND.map(m => { const o = strand(4.2, 50, [1, .80, .56]); o.id = m.id; o.pic = head_.trace(m.draw(), .010); o.u.uPin.value.set(2, 3); o.m.renderOrder = 3; o.p = o.head = 0; return o; }) : [];
   outT.m.renderOrder = 5.6;
   let key = '', coil = [0, 1], mark = {}, five = 0;
 
@@ -722,38 +722,34 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     for (const id in mark) mark[id] = mark[id].map(outT.at);
   }
 
-  /* Where the four things go: two to each side of him in a row where the window is
-     wide enough for that, two and two where it is not, and on a phone one at a time
-     over his head. Each is drawn from the tip of the hat outward. */
-  const traits = Object.fromEntries([...sec.querySelectorAll('[data-trait]')].map(e => [e.dataset.trait, e])), tipRest = new V3();
+  /* Where the three things go: small, and round him the way the hands went, from nine
+     over the top, so that they come to where its words are. One thread draws all of
+     them: the first comes out of the tip, and each after that out of the one before.
+     On a phone there is room for one at a time, over his head. */
+  const finds = Object.fromEntries([...sec.querySelectorAll('[data-find]')].map(e => [e.dataset.find, e])), tipRest = new V3();
   let seated = '';
   function seat(s) {
     const k = [VW, fitted.h, s.ppm | 0, s.foot | 0, s.ws.toFixed(4)].join(); if (k === seated) return; seated = k;
-    const H = fitted.h, stack = room.at.stack, mid = VW / 2, clear = s.ppm * .96, side = mid - clear - Math.max(14, VW * .022), row = !stack && side / 2 > 185;
-    const col = row ? side / 2 : side, size = stack ? Math.min(VW * .42, H * .165) : Math.min(col * .84, H * (row ? .275 : .20), 320), fs = stack ? Math.min(30, VW * .072, H * .034) : Math.max(17, Math.min(size * .172, col * .135, 42)), boxes = [];
+    const H = fitted.h, stack = room.at.stack, mid = VW / 2, arch = toScreen(archR.set(room.arch.value.x, 0, WALL_Z), rest).x - mid;
+    const size = stack ? Math.min(VW * .27, H * .112) : Math.max(58, Math.min(H * .140, 132)), boxes = [];
+    const slot = stack ? minds.map(() => [mid, H * .174]) : [[mid - arch - size * 1.30, H * .425], [mid - arch - size * .62, H * .225], [mid + arch + size * .62, H * .225]];
+    const P = (x, y, z) => new V3((x - mid) / s.ws, (y - s.foot) / s.ws, z || 0); let end = null;
     tipRest.copy(toSheet(_p.copy(TIP).multiplyScalar(HAT_SCALE).add(_s.set(.012, 1.252, .052))));
     minds.forEach((o, i) => {
-      const way = i % 2 ? 1 : -1, out_ = i > 1, x = stack ? mid : mid + way * (clear + col * (row && out_ ? 1.5 : .5)), y = stack ? H * .172 : H * (row ? (out_ ? .385 : .315) : (out_ ? .665 : .265)); boxes.push([x - size * .62, y - size * .62, x + size * .62, y + size * .62 + fs * 3]);
-      const P = (px_, py, z) => new V3((px_ - mid) / s.ws, (py - s.foot) / s.ws, z), pic = o.pic.map(([a, b]) => P(x + (stack ? 1 : o.face) * a * size, y + b * size, 0)), S = pic[0], r = tipRest, D = S.clone().sub(r);
-      /* Up out of the tip, round once on the way, and into the first stroke. */
-      const L = Math.min(.16 * M, D.length() * .16), c = r.clone().addScaledVector(D, .52); c.y -= .10 * M;
-      /* The far ones go over the top of the near ones. */
-      if (row && out_) c.set((mid + way * (clear + col * .98) - mid) / s.ws, (H * .315 - size * .60 - s.foot) / s.ws, 0);
-      const pts = [r.clone(), new V3(r.x + way * .03 * M, r.y - .10 * M, r.z), new V3(lerp(r.x, c.x, .55), lerp(r.y, c.y, .6) - (row && out_ ? .02 : .10) * M, r.z * .5)];
-      if (!stack) for (let j = 0; j <= 7; j++) { const a = Math.PI / 2 - way * j / 7 * Math.PI * 2; pts.push(new V3(c.x + way * L * .5 * (j / 7 - .5) + Math.cos(a) * L * .62, c.y + Math.sin(a) * L * .62, 0)); }
-      pts.push(S.clone().lerp(c, .34).add(new V3(0, -.03 * M, 0)), S);
-      const tie = new T.CatmullRomCurve3(pts, false, 'centripetal'), n = Math.ceil(tie.getLength() / (size * .010 / s.ws)); o.raw([...tie.getSpacedPoints(n), ...pic.slice(1)]);
-      o.from = o.uu[n]; o.u.uFrom.value = o.from; o.u.uRoot.value = o.from * .5;
-      sheet.localToWorld(_p.set((x - mid) / s.ws, (y - s.foot) / s.ws, -.75 * M)); hall.minds[i].set(_p.x, _p.y, _p.z, 0);
-      const e = traits[o.id]; o.e = e; if (!e) return;
-      e.style.fontSize = fs.toFixed(1) + 'px'; e.style.maxWidth = (stack ? VW * .86 : col * 1.02).toFixed(0) + 'px';
-      e.style.left = x.toFixed(1) + 'px'; e.style.top = (stack ? Math.min(s.foot + .36 * s.ppm, H - fs * 3.2 - 62) : y + size * .5 + size * .07).toFixed(1) + 'px';
+      const [x, y] = slot[i], pic = o.pic.map(([a, b]) => P(x + a * size, y + b * size)), S = pic[0], first = stack || !i, A = first ? tipRest : end, D = S.clone().sub(A);
+      const pts = first ? [A.clone(), new V3(A.x + Math.sign(D.x || 1) * .03 * M, A.y - .07 * M, A.z), A.clone().lerp(S, .55).add(new V3(0, (stack ? 0 : -.09) * M, 0)), S]
+        : [A.clone(), A.clone().lerp(S, .5).add(new V3(D.y * -.10, D.x * -.10, 0)), S];
+      const tie = new T.CatmullRomCurve3(pts, false, 'centripetal'), n = Math.max(4, Math.ceil(tie.getLength() / (size * .012 / s.ws)));
+      o.raw([...tie.getSpacedPoints(n), ...pic.slice(1)]); end = pic[pic.length - 1];
+      o.from = o.uu[n]; o.u.uFrom.value = o.from; o.u.uRoot.value = first ? o.from * .7 : 0;
+      boxes.push([x - size * .6, y - size * .6, x + size * .6, y + size * .6]);
     });
-    /* The candles stand between them. */
-    if (stack) boxes.push([0, H * .115, VW, H * .285]);
-    const foot = at => { let a = .5, b = 6; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (toScreen(onWall(m, 0), rest).x < at) a = m; else b = m; } return BEND * Math.sin(a / BEND); };
-    hall.place({ half: fitted.half, top: fitted.top, arch: fitted.arch, stack, gaps: [0, 1, 2].map(i => foot(mid + clear + (row ? col * i : col * i * .5) + (i ? 0 : s.ppm * .22))) },
-      (x, y, z, stands) => { const p = toScreen(_s.set(x, y, z), rest), m = stands ? -.12 * size : .10 * s.ppm; return !boxes.some(b => p.x > b[0] - m && p.x < b[2] + m && p.y > b[1] - m && p.y - (stands ? .08 : .24) * s.ppm < b[3]); });
+    lines.look.style.maxWidth = (stack ? VW * .88 : Math.max(150, mid - arch - size * .25 - 24)).toFixed(0) + 'px';
+    /* No candle in front of those, or of what it says, or of "I'm a". */
+    const I = toScreen(room.at.left, rest); boxes.push([I.x - 8, I.y - VW * .045, I.x + VW * .08, I.y]);
+    boxes.push(stack ? [0, H * .115, VW, H * .285] : [mid + arch, H * .34, mid + arch + H * .75, H * .55]);
+    hall.place({ half: fitted.half, top: fitted.top, arch: fitted.arch, stack },
+      (x, y, z, stands) => { const p = toScreen(_s.set(x, y, z), rest), m = (stands ? 0 : .06) * s.ppm; return !boxes.some(b => p.x > b[0] - m && p.x < b[2] + m && p.y > b[1] - m && p.y - (stands ? .08 : .24) * s.ppm < b[3]); });
   }
 
   /* Scroll to thread, as keys of [progress, how far along]. A curve through them
@@ -877,11 +873,11 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     inn.m.visible = cur.head > .0005 && pull < 1 && !said && s.near > -1.6;
 
     if (reads) {
-      /* How far it is with each of the four, and how sure that makes it. */
-      const v = mind.v = FIVE + q * (C.last - FIVE); mind.now = -1; mind.sure = 0; mind.got = 0;
-      minds.forEach((o, i) => { const a = C.read + C.each * i; o.p = ramp(v, a, a + C.each * .88); if (v > a + 3) mind.now = i; mind.sure += o.p / 4; if (o.p > .985) mind.got++; });
+      /* How far it is with each of the three, and how sure that makes it. */
+      const v = mind.v = FIVE + q * (C.last - FIVE); mind.now = -1; mind.sure = 0;
+      minds.forEach((o, i) => { const a = C.read + C.each * i; o.p = ramp(v, a, a + C.each * .88); if (v > a + 2) mind.now = i; mind.sure += o.p / minds.length; });
       mind.in = ss(v, C.gather[0], C.gather[1]);
-      if (mind.now !== mind.was) { mind.was = mind.now; if (mind.now >= 0) { talkT = t; talkFor = 1.3; } }
+      if (mind.now !== mind.was) { mind.was = mind.now; if (mind.now >= 0) { talkT = t; talkFor = .9; } }
     }
     if (here) actors(s, q, t, dt, since, pull, slurp, said, shut, house); else { wings.g.visible = false; if (clock) clock.g.visible = false; }
 
@@ -892,7 +888,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     if (here) spark(4, toSheet(mouth), 420 * hero / px(s) * s.ws * Math.min(1, glow), .34 * glow, .50 * glow, .85 * glow); else spS[4] = 0;
     hatU.uGlow.value = glow * .9;
 
-    if (reads) recall(s, t, dt, here, said);
+    if (reads) recall(s, t, dt, here);
     fly(s, t, dt);
     spG.attributes.position.needsUpdate = spG.attributes.aSize.needsUpdate = spG.attributes.aCol.needsUpdate = true;
 
@@ -920,26 +916,22 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
   /* ------------------------------------------------------------------------
      WHAT IT FINDS
-     Out of the tip, along the thread, into the drawing; and when it has all four,
-     back the way they came.
+     Out of the tip, and into one drawing after another; and when it has all three,
+     back the way it came. None of it is loud: it is thinking.
      --------------------------------------------------------------------- */
-  const mind = { v: 0, now: -1, was: -1, sure: 0, got: 0, in: 0 }, tipNow = new V3();
-  function recall(s, t, dt, here, said) {
-    const stack = room.at.stack;
+  const mind = { v: 0, now: -1, was: -1, sure: 0, in: 0 }, tipNow = new V3();
+  function recall(s, t, dt, here) {
+    const stack = room.at.stack, last_ = minds.length - 1, step = (C.gather[1] - C.gather[0]) / (minds.length + 1);
     if (here) tipNow.set(TIP.x + hatU.uTip.value.x, TIP.y * (1 - hatU.uSquash.value), TIP.z + hatU.uTip.value.y).applyMatrix4(hat.matrixWorld);
     toLocal.copy(sheet.worldToLocal(tipNow.clone()).sub(tipRest));
     minds.forEach((o, i) => {
-      const next = C.read + C.each * (i + 1), back = Math.max(ss(mind.v, C.gather[0] + i * .9, C.gather[1] - 3 + i * .9), stack && i < 3 ? ss(mind.v, next - 3, next + 5) : 0);
+      const next = C.read + C.each * (i + 1), g = C.gather[0] + step * (last_ - i), back = Math.max(ss(mind.v, g, g + step * 2), stack && i < last_ ? ss(mind.v, next - 1.5, next + 2) : 0);
       const to = lerp(o.p, ss(o.p, 0, 1), .45) * (1 - back), u = o.u; o.head = s.still ? to : follow(o.head, to, 16, dt);
       const on = here && o.head > .002 && s.w < .02; o.m.visible = on;
-      /* The one it is on is the bright one, until it adds them up. */
-      const old = !stack && mind.v > next + 1 && mind.v < C.eat[1] + 1 ? 1 : 0; o.old = s.still ? old : follow(o.old || 0, old, 6, dt);
-      u.uHead.value = o.head; u.uTail.value = -1; u.uBegin.value.copy(toLocal); u.uFade.value = 1 - .32 * o.old; u.uTie.value = lerp(1, stack ? 0 : .34, (stack ? ss(o.p, .35, .70) : ss(o.p, .90, 1)) * (1 - back));
-      const live = on ? (1 - ss(o.p, .94, 1) * (1 - back)) * ss(o.head, 0, .02) : 0; if (live > .01) spark(6 + i, o.on(o.head, t), 104 * live, 1, .84, .62); else spS[6 + i] = 0;
-      hall.minds[i].w = on ? .30 * ss(o.head, o.from, 1) * (1 - .4 * o.old) : 0;
-      const say_ = on && !back && o.p > .40, e = o.e; if (!e) return;
-      if (o.said !== say_) { o.said = say_; e.toggleAttribute('data-on', say_); }
-      if (o.dim !== !!old) { o.dim = !!old; e.toggleAttribute('data-old', o.dim); }
+      u.uHead.value = o.head; u.uTail.value = -1; u.uBegin.value.copy(toLocal); u.uFade.value = .66; u.uTie.value = lerp(1, stack ? 0 : .30, ss(o.p, .55, 1) * (1 - back));
+      const live = on ? (1 - ss(o.p, .94, 1) * (1 - back)) * ss(o.head, 0, .02) : 0; if (live > .01) spark(6 + i, o.on(o.head, t), 62 * live, 1, .84, .62); else spS[6 + i] = 0;
+      const say_ = mind.v > C.read + C.each * i + C.each * .30, e = finds[o.id];
+      if (e && o.said !== say_) { o.said = say_; e.toggleAttribute('data-on', say_); }
     });
   }
   const toLocal = new V3();
@@ -1077,7 +1069,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
     /* A gulp for each mouthful, a squash when it lands, a stretch when it shouts. */
     let gulp = 0; if (!reads) for (const g of C ? FOUND.slice(0, 3).map(f => f[1]) : BITE) gulp += Math.exp(-Math.pow((pull - g) * 16, 2));
-    else { for (let i = 0; i < 4; i++) gulp += .6 * Math.exp(-Math.pow((mind.v - C.read - C.each * i - 1) / 1.6, 2)); gulp += said ? 0 : 1.5 * mind.in; }
+    else { for (let i = 0; i < minds.length; i++) gulp += .5 * Math.exp(-Math.pow((mind.v - C.read - C.each * i - 1) / 1.6, 2)); gulp += said ? 0 : 1.5 * mind.in; }
     const thud = Math.exp(-Math.pow((q - Q.drop[1] - .003) * 48, 2)) * weight;
     hatU.uSquash.value = .13 * thud + .07 * gulp - .13 * boom * ss(since, 0, .1);
     hatU.uFlop.value = .018 * thud + .03 * boom + .006 * Math.sin(t * 1.7) * idle + cur.jaw * .03;
@@ -1117,7 +1109,6 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
       const know = said ? 1 : mind.sure, breath = mind.in * (said ? 1 - ss(since, 0, .30) : 1), gain = (1 - .20 * verdict) * (1 + .5 * boom);
       hall.pose({ amt: inL * (1 - .30 * open), lit: inL * (.52 + .50 * know), draw: breath, day: 1 + .5 * cast, word: said ? verdict * (1 - .3 * open) : 0, gain, t, still: s.still });
       rim.uFill.value = inL * (.62 + .30 * know) * (1 - .62 * breath) * (1 - .25 * open); side.intensity += 1.3 * inL * (1 - .5 * breath); face.intensity += .55 * inL * (1 - .5 * breath);
-      room.win.material.uniforms.uGauge.value = said ? 1 : mind.sure * inL;
     }
     /* In the window cut the camera backs out past his shoulder. That close he is
        a dark shape going by, and the light finds him once there is room for it. */
@@ -1252,7 +1243,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   let shown = '', pokes = 0, pokeT = -10;
 
   /* A word at a time, at about the speed the jaw goes. */
-  for (const p of [...Object.values(lines), ...Object.values(traits)]) {
+  for (const p of Object.values(lines)) {
     let i = 0;
     const walk = n => {
       if (n.nodeType === 1) return [...n.childNodes].forEach(walk);
@@ -1323,12 +1314,14 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
   const archR = new V3();
   function line(s, p, hx, hy, r) {
-    const x = s.phone ? (VW - say.w) / 2 : Math.min(Math.max(hx + r * 1.62, toScreen(archR.set(room.arch.value.x, 0, WALL_Z), rest).x + r * .30), VW - 24 - say.w), y = s.phone ? Math.min(out.foot + .30 * s.ppm, VH - say.h - 72) : Math.max(24, hy - say.h * .62), base = y + say.h + 7;
+    const low = s.phone || (reads && room.at.stack);
+    const x = low ? (VW - say.w) / 2 : Math.min(Math.max(hx + r * 1.62, toScreen(archR.set(room.arch.value.x, 0, WALL_Z), rest).x + r * .30), VW - 24 - say.w), y = low ? Math.min(out.foot + .30 * s.ppm, VH - say.h - 72) : Math.max(24, hy - say.h * .62), base = y + say.h + 7;
     const x0 = x - 2, x1 = x + say.w + 4, e = say.k * say.k * (3 - 2 * say.k);
     /* Out of the mouth and down to the line, and off the end of it a little. */
-    const ax = s.phone ? Math.min(x0 - 6, hx - r * 1.9) : hx + r * .30, d = s.phone ? `M${(hx - r * .3).toFixed(1)} ${(hy + r * .2).toFixed(1)}C${ax.toFixed(1)} ${(hy + r * .6).toFixed(1)} ${(x0 - 34).toFixed(1)} ${base.toFixed(1)} ${x0.toFixed(1)} ${base.toFixed(1)}`
+    const ax = low ? Math.min(x0 - 6, hx - r * 1.9) : hx + r * .30, d = low ? `M${(hx - r * .3).toFixed(1)} ${(hy + r * .2).toFixed(1)}C${ax.toFixed(1)} ${(hy + r * .6).toFixed(1)} ${(x0 - 34).toFixed(1)} ${base.toFixed(1)} ${x0.toFixed(1)} ${base.toFixed(1)}`
       : `M${ax.toFixed(1)} ${(hy + r * .30).toFixed(1)}C${lerp(ax, x0, .30).toFixed(1)} ${(base + r * .34).toFixed(1)} ${lerp(ax, x0, .55).toFixed(1)} ${(base + 1).toFixed(1)} ${x0.toFixed(1)} ${base.toFixed(1)}`;
-    const full = d + `L${x1.toFixed(1)} ${base.toFixed(1)}`;
+    /* What it finds it says one word at a time, and the line under them gets there with it. */
+    const xe = say.id === 'look' ? lerp(x0 + say.w * .16, x1, Math.min(1, mind.sure * 1.12)) : x1, full = d + `L${xe.toFixed(1)} ${base.toFixed(1)}`;
     string.setAttribute('d', full); haze.setAttribute('d', full);
     const len = string.getTotalLength(), at = string.getPointAtLength(len * e);
     string.style.strokeDasharray = haze.style.strokeDasharray = `${(len * e).toFixed(1)} ${(len + 9).toFixed(1)}`;
@@ -1342,7 +1335,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
     let want = null;
     if (here && s.near > -.3 && s.w < .02) {
-      if (C) want = said || s.v < C.ask || q > Q.eat[0] + .004 ? null : reads ? 'look' : 'ask';
+      if (C) want = said || s.v < C.ask || (reads ? s.v > C.gather[0] + 2 : q > Q.eat[0] + .004) ? null : reads ? 'look' : 'ask';
       else if (house !== 'none' && !said) want = house;
       else if (said) want = null;                                     // it is written behind him
       else if (q > .10 && q < Q.gryffindor[0]) want = 'hello';

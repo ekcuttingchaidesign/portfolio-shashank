@@ -432,9 +432,8 @@
      head. There is no title card out in the blocks in either: the page is in the
      tower from the start, with a clock there, and the first green thing in the
      section is what the Patronus lets in. The hat makes its mind up in one go too,
-     which is SKIP vh less of it: not so much less in the hat's, where it says why
-     first. assets/js/sorting.js has the cuts. */
-  const CUT = document.documentElement.dataset.lwCut || null, SKIP = CUT === 'hat' ? 58 : CUT ? 120 : 0;
+     which is SKIP vh less of it. assets/js/sorting.js has the cuts. */
+  const CUT = document.documentElement.dataset.lwCut || null, SKIP = CUT === 'hat' ? 144 : CUT ? 120 : 0;
   const TRAVEL = 1120 - SKIP, at = vh => vh / TRAVEL, past = vh => at(vh - SKIP);
 
   const KEYS = [

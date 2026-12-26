@@ -1,8 +1,8 @@
 /* ============================================================================
    What the hat finds in his head (?cut=hat).
 
-   Four things, and each of them is one line: the thread that went in at the hat's
-   mouth comes out at its tip and draws them. A line that never leaves the paper has
+   Three things, small, and all one line: the thread that went in at the hat's mouth
+   comes out at its tip and draws them one after the other. A line that never leaves the paper has
    to go over some of itself twice, and which parts it goes over is most of the
    drawing. Each is in a box 200 square, y down, as an SVG path of M, L, C and Q.
    ========================================================================== */
@@ -26,21 +26,12 @@ function telescope() {
   s += `C ${J(p[0] + 16, p[1] - 4, ...at(.72, 20), ...at(.80, 17))} ` + l(1, 17);
   return s;
 }
-function book() {
-  let s = `M 180 50 L 180 139 C 150 128 116 132 100 149 C 118 137 152 134 188 148 L 188 57 L 180 55 L 180 50
-   C 150 38 114 42 100 58 L 100 132 C 108 111 130 99 151 103 C 148 76 147 44 153 17 C 128 11 104 30 100 58
-   C 86 42 50 38 20 50 L 20 139 C 50 128 84 132 100 149 C 82 137 48 134 12 148 L 12 57 L 20 55 C 24 60 26 66 32 67 `;
-  /* and it is written on: one line of it, back and forth, never quite finished */
-  const row = [67, 80, 93, 106], hum = (x0, x1, y0, y1) => { let r = ''; const n = 5; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, m = (a + b) / 2, X = t => x0 + (x1 - x0) * t, Y = t => y0 + (y1 - y0) * t - 5 * Math.sin(t * Math.PI) * .6; r += `Q ${J(X(m), Y(m) + (i % 2 ? 2.4 : -2.4), X(b), Y(b))} `; } return r; };
-  s += hum(32, 86, 67, 73) + `C 92 74 92 86 86 86 ` + hum(86, 32, 86, 80) + `C 26 80 26 92 32 93 ` + hum(32, 86, 93, 99) + `C 92 100 92 112 86 112 ` + hum(86, 48, 112, 108);
-  return s;
-}
 function diadem() {
-  const cx = 100, cy = 158, D = Math.PI / 180, on = (a, rx, ry, m) => [cx + m * Math.cos(a * D) * rx, cy - Math.sin(a * D) * ry], n = 8;
-  const base = (i, m) => on(-14 + i * 11.4, 60, 66, m), tip = (i, m) => { const u = i / (n - 1), len = 24 + 26 * Math.sin(Math.PI * (.18 + .66 * u)); return on(-15 + i * 9.6, 62 + len, 68 + len * .98, m); };
+  const cx = 100, cy = 158, D = Math.PI / 180, on = (a, rx, ry, m) => [cx + m * Math.cos(a * D) * rx, cy - Math.sin(a * D) * ry], n = 5;
+  const base = (i, m) => on(-14 + i * 18.2, 60, 66, m), tip = (i, m) => { const u = i / (n - 1), len = 24 + 26 * Math.sin(Math.PI * (.18 + .66 * u)); return on(-13 + i * 16.4, 62 + len, 68 + len * .98, m); };
   /* A feather goes out along its lower edge and comes back along its upper one. */
   const feather = (i, m, back) => {
-    const a = base(i, m), b = base(i + 1, m), t = tip(i, m), u = [t[0] - (a[0] + b[0]) / 2, t[1] - (a[1] + b[1]) / 2], l = Math.hypot(...u), q = [-u[1] / l * m, u[0] / l * m], w = 5.2;
+    const a = base(i, m), b = base(i + 1, m), t = tip(i, m), u = [t[0] - (a[0] + b[0]) / 2, t[1] - (a[1] + b[1]) / 2], l = Math.hypot(...u), q = [-u[1] / l * m, u[0] / l * m], w = 7.4;
     const e1 = [a[0] + u[0] * .55 + q[0] * w, a[1] + u[1] * .55 + q[1] * w], e2 = [b[0] + u[0] * .60 - q[0] * w * .2, b[1] + u[1] * .60 - q[1] * w * .2];
     const k1 = [t[0] - u[0] * .12 + q[0] * w * .9, t[1] - u[1] * .12 + q[1] * w * .9], k2 = [t[0] + u[0] * .03 - q[0] * w * .7, t[1] + u[1] * .03 - q[1] * w * .7];
     return back ? `C ${J(...e2, ...k2, ...t)} C ${J(...k1, ...e1, ...a)} ` : `C ${J(...e1, ...k1, ...t)} C ${J(...k2, ...e2, ...b)} `;
@@ -83,11 +74,11 @@ export function trace(d, step) {
   return out;
 }
 
-/* In the order it finds them. The words for each are in the markup, by these names.
-   `face: -1` is the other way round, so that it starts on the side he is. */
+/* In the order it finds them. They are the three knots further down the thread, and
+   its words for them are in the markup by the same names (`data-find`). The diadem
+   is for wit because that is what is written on it. */
 export const MIND = [
-  { id: 'curious',  draw: telescope },
-  { id: 'learning', draw: book, face: -1 },
-  { id: 'ideas',    draw: quill },
-  { id: 'own',      draw: diadem }
+  { id: 'curious', draw: telescope },
+  { id: 'picky',   draw: quill },
+  { id: 'witty',   draw: diadem }
 ];

@@ -494,8 +494,8 @@ canvas over `.lw-world`; the words are in `index.html`.
 | `assets/js/sorting-room.js` | the window, the four names and the floor |
 | `assets/js/sorting-wings.js` | the feathers, his and the Patronus's |
 | `assets/js/sorting-clock.js` | the mechanical clock, only fetched for the two openings below |
-| `assets/js/sorting-hall.js` | the stone wall and the candles, only fetched for `?cut=hat` |
-| `assets/js/sorting-mind.js` | the four drawings the hat makes of what it finds, only fetched for `?cut=hat` |
+| `assets/js/sorting-hall.js` | the candles and the air they light, only fetched for `?cut=hat` |
+| `assets/js/sorting-mind.js` | the three drawings the hat makes of what it finds, only fetched for `?cut=hat` |
 | `assets/js/sorting-kit.js` | what they all share |
 
 **Why it is here.** The page opens on a man at a desk, from behind. When the
@@ -611,7 +611,7 @@ What the two share:
 - The hat is smaller (`HAT_SCALE` 1.20, not 1.40).
 - One house. The hat speaks in large plain type with the thread under it, and there
   is no bubble. How it gets to RAVENCLAW is different in each, below. It is less
-  scroll than the page without a cut: 120vh in `window`, 58vh in `hat` (`SKIP` in
+  scroll than the page without a cut: 120vh in `window`, 144vh in `hat` (`SKIP` in
   `outside.js`, `.lw`'s height and `.lw-zone` in the CSS, `last` in `CUTS`).
 - The moon in the window is a moon, with seas and craters (`REAL` in the window's
   shader).
@@ -635,31 +635,27 @@ there, is an hour hand at five, so that is where the hat grows from, out to the
 brim. Then the floor lights, he is under it, it falls onto his head and the camera
 swings down to the front.
 
-Then it reads him. The thread that has wound up round him goes in at the hat's mouth
-and comes out at its tip, and draws what the hat finds: a telescope, a book, a quill,
-the diadem. Each is one unbroken line (`sorting-mind.js`), scrubbed by the scroll,
-with the trait under it and how the hat knows, which is something true from elsewhere
-on this site (`[data-trait]` in `index.html`). A ring round the moon fills by a quarter
-for each (`uGauge`). With all four up and the ring closed the hat takes the lines back,
-draws a breath, and says it. To change what it finds, change the four entries in
-`MIND` and their lines in the markup. `read` and `each` in `CUTS.hat` are where the
-reading starts and how much scroll each one gets.
+Then it reads him, under its breath and quickly: "Hmm. Curious. Picky. Witty,
+allegedly." Those are the three knots further down the thread, where the evidence for
+them is, so nothing is claimed here that is not shown there, and the line under the
+name says as much (`data-then` on `.lw-why`). Each word is there when the thread, out
+of the hat's tip, has drawn what it means: a telescope, a quill, and the diadem, which
+has the line about wit written on it. They are small and faint, one unbroken line for
+all three (`sorting-mind.js`), and go round him the way the hands went. Then the hat
+takes them back, the candles go low, and it says it. From the hat landing to the name
+is about 45vh. An earlier version (commit `776bdff`) had four, large, with a claim and a
+fact under each: it took three times as long and read as a list of his own virtues.
 
-They are placed in the window by `seat()`: a row of two and two where there is room
-beside him, two above two where there is less, and on a phone one at a time over the
-hat, with the words under his boots.
+`read` and `each` in `CUTS.hat` are where the reading starts and how much scroll each
+one gets; `MIND` is what is drawn, and `[data-find]` in the hat's line is the words.
+`seat()` places the drawings. On a phone they come one at a time, over the hat.
 
-The room is lit, which the others are not. `sorting-hall.js` is a stone wall and about
-eighty candles: in clumps along the foot of the wall, in the air, and twelve on the
-step round him, one to the hour, which light in order as the hat falls. The candles are
-grouped into ten lamps and the lamps are what the wall and the floor are lit by
-(`LAMP_GLSL`); he gets some of it on his clothes and none on his face (`uFill`). More
-of them light for each thing the hat finds, they go low when it breathes in, and the
-name lights the stone when it comes. The stone is drawn once into a texture when the
-scene loads, so there is nothing to download for any of it.
-
-The wall is opaque, so anything in the page that used to show through the canvas here
-does not: `.lw-name`, which has "I'm a" in it, is in front of the canvas in this cut.
+The room is lit by about sixty candles (`sorting-hall.js`): in clumps on the floor, in
+the air, and twelve on the step round him, one to the hour, which light in order as the
+hat falls. They are grouped into ten lamps, and the lamps are what the floor and the air
+are lit by (`LAMP_GLSL`); he gets some of it on his clothes and none on his face
+(`uFill`). There is no wall. That same commit had one, of stone, and he looked better
+in front of the dark. Nothing is downloaded for any of it but the script.
 
 Both are timed in vh of the section's own scroll, in `CUTS` at the top of
 `sorting.js`. `cutTo()` there is their camera, `tell()` drives the clock, and
