@@ -260,6 +260,9 @@ by `TITLE_DELAY` — driven straight off the reveal the type raced the rotation
 instead of landing into the space it opens. Only the exit belongs to the
 camera, once that has pushed past the title stop toward `I play`.
 
+With a clock it does neither: it stands round the clock and the wall uncovers it.
+See [The opening](#the-opening-and-the-two-others).
+
 ### It rides a real spring
 
 The entrance is scrubbed, so a time-based Motion animation cannot drive it —
@@ -473,9 +476,245 @@ ellipse (`1.2215 x 0.7126` per unit). A 300-unit circle, so it clears all four
 edges of the 458 x 368 top face, with its base centred on `(357.5, 205.9)` of
 the 715x509 art.
 
-As the section runs from `p .035` to `.14` (the title's arrival and dwell) the
+As the section runs from 24vh to 95vh (the title's arrival and dwell) the
 hands go from 9 to 5 and the wedge fills; at 5 the dial gets `data-out` and the
 whole puck turns vermilion. All from scroll position, so it winds back on the
 way up. An earlier version with a dark bezel, minute ticks and a ring read as a
 pressure gauge; flat tones and chunky bars are what keep it a clock. On a phone
 the block sits under the title (`pox/poy`) instead of off the right edge.
+
+## The sorting
+
+The first stop, straight after the clock. It is three.js on one transparent
+canvas over `.lw-world`; the words are in `index.html`.
+
+| File | Has |
+| --- | --- |
+| `assets/js/sorting.js` | the script, the man, the hat, the thread, the smoke, the Patronus's flight, the speech |
+| `assets/js/sorting-room.js` | the window, the four names and the floor |
+| `assets/js/sorting-wings.js` | the feathers, his and the Patronus's |
+| `assets/js/sorting-clock.js` | the mechanical clock, only fetched for the two openings below |
+| `assets/js/sorting-hall.js` | the candles and the air they light, only fetched for `?cut=hat` |
+| `assets/js/sorting-mind.js` | the three drawings the hat makes of what it finds, only fetched for `?cut=hat` |
+| `assets/js/sorting-kit.js` | what they all share |
+
+**Why it is here.** The page opens on a man at a desk, from behind. When the
+film pulls back out his chair is empty. This is where he went. A thread leaves
+the clock at five, winds up round him, and the hat eats it: that is how it finds
+out what he does after work. It answers, and the three stops after it are the
+evidence.
+
+**It is a room, not a block.** He sits on a round stone floor, two steps up,
+inlaid with a star chart, in front of one tall moonlit window. The iso blocks
+belong to the stops after this one, so they go down as he comes up and are not
+there again until the wings are shut (`outdoors` in the render loop).
+
+**The answer was behind him all along.** The four names are written round that
+window along a curved wall, in letters drawn for it (`glyph()`), as if each were
+a window too. The three guesses are thin flickering outlines. In RAVENCLAW the
+middle letter is the N, the N is a pointed arch, and the arch is the window he
+has been sitting in front of: it lights from there outwards, and throws itself
+across the floor. The letters are measured once into a distance field (`lay()`,
+about 200ms, on load and on resize) and sized by asking the camera how much wall
+it can see. Narrower than 6:5 there is no room either side of him, so the name
+goes over the arch.
+
+**The person is a silhouette.** Near-black materials with a light at the edges
+only: warm from one side, the house's colour from the other and from above, and
+the brim's shade over his face.
+
+**The hat talks in the thread.** The string that runs through the section comes
+out of its mouth, goes once round the words and does not quite sit still
+(`speak()`, an SVG path). A guess is crossed out with the same string when the
+hat hears how it sounds. On a phone it runs down past him to under his feet.
+
+**The wings are feathers.** About a hundred a side, instanced, each a solid vane
+that covers what is behind it, so only the edges you can see are drawn
+(`plumage()`, `FRAG`). They hang off an arm of three bones; the whole wing lives
+in a plane, and that plane is rolled round a cylinder to cup it.
+
+**The way out is one movement.** `w` runs 0 to 1 over the 174vh after the
+dwell, and `W` at the top of `sorting.js` places everything on it. The camera
+goes in as the wings hang and close in front of him; smoke comes in behind them
+from the edges; a light starts where he was. At `SWAP` nothing but that light is
+on screen, and there the page's camera is put down 300 units short of I play.
+The same feathers open again round the light with the blue gone out of them, and
+the smoke clears from the bird outwards. Three things keep it smooth:
+
+- The light does not move across the cut. The Patronus starts out travelling
+  with the camera (`held` in `fly()`), or being so close to the glass it would be
+  swept off by it.
+- No part of it starts or stops where another does.
+- Between the sorting and I play the section follows the scrollbar about a tenth
+  of a second behind (`held` in `render()`), because a mouse wheel is a
+  staircase. A jump is still a jump.
+
+To check it, step through 441vh to 630vh three at a time and compare each frame
+with the last. There should be no spike.
+
+**The Patronus reveals the rest.** It flies ahead with the thread for a tail and
+climbs round each figure. The figure is drawn in light first, and its picture is
+masked in from the feet as the bird passes (`out.reveal`, read in `outside.js`).
+A word hangs from its tail at each stop: curious, picky, witty.
+
+**One world, two renderers.** The blocks are SVG in the page and he is WebGL on
+top. `outside.js` hands `frame()` where his foot is on the page and how many
+pixels make a metre, and the camera slides, never turns, until they agree. The
+thread is laid in the same design pixels as the blocks. The robots are drawn a
+second time into depth only, so the thread can go behind them. If the camera or
+the block offsets change, nothing in `sorting.js` needs to.
+
+**Scrubbed until the verdict, played after it.** Everything up to the shout
+follows the scrollbar and runs backwards. The shout plays on its own clock, and
+is taken back if you scroll up past it. The wings and the way out are scrubbed.
+
+**Timing.** The section is 1220vh, so there are 1120vh of travel, and `KEYS`,
+`SORT_P`, `WING_P`, `CLOCK_P`, `OUT_P`, `THREAD_STOPS`, `END_PLAY_AT` and
+`END_RESET_AT` in `outside.js` are all written in vh of it through `at()`. The
+sorting holds for 280 and the way out takes 174. Three numbers have to agree:
+`.lw`'s height, `TRAVEL`, and `.lw-zone`'s `top`, which `index.html` derives.
+
+**Loading.** The files are asked for when the section is four windows away
+(`early`), and the scene is put together straight after, a few milliseconds at a
+time (`breath()` in `outside.js`, awaited between the pieces in `mount()`), so that
+whoever is scrolling through the film above does not feel it. Each thing's shaders
+are sent to the driver as soon as it exists (`prime`), and everything is drawn once
+into four pixels before anybody sees it, because the first time is the slow one. When
+the page has loaded and is idle the files are fetched into the browser's cache, for
+whoever comes by the nav. **A new piece in `mount()` that takes long should have an
+`await breath()` before it.**
+
+**Keeping up.** `size()` in `sorting.js` caps the canvas at 1.75 pixels to the CSS
+pixel (1.6 on a phone) and at 3.9 million in all. If the middle one of forty frames
+still takes longer than 21ms it is drawn a fifth coarser, and again, down to half. If two
+steps make no difference it goes back and stays there (`keepUp()`): then it was
+not the drawing that was slow.
+
+**Without it.** No WebGL, reduced motion or data saver gets
+`public/img/sorting-hero.webp`, a render of the whole room. If the room changes,
+render it again; `MASCOTS` in `outside.js` says where his foot is in it and how
+many metres tall it is.
+
+### The opening, and the two others
+
+The page opens the section on **`hat`**. `index.html?cut=window` runs it with a
+different way in, and `index.html?cut=0` with the one from before there was a clock.
+The switch is a few lines in the head that set `data-lw-cut` on `<html>`. It sets
+nothing where the scene would not run anyway (no WebGL 2, reduced motion, data
+saver), so those readers get the opening of `?cut=0` with its still. To go back to
+that opening for everybody, make it the default there.
+
+What the two with a clock share:
+
+- The desk film does not cross-fade into the section. The wall behind the desk
+  swings out of the way and the clock is what was behind it. `EDGE` in
+  `outside.js` is where that wall ends, read off the film frame by frame; the film
+  is painted a second time on a canvas over the stage (`.lw-wall`), from that edge
+  on. It is painted from the frame that is on the screen
+  (`requestVideoFrameCallback`), so the edge and the picture cannot come apart
+  while the film is catching up. Between two film frames the wall goes a hand's
+  breadth, so the painted picture is slid on by the difference (`PULL`), and the
+  wall and the clock move as smoothly as the scroll does. **If the film is ever
+  re-exported, `EDGE` has to be measured again**, and `PULL` with it. Under 900px the
+  film is a still and there is no wall.
+- A mechanical clock in the middle of the window, and the scroll turns it from nine
+  to five with a click at each hour. The thread is laid round its rim by the hour
+  hand.
+- The title is set round it: "My life beyond" above, a 9 on one side, a 5 on the
+  other, and the clock is the "to". The 9 empties as the 5 fills. The word is still
+  in the heading for a screen reader. `placeDial()` measures it; where there is no
+  room at the sides, or the scene never loads and there is no clock
+  (`data-lw-noclock`), the line is written out.
+- The hat is smaller (`HAT_SCALE` 1.20, not 1.40).
+- One house. The hat speaks in large plain type with the thread under it, and there
+  is no bubble. How it gets to RAVENCLAW is different in each, below. It is less
+  scroll than `?cut=0`: 120vh in both (`SKIP` in `outside.js`, `.lw`'s
+  height and `.lw-zone` in the CSS, `last` in `CUTS`).
+- The moon in the window is a moon, with seas and craters (`REAL` in the window's
+  shader).
+- No green is seen until the Patronus opens the smoke. Then the blocks come up
+  through it, nearest the bird first, and land with a bounce (`lands` in the render
+  loop): the tower hands over to the game.
+
+**`window`**: the clock hangs in the arched window. At five its works slide out
+from under the dial and the shutter behind them opens on the moon. The camera backs
+out past a man who has been sitting there watching it, he turns round, and the hat
+comes down. He is between us and the window, so as it strikes the camera goes well
+to the left with the lens shifted to hold the clock still, and he comes into the
+picture from the right instead of appearing in it. The moon is small in the clock and fills the window from across the
+room, because it is far behind the glass and the camera is what moves (`uNear`). The hat
+asks what he does after five, and what it finds comes up on the wall in tube light:
+GAMES in green, PHOTOS in amber, MEMES in pink (`FOUND` in `sorting.js`, `FINDS` in
+`sorting-room.js`). Then RAVENCLAW.
+
+**`hat`**: the clock is seen from straight above. The hat's crooked tip, from up
+there, is an hour hand at five, so that is where the hat grows from, out to the
+brim. Then the floor lights, he is under it, it falls onto his head and the camera
+swings down to the front.
+
+Then it reads him, under its breath: "Hmm. Curious. Picky. Witty,
+allegedly." Those are the three knots further down the thread, where the evidence for
+them is, so nothing is claimed here that is not shown there, and the line under the
+name says as much (`data-then` on `.lw-why`). Each word is there when the thread, out
+of the hat's tip, has drawn what it means: a telescope, a quill, and the diadem, which
+has the line about wit written on it. They are small and faint, one unbroken line for
+all three (`sorting-mind.js`), and go round him the way the hands went. Then the hat
+takes them back, the candles go low, and it says it. The reading is about 60vh. It has
+been twice that (commit `776bdff`: four of them, large, with a claim and a fact under
+each, which read as a list of his own virtues) and half (`3645689`: nobody could read
+it).
+
+**It has a speed limit.** However it is spaced, one flick of a thumb goes past three
+words. So the scene follows the scroll, but forwards no faster than `PACE` in
+`outside.js`: so many vh a second up to each place. At any ordinary speed that means
+the line is there for two and a half to three seconds, and whole for more than one of them. A slow
+scroll never meets the limit. The scene is never more than `REACH` behind, catches up
+after the name, has caught up by the end of the section, and has no limit going
+back. If `CUTS.hat` moves, the places in `PACE` move with it.
+
+**The clock is there from the start.** `public/img/clock-nine.webp` is a picture of it
+at nine, taken from the scene, and `.lw-nine` puts it where the clock will be until
+there is one. It only says "Winding the clock" if that takes more than three seconds.
+Whoever scrolls on before then stays at nine, and the day starts when there is something
+to show it with; past `REACH` they are let go.
+On a link straight to `#outside-work` the script in the head of `index.html` sends for
+the picture and everything the scene is made of before the rest of the page is read.
+**If the clock or its light changes, take the picture again**: the dial's radius is
+the picture's width divided by 2.6, and it fades out from 1.03 of the radius to 1.28.
+
+`read` and `each` in `CUTS.hat` are where the reading starts and how much scroll each
+one gets; `MIND` is what is drawn, and `[data-find]` in the hat's line is the words.
+`seat()` places the drawings. On a phone they come one at a time, over the hat.
+
+The room is lit by about sixty candles (`sorting-hall.js`): in clumps on the floor, in
+the air, and twelve on the step round him, one to the hour, which light in order as the
+hat falls. They are grouped into ten lamps, and the lamps are what the floor and the air
+are lit by (`LAMP_GLSL`); he gets some of it on his clothes and none on his face
+(`uFill`). There is no wall. That same commit had one, of stone, and he looked better
+in front of the dark. Nothing is downloaded for any of it but the script.
+
+Both are timed in vh of the section's own scroll, in `CUTS` at the top of
+`sorting.js`. `cutTo()` there is their camera, `tell()` drives the clock, and
+`sorting-clock.js` builds it, in units of the dial's radius.
+
+**The clock** is geometry, lit in its own shader: about 96,000 triangles, no
+textures and no downloads beyond the script. Nothing on it glows. It reflects a
+studio with four lamps in it, the flat parts are brushed, and once a frame its
+heights are drawn into a small picture that every part reads its shade and its
+shadow from (`heights()`, which has to be called before the scene is drawn). The key
+lamp is the day: it goes from the right, where the desk lamp was, over the top, to
+low and orange on the left at five.
+
+`hat` was chosen on 26 December 2026. The others are kept to look back at. If they
+are ever deleted, `?cut=0` cannot simply go: it is what readers without the scene get.
+
+**Version one**, with the sorting last and beside its copy, still runs at
+`outside-work-v1.html`.
+
+**Version two**, on a block with line-drawn wings, is commit `b33e6b7`.
+
+**Version three** is the page with `?cut=0`, and commit `74068cc`.
+
+Tested in headless Chromium with software WebGL, at 1920x1080, 1440x810,
+1366x768, 1024x768, 1000x820, 430x932, 390x844 and 360x640. Frame rate on real
+machines and phones has not been measured, which is what `keepUp()` is for.

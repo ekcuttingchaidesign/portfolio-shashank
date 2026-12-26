@@ -22,15 +22,16 @@
      spent about 62vh travelling between stops and 74vh dwelling on one; those
      two are the section's rhythm, and the fourth stop had to be added AT that
      rhythm rather than by squeezing four stops into the old 720. 43 approach +
-     56 on the title + four stops at 62+74 + 100vh of hold at the end is 680vh
-     of travel, which is a 780vh section.
+     56 on the title + four stops at 62+74 + 100vh of hold at the end was 680vh
+     of travel, a 780vh section. The sorting is the exception: 62 to reach it, 280
+     to play it and 174 to leave it through its own wings, which with what was
+     here comes to 1120vh of travel and 1220vh of section.
 
-     The camera's key frames are fractions of this, so changing it re-times
-     everything at once. Two things do have to agree with it: KEYS in
-     outside.js, and .lw-zone below, which is a scroll depth written as a
-     percentage of this height. */
+     The camera's keys are in vh of that travel, so three things have to agree:
+     this, TRAVEL in outside.js, and .lw-zone below, which is a scroll depth
+     written as a percentage of this height. */
   position: relative;
-  height: 780vh;
+  height: 1220vh;
   background: transparent;
   /* The film behind is fixed at z-index 0 and the track sits at 1. The world
      therefore rises OVER the last of the pull-out rather than after it, which
@@ -811,7 +812,7 @@
 /* --- THE LAST LINE ---------------------------------------------------------
    FIXED, and it has to be. Absolute against the section was the obvious build
    and it is wrong: the camera parks at Contact for the last 100vh, and an
-   absolutely-positioned line inside a 780vh section keeps travelling for all
+   absolutely-positioned line inside a 1220vh section keeps travelling for all
    of it — measured, it sat 532px under the fold through the whole hold and
    only arrived on the last pixel of scroll. Everything else in the frame has
    stopped by then. The one thing still moving is the one thing that reads as
@@ -856,11 +857,11 @@
    inside a position:fixed stage that has no descending top of its own. */
 .lw-zone {
   position: absolute;
-  /* 77%, and the markup at #sx-contact derives it: it is the scroll depth at
-     which the closing card starts playing (END_PLAY_AT, 0.81 of the section's
-     travel), so the pill lights on the same beat the card arrives on. Re-derive
+  /* 86.31%, and the markup at #sx-contact derives it: it is the scroll depth at
+     which the closing card starts playing (END_PLAY_AT, 1003 of the section's
+     1120vh of travel), so the pill lights on the same beat the card arrives on. Re-derive
      it there if either number moves. */
-  left: 0; top: 77%;
+  left: 0; top: 86.31%;
   width: 1px; height: 1px;
   pointer-events: none;
 }
@@ -994,6 +995,8 @@
   border-top: 1px solid var(--sx-ink-4, rgba(244,241,236,.12));
 }
 .lw-stack .lw-stack-art { width: min(420px, 70vw); height: auto; margin-top: 2rem; }
+/* As tall as the others, and twice as wide: he has wings. */
+.lw-stack .lw-stack-art[src*="sorting-hero"] { width: min(760px, 90vw); }
 
 /* --- THE SHELF -------------------------------------------------------------
    I play's stack of PS5 cases. The render carries its own dark plinth, so this
@@ -1107,6 +1110,14 @@
      hard edge at this size reads as a border. */
   box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .55);
   transition: transform .3s var(--sx-ease, ease), box-shadow .3s var(--sx-ease, ease);
+  /* The size of the art, held by the card. An image that does not arrive is no
+     longer an image to the browser but its alt text, as tall as the words are:
+     one of them made the strip three times its height, in link blue. */
+  aspect-ratio: 400 / 593;
+  overflow: hidden;
+  font: 400 .625rem/1.35 var(--sx-sans);
+  color: var(--sx-ink-3, rgba(244,241,236,.54));
+  text-decoration: none;
 }
 .lw-reel-i img {
   display: block;
@@ -1114,6 +1125,14 @@
   height: auto;
   border-radius: inherit;
 }
+/* One that did not arrive: a polaroid that has not developed. The frame is in the
+   art and gone with it, so it is drawn here, to the photographs' own margins. The
+   alt text is still there for whoever has it read out, and the link still opens the
+   full picture. The script after #outside-work sets this, and asks again. */
+.lw-reel-i[data-missing] {
+  background: linear-gradient(155deg, #33403D, #191E20 58%, #241F27) 50% 18.6% / 93.5% 88.2% no-repeat, #fff;
+}
+.lw-reel-i[data-missing] img { opacity: 0; }
 .lw-reel-i:hover,
 .lw-reel-i:focus-visible {
   transform: translateY(-4px) scale(1.03);
@@ -1556,3 +1575,258 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   }
 }
 @media (max-width: 380px) { .lw-made { left: 12px; font-size: .68rem; } }
+
+/* ==========================================================================
+   THE SORTING
+   --------------------------------------------------------------------------
+   Position and timing are assets/js/sorting.js; this is only what things look
+   like. Everything is keyed off two attributes it writes on .lw:
+
+     data-lw-sort="live"   the scene is running. Without it this block shows the
+                           finished sentence and the still, and nothing else
+     data-lw-sort="wait"   it is on its way: neither, for a few seconds at most
+     data-lw-house="…"     what the hat is currently thinking
+   ========================================================================== */
+.lw-gl {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  /* over the world, under the copy (3) */
+  z-index: 2;
+  /* It may turn up with someone already standing in it. */
+  animation: lw-gl-in .6s ease both;
+}
+@keyframes lw-gl-in { from { opacity: 0; } }
+.lw[data-lw-sort="live"] .lw-node[data-still] { display: none; }
+.lw[data-lw-sort="wait"] :is(.lw-node[data-still] img, .lw-ima, .lw-name-w, .lw-copy-sort) { visibility: hidden; }
+/* Where he is about to be, so it comes and goes with the stop like he does. Held
+   back a moment: on most lines the scene beats it. */
+.lw[data-lw-sort="wait"] .lw-node[data-still]::after {
+  content: "Fetching the hat\2026";
+  /* margin, not top: with no picture in it the node is as wide as the scene and
+     no height at all, and a margin in % is a share of the width. */
+  position: absolute; left: 50%; top: 0; margin-top: 29%; transform: translateX(-50%);
+  font: 500 1.05rem/1 var(--sx-sans); white-space: nowrap;
+  color: #B9C8F5; animation: lw-wait 1.8s ease-in-out .5s infinite alternate both;
+}
+@keyframes lw-wait { from { opacity: 0; } to { opacity: .85; } }
+
+/* --- THE NAME -------------------------------------------------------------
+   The house. It is written along the wall in windows, and sorting-room.js has
+   it, or the still does when there is no scene. All that is left for the page to
+   set is what comes before it: "I'm a", over the first letter, where the three
+   stops after this one have "I play", "I click", "I meme". */
+.lw-name {
+  position: absolute; left: max(1.2rem, calc(50% - 75.3vh)); top: 14.6vh;     /* where the R is in the still */
+  width: 0; height: 0;
+  display: block; z-index: 3;
+  pointer-events: none;
+}
+/* And on a phone the whole word: the still is far wider than the window, and what
+   is left of it in the middle is an N. */
+.lw-name-w { display: none; }
+.lw[data-lw-sort="live"] .lw-name { left: 0; top: 0; z-index: auto; }
+.lw-ima {
+  position: absolute; left: 0; bottom: 0;
+  font-family: var(--sx-sans); font-weight: 900; font-size: clamp(1.5rem, 2.5vw, 3rem); line-height: 1; letter-spacing: -.02em; white-space: nowrap;
+  color: var(--sx-ink, #F4F1EC);
+}
+.lw[data-lw-sort="live"] .lw-ima {
+  bottom: auto; margin-top: -1.5em;                /* sorting-room.js knows where the R is; sorting.js puts this on it */
+  opacity: 0; transform: translateY(12px); transition: opacity .2s ease, transform .3s ease;
+}
+.lw[data-lw-sort="live"][data-lw-house="ravenclaw"] .lw-ima { opacity: 1; transform: none; transition: opacity .6s ease .75s, transform .8s cubic-bezier(.22,1,.36,1) .75s; }
+
+/* One line under it all, at the column the other stops start from. */
+.lw-copy-sort { top: auto; bottom: 11.5vh; width: min(24vw, 360px); }
+.lw-copy-sort .lw-why { white-space: nowrap; }
+.lw[data-lw-sort="live"] .lw-why {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity .25s ease, transform .4s ease;
+}
+.lw[data-lw-sort="live"][data-lw-house="ravenclaw"] .lw-why {
+  opacity: 1; transform: none;
+  transition: opacity .6s ease .9s, transform .8s cubic-bezier(.22,1,.36,1) .9s;
+}
+/* While the wings are closed they are over everything on the stage. */
+.lw[data-lw-front] .lw-gl { z-index: 5; }
+
+/* What the hat says. The string that runs through all of this is what it is
+   written in: it comes out of the hat's mouth, goes round the words and does not
+   quite sit still. sorting.js draws it, a point at a time; the words follow, one
+   by one, as the jaw goes. */
+.lw-says, .lw-hat-btn, .lw-knot { display: none; }
+.lw[data-lw-sort="live"] .lw-says {
+  display: block; position: absolute; inset: 0; z-index: 3;
+  pointer-events: none;
+}
+.lw-says svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: visible; opacity: 0; transition: opacity .12s linear;
+}
+.lw-say-pane { fill: rgba(9, 12, 26, .88); }
+.lw-say-haze, .lw-say-string { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lw-say-haze { stroke: rgba(122, 162, 255, .20); stroke-width: 7px; }
+.lw-say-string { stroke: #D5E2FF; stroke-width: 1.6px; }
+.lw-say-tip { fill: #fff; filter: drop-shadow(0 0 6px #9DBBFF) drop-shadow(0 0 14px #5C86FF); }
+.lw-says p {
+  --house: #D5E2FF;
+  position: absolute; left: 0; top: 0;
+  margin: 0; box-sizing: border-box; width: max-content; max-width: 19em;
+  padding: 1.25em 1.75em 1.3em; text-wrap: balance;
+  font-family: var(--sx-sans); font-style: italic; font-weight: 500;
+  font-size: clamp(1rem, 1.18vw, 1.4rem); line-height: 1.36; letter-spacing: -.005em; color: #EEF2FF;
+  visibility: hidden; transition: visibility 0s .18s;
+}
+.lw-says p i {
+  display: inline-block; font: inherit;
+  opacity: 0; transform: translate(-.3em, .35em) rotate(-3deg);
+  transition: opacity .12s ease, transform .16s ease;
+}
+.lw-says p[data-on] { visibility: visible; transition: none; }
+.lw-says p[data-on] i {
+  opacity: 1; transform: none;
+  transition: opacity .22s ease calc(var(--i) * 62ms), transform .5s cubic-bezier(.22,1.3,.4,1) calc(var(--i) * 62ms);
+}
+/* The house it is trying on him, in that house's light, and crossed out with the
+   same string when it hears how that sounds. */
+.lw-says b {
+  display: table; position: relative; margin-bottom: .12em;
+  font: inherit; font-weight: 900; font-size: 1.62em; line-height: 1.12; letter-spacing: -.02em; color: var(--house);
+}
+.lw-says b::after {
+  content: ""; position: absolute; left: -.14em; right: -.10em; top: 54%; height: .075em; border-radius: 1em;
+  background: #fff; box-shadow: 0 0 .5em rgba(140, 175, 255, .9);
+  transform: rotate(-2.2deg) scaleX(0); transform-origin: 0 50%; transition: transform .18s ease;
+}
+.lw-says p[data-no] b::after { transform: rotate(-2.2deg) scaleX(1); transition: transform .34s cubic-bezier(.6,0,.2,1); }
+.lw-says [data-say="gryffindor"] { --house: #FF7A5C; }
+.lw-says [data-say="hufflepuff"] { --house: #FFC24A; }
+.lw-says [data-say="slytherin"]  { --house: #5BE39A; }
+.lw[data-lw-sort="live"] .lw-hat-btn {
+  display: block; position: absolute; left: 0; top: 0; z-index: 3;
+  padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lw-hat-btn[hidden] { display: none !important; }
+.lw-hat-btn:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 4px; }
+
+/* The name of each knot, riding beside it. */
+.lw[data-lw-sort="live"] .lw-knot {
+  display: block; position: absolute; left: 0; top: 0; z-index: 3;
+  pointer-events: none; white-space: nowrap;
+  font-family: var(--sx-sans); font-weight: 700; font-size: clamp(.95rem, 1.15vw, 1.375rem); letter-spacing: -.01em;
+  color: #FFE3C8; text-shadow: 0 0 1.1em rgba(255,150,80,.55), 0 1px 10px rgba(0,0,0,.7);
+  opacity: 0;
+}
+
+/* --- THE OPENINGS WITH A CLOCK (data-lw-cut, see the head) -----------------
+   120vh shorter: one house instead of four. .lw-zone is END_PLAY_AT again, by the
+   formula beside it in the markup: 883 of 1000vh. */
+[data-lw-cut] .lw { height: 1100vh; }
+[data-lw-cut] .lw-zone { top: 84.818%; }
+[data-lw-cut] .lw[data-lw-sort="wait"] .lw-node[data-still]::after { content: none; }
+[data-lw-cut] .lw[data-lw-sort="wait"] .lw-stage::after {
+  content: "Winding the clock\2026";
+  position: absolute; left: var(--dial-x, 50%); top: var(--dial-y, 56%); transform: translate(-50%, -50%);
+  font: 500 1.05rem/1 var(--sx-sans); white-space: nowrap;
+  color: #B9C8F5; animation: lw-wait 1.8s ease-in-out .5s infinite alternate both;
+}
+
+/* In the hat's there is a picture of the clock to look at in the meantime
+   (outside.js), and it only says anything if that goes on for a while. 1.30 is how
+   much of the picture is round the clock and not the clock. */
+[data-lw-cut="hat"] .lw[data-lw-sort="wait"] .lw-stage::after { content: none; }
+.lw-nine {
+  position: absolute; z-index: 1; display: none; pointer-events: none;
+  left: calc(var(--dial-x) - var(--dial-r) * 1.30); top: calc(var(--dial-y) - var(--dial-r) * 1.30);
+  width: calc(var(--dial-r) * 2.60); height: calc(var(--dial-r) * 2.60);
+  transition: opacity .3s .35s;
+}
+.lw:is([data-lw-sort="wait"], [data-lw-sort="live"]) .lw-nine { display: block; background: url("../../public/img/clock-nine.webp") center / 100% no-repeat; }
+.lw-nine::after {
+  content: "Winding the clock\2026"; position: absolute; left: 50%; top: 92%; transform: translateX(-50%);
+  font: 500 .95rem/1 var(--sx-sans); white-space: nowrap; color: #B9C8F5; animation: lw-wait 1.8s ease-in-out 3s infinite alternate both;
+}
+.lw[data-lw-sort="live"] .lw-nine::after { content: none; }
+
+/* The title, round the clock. The clock is the word between the nine and the five,
+   so the word itself is only for whoever is being read to. outside.js measures the
+   dial (--dial-*) and says when there is room for this (data-lw-round). */
+[data-lw-cut] .lw-title .lw-num {
+  --fill: 1; --hot: 0;
+  color: transparent; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: max(1px, .007em) rgba(244, 241, 236, .30);
+  background: linear-gradient(#F4F1EC, #F4F1EC) no-repeat 0 100% / 100% calc(9% + var(--fill) * 80%);
+  -webkit-background-clip: text; background-clip: text;
+}
+[data-lw-cut] .lw-title .lw-to + .lw-num {
+  background-image: linear-gradient(to top, #E2865A, #F3AE88 55%, #F8DDCB);
+  filter: brightness(calc(1 + var(--hot) * .35)) drop-shadow(0 0 calc(var(--hot) * .10em) rgba(255, 160, 100, .75));
+}
+[data-lw-cut] .lw-title { left: 0; right: 0; top: calc((72px + var(--dial-y) - var(--dial-r)) * .5); translate: 0 -50%; width: auto; text-align: center; }
+[data-lw-cut] .lw:not([data-lw-round]) .lw-serif { font-size: min(12.4vw, 6.6vh); }
+[data-lw-cut] .lw:not([data-lw-round]) .lw-title-tail { font-size: min(25vw, 13vh); margin-top: 0; }
+[data-lw-cut] .lw[data-lw-noclock] .lw-title { top: 46%; }
+[data-lw-cut] .lw[data-lw-round] .lw-title { left: 0; top: 0; translate: none; width: 100%; height: 100%; pointer-events: none; }
+[data-lw-cut] .lw[data-lw-round] .lw-serif {
+  position: absolute; left: 0; right: 0; top: calc((88px + var(--dial-y) - var(--dial-r)) * .50); transform: translateY(-50%);
+  text-align: center; white-space: nowrap; font-size: min(9vh, 6vw); line-height: 1.1;
+}
+[data-lw-cut] .lw[data-lw-round] .lw-title-tail { position: static; margin: 0; font-size: calc(var(--dial-r) * 1.42); line-height: 1; }
+[data-lw-cut] .lw[data-lw-round] .lw-to { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-lw-cut] .lw[data-lw-round] .lw-num {
+  position: absolute; top: calc(var(--dial-y) - .515em); left: calc((var(--dial-x) - var(--dial-r)) * .51 - .5em);
+  width: 1em; margin: 0; padding: 0; text-align: center; line-height: 1;
+}
+[data-lw-cut] .lw[data-lw-round] .lw-to + .lw-num { left: auto; right: calc((var(--dial-x) - var(--dial-r)) * .51 - .5em); }
+/* The wall behind the desk, going past in front of all this: see EDGE in outside.js.
+   Fitted the way the film is, because it is the film. */
+.lw-wall { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.lw-wall[hidden] { display: none; }
+
+/* What the hat asks, in the cuts: no box. */
+.lw-says[data-plain] .lw-say-pane { display: none; }
+.lw-says[data-plain] p {
+  padding: 0; max-width: 8.6em; font-style: normal; font-weight: 700;
+  font-size: clamp(1.6rem, 3.1vw, 3.8rem); line-height: 1.08; letter-spacing: -.022em; color: #F4F1EC;
+}
+
+/* What it finds in him (?cut=hat). It is muttering, so this is smaller than what it
+   says out loud, and each word is there when it has drawn what it means. */
+.lw-says[data-plain] p[data-say="look"] {
+  font-weight: 500;                       /* how wide it may be: seat() in sorting.js */
+  font-size: clamp(1.05rem, 1.5vw, 1.7rem); line-height: 1.34; letter-spacing: -.012em; color: #D9E3FF;
+}
+@media (max-aspect-ratio: 6/5) { .lw-says[data-plain] p[data-say="look"] { font-size: min(1.55rem, 4.9vw); color: #E6ECFF; } }
+.lw-says p[data-on] [data-find] i { transition-delay: 0s; }
+.lw-says p[data-on] [data-find] i + i { transition-delay: .16s; }
+.lw-says p[data-on] [data-find]:not([data-on]) i { opacity: 0; transform: translate(-.3em, .35em) rotate(-3deg); }
+
+/* The two models' authors. Small, and on the page's own last line. */
+.lw-credit { display: block; margin-top: .55em; font-size: .82em; }
+.lw-credit a { color: inherit; text-underline-offset: .2em; }
+/* The line is fixed to the window for the whole page and only faded, which was
+   fine while it was words. A link that cannot be seen must not be pressed or
+   tabbed to either. outside.js writes `data-on` with the line's opacity. */
+@media (prefers-reduced-motion: no-preference) {
+  .lw-made:not([data-on]) .lw-credit,
+  .lw[data-lw-away] .lw-credit { visibility: hidden; }
+}
+.lw-credit a:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  /* The title over the clock, not across it. */
+  .lw:not([data-lw-sort="live"]) .lw-name { left: 1.2rem; top: 11vh; }
+  .lw:not([data-lw-sort="live"]) .lw-name-w {
+    display: block; position: absolute; left: 0; top: .1em;
+    font-family: var(--sx-sans); font-weight: 900; font-size: calc((100vw - 2.4rem) / 6.29); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap;
+    color: #5A86FB;
+  }
+  .lw[data-lw-sort="live"] .lw-ima { margin-top: -1.35em; }
+  /* The résumé pill has the right of this line. */
+  .lw-copy-sort { top: auto; bottom: 5vh; left: 5vw; width: 60vw; transform: none; text-align: left; }
+  /* The résumé pill has this corner. */
+  .lw-credit { max-width: 13.5rem; }
+  .lw-says p { font-size: 1rem; max-width: min(18.5em, 88vw); padding: .85em 1.5em .95em; }
+}

@@ -3604,7 +3604,10 @@
       };
 
       const step = now => {
-        const ms = now - t0;
+        /* A frame is stamped with when it began, which can be before t0. With no
+           ground to cover that was a division by nought, and the page went to its
+           very top for a frame, where the dive took it for a reader's first scroll. */
+        const ms = Math.max(0, now - t0);
         if (ms < approachMs) {
           scrollTo(0, from + (start - from) * approachEase(ms / approachMs));
         } else {

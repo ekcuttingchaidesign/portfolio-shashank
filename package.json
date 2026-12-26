@@ -10,6 +10,7 @@
   },
   "license": "ISC",
   "dependencies": {
-    "motion": "^13.1.0"
+    "motion": "^13.1.0",
+    "three": "^0.188.0"
   }
 }

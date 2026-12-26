@@ -85,6 +85,35 @@
   })();
 </script>
 
+<!-- How Outside Work opens. The clock that is the hat, from above, unless the URL
+     says otherwise: ?cut=window is the clock that is the tower's window, and
+     ?cut=0 (or off) is the opening before either, which is also the rollback.
+     Here for the same reason as the switch above: the section is a different
+     height in each.
+
+     The two clocks are nothing but the scene, so where there will not be one,
+     neither is set, and the opening before them does the job with its own still. -->
+<script>
+  (function () {
+    var c = new URLSearchParams(location.search).get('cut'), n = navigator.connection;
+    if (c === '0' || c === 'off') return;
+    if (c !== 'window') c = 'hat';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || (n && n.saveData)) return;
+    try { if (!document.createElement('canvas').getContext('webgl2')) return; } catch (e) { return; }
+    document.documentElement.setAttribute('data-lw-cut', c);
+    /* Somebody who has been sent straight to it: everything it is made of sets off
+       now, and not when the rest of the page has been read, but behind the page itself:
+       until it is there the picture of the clock is what counts. outside.js has the
+       list that matters; one missing from here is only later. */
+    if (location.hash !== '#outside-work') return;
+    function go(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous'; l.fetchPriority = as === 'image' ? 'high' : 'low'; document.head.appendChild(l); }
+    if (c === 'hat') go('preload', 'public/img/clock-nine.webp', 'image');
+    ['sorting', 'sorting-kit', 'sorting-room', 'sorting-wings', 'sorting-clock'].concat(c === 'hat' ? ['sorting-hall', 'sorting-mind'] : []).forEach(function (f) { go('modulepreload', 'assets/js/' + f + '.js'); });
+    go('modulepreload', 'assets/vendor/three-sorting.js');
+    go('preload', 'public/models/wizard.glb', 'fetch'); go('preload', 'public/models/hat.glb', 'fetch');
+  })();
+</script>
+
 <!-- The Outside Work boot gate.
 
      .lw-stage is `position: fixed; inset: 0` — it covers the window at EVERY
@@ -1835,7 +1864,7 @@
   <!-- ==========================================================================
        OUTSIDE WORK — "Ledge World".
 
-       A sticky stage; a camera travelling one isometric axis past four stops.
+       A sticky stage; a camera travelling one isometric axis past five stops.
        Everything that moves is in assets/js/outside.js and every word is here,
        in source order, so the section reads with the traversal switched off.
 
@@ -1849,6 +1878,15 @@
     <div class="lw-stage">
       <div class="lw-ground"></div>
       <div class="lw-glow" aria-hidden="true"></div>
+      <!-- The house, the width of the window. It is a picture of a word: the
+           sentence it belongs to is in the sorting's own copy below, once, for
+           anyone listening. The scene writes it on its own wall, in windows,
+           and so does the still that stands in for it. The word here is for a
+           phone with neither the width for the still nor the scene. -->
+      <div class="lw-name" data-station="sort" aria-hidden="true">
+        <span class="lw-ima">I&rsquo;m a</span>
+        <span class="lw-name-w">Ravenclaw</span>
+      </div>
       <!-- Blocks, mascots and their shadows are injected here. They carry no
            meaning the copy does not already carry, so the whole layer is
            hidden from assistive tech rather than labelled item by item. -->
@@ -1857,6 +1895,43 @@
       <div class="lw-title">
         <h2 id="lw-h"><span class="lw-serif">My life beyond</span> <span class="lw-title-tail"><span class="lw-num">9</span> <span class="lw-to">to</span> <span class="lw-num">5</span></span></h2>
       </div>
+
+      <!-- The sorting. The man from the desk at the top of the page, whose
+           chair was empty when the film pulled back out, on a stool with the
+           hat on. Everything drawn is assets/js/sorting.js; every word is here.
+
+           Written as its own ending. What a reader without the scene gets, and
+           what a screen reader gets with it, is "I'm a Ravenclaw" and why. What
+           the hat says on the way there only means anything while the hat is
+           there to say it, so it is hidden from assistive tech and shown by the
+           script. -->
+      <div class="lw-copy lw-copy-sort" data-station="sort">
+        <h3 class="lw-sr">I&rsquo;m a Ravenclaw</h3>
+        <p class="lw-why" data-then="Allegedly?|The evidence follows.">Curious, picky and, allegedly, witty.<br>The evidence follows.</p>
+      </div>
+
+      <!-- The hat, talking, one line at a time. sorting.js puts each in a loop of
+           the thread and crosses out the three that are wrong. -->
+      <div class="lw-says" aria-hidden="true">
+        <p data-say="hello">Oh good. A designer.</p>
+        <p data-say="gryffindor"><b>Gryffindor?</b>Quit engineering to draw. Brave.</p>
+        <p data-say="hufflepuff"><b>Hufflepuff?</b>Still supports United. Loyal.</p>
+        <p data-say="slytherin"><b>Slytherin?</b>Everything outside is green. Suspicious.</p>
+        <p data-say="ask">So. What do you do after&nbsp;five?</p>
+        <p data-say="look">Hmm. <span data-find="curious">Curious.</span> <span data-find="picky">Picky.</span> <span data-find="witty">Witty, allegedly.</span></p>
+        <p data-say="weigh">Hang on. What do you do after&nbsp;five?</p>
+        <p data-say="eat">Mm. Games. Photos. Memes.</p>
+        <p data-say="settles">Oh, that settles&nbsp;it.</p>
+        <p data-say="poke1">I said what I&nbsp;said.</p>
+        <p data-say="poke2">No re-sorts.</p>
+        <p data-say="poke3">Mind the brim.</p>
+      </div>
+      <button class="lw-hat-btn" type="button" aria-label="Poke the hat"></button>
+
+      <!-- What each stop is evidence of: a knot in the thread, and its name. -->
+      <span class="lw-knot" data-knot="play" aria-hidden="true">curious</span>
+      <span class="lw-knot" data-knot="click" aria-hidden="true">picky</span>
+      <span class="lw-knot" data-knot="meme" aria-hidden="true">witty, allegedly</span>
 
       <div class="lw-copy" data-station="play">
         <h3>I play <span class="lw-emoji" aria-hidden="true">&#127918;</span></h3>
@@ -2009,13 +2084,13 @@
          correction. At 79% the pill lit at p = 0.833 — which was invisibly fine
          while the card was scrubbed and did not finish assembling until 0.95,
          so the pill had always switched before there was anything to read. Now
-         the card PLAYS at p = 0.81 and takes about two seconds over it, so a
+         the card PLAYS at END_PLAY_AT and takes about two seconds over it, so a
          reader can sit watching the whole closing card arrive while the pill
          still says "Outside work". That is the same stop disagreeing with
          itself in two places.
 
-         77% puts it back in step: (0.77 x 780vh - 50vh) / (780vh - 100vh) =
-         0.810, which is END_PLAY_AT in outside.js. Stated in vh throughout, so
+         86.31% puts it in step: (0.8631 x 1220vh - 50vh) / (1220vh - 100vh) =
+         1003 / 1120, which is END_PLAY_AT in outside.js. Stated in vh throughout, so
          it holds at any viewport height rather than only at the one it was
          derived on.
 
@@ -2027,13 +2102,13 @@
 
     <!-- The page's last line, and deliberately NOT in the stage.
 
-         In the stage it would be pinned to the window for all 780vh and need
+         In the stage it would be pinned to the window for all 1220vh and need
          JS to hold it back until the camera parked; out here it is absolute
          against the section, so the bottom of the section IS the bottom of the
          frame at the moment the camera stops, and it simply arrives. One
          element rather than two: on a phone the stage is display:none, the
          section is height:auto, and this lands under the stack on its own. -->
-    <p class="lw-made">made with <span aria-hidden="true">&#10084;&#65039;</span><span class="lw-sr">love</span> by Shashank &amp; Claude Code</p>
+    <p class="lw-made">made with <span aria-hidden="true">&#10084;&#65039;</span><span class="lw-sr">love</span> by Shashank &amp; Claude Code<span class="lw-credit">Sorting: <a href="https://sketchfab.com/3d-models/sorting-hat-fan-art-a85bee5713bc4535813ec78bdeb7b3f7" target="_blank" rel="noopener noreferrer">hat</a> by Arham Mustafa Chaudhry, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer license">CC BY-NC</a>, and <a href="https://sketchfab.com/3d-models/cool-man-ad14b71697dd4ea7836c1f06c75e5f72" target="_blank" rel="noopener noreferrer">figure</a> by ardhanaputra, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer license">CC BY</a>, both adapted</span></p>
 
     <!-- The section with the stage taken away. Not a summary of it: the same
          words in the same order, one still per stop. Shown under reduced
@@ -2041,6 +2116,11 @@
          world ever proves too much for a low-end device. -->
     <div class="lw-stack">
       <h2 class="lw-stack-title">My life beyond 9 to 5</h2>
+      <div class="lw-stack-item">
+        <h3>I&rsquo;m a Ravenclaw</h3>
+        <p>Curious, picky and, allegedly, witty. The evidence follows.</p>
+        <img class="lw-stack-art" data-src="public/img/sorting-hero.webp" alt="A man in silhouette on a stool in a dark round tower, facing us from under the Sorting Hat with a raven's wings open wide behind him. A moonlit arched window at his back is the N in RAVENCLAW, which runs along the wall in tall lit windows." width="1280" height="800" loading="lazy" decoding="async">
+      </div>
       <div class="lw-stack-item">
         <h3>I play <span class="lw-emoji" aria-hidden="true">&#127918;</span></h3>
         <p>FIFA, mostly. It&rsquo;s the only place United still win.</p>
@@ -2074,7 +2154,7 @@
         <img class="lw-stack-art" data-src="public/img/iMeme.webp" alt="" loading="lazy" decoding="async">
       </div>
 
-      <!-- Contact, stacked. The stage's fourth stop with the camera taken
+      <!-- Contact, stacked. The stage's last stop with the camera taken
            away, the same way the three above are — same words, same order, the
            figure as one still. It carries its own copy of the bubble line
            because outside.js moves the stage's copy onto the mascot and this
@@ -2109,7 +2189,15 @@
        missing API). The query runs when the section warms, so the clones the
        gallery mirror makes are covered whichever order the two happen in.
        outside.js listens for `lw:warm` to hand its injected mascots their
-       files at the same moment. -->
+       files at the same moment.
+
+       The sorting comes before all of them and needs the line to itself: with
+       these beside it the scene started seconds late. So they wait for
+       outside.js to say `lw:go`, or for five seconds if it never does.
+
+       A thumbnail that fails is asked for twice more, on the side, so that the card
+       is only touched once there is a picture for it and track.js counts one
+       failure and not three. Listened for on the section, which has the clones. -->
   <script>
   (function () {
     var sec = document.getElementById('outside-work');
@@ -2123,11 +2211,29 @@
       });
       sec.dispatchEvent(new CustomEvent('lw:warm'));
     }
+    function card(e) { return e.target.closest && e.target.closest('.lw-reel-i'); }
+    sec.addEventListener('load', function (e) { var c = card(e); if (c) c.removeAttribute('data-missing'); }, true);
+    sec.addEventListener('error', function (e) {
+      var c = card(e), im = e.target, waits = [1500, 6000];
+      if (!c) return;
+      c.setAttribute('data-missing', '');
+      (function again() {
+        if (!waits.length) return;
+        setTimeout(function () {
+          var t = new Image();
+          t.onload = function () { im.src = t.src; };
+          t.onerror = again;
+          t.src = im.src;
+        }, waits.shift());
+      })();
+    }, true);
     if (typeof IntersectionObserver !== 'function') { warm(); return; }
     var io = new IntersectionObserver(function (es) {
       if (!es.some(function (e) { return e.isIntersecting; })) return;
       io.disconnect();
-      warm();
+      if (sec.dataset.lwGo) { warm(); return; }
+      sec.addEventListener('lw:go', warm, { once: true });
+      setTimeout(warm, 5000);
     }, { rootMargin: '100% 0px' });
     io.observe(sec);
   })();

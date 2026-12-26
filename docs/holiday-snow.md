@@ -36,6 +36,9 @@ Around that:
   own time, and the block counts down to midnight on its two walls. At midnight
   it goes up in snow. On 1 January the walls say *Happy 2027*, or whichever
   year it is.
+- Those two are on the *9 to 5* card, which since 26 December 2026 is only the
+  opening of Outside Work at `?cut=0`, without WebGL 2, and with data saver. The
+  hat's opening has a clock of its own and no snow on it.
 - **The last word** reads the depth back: *You stayed for 3.4 cm of snow. Only
   0.2% do.* A centimetre is a minute with the page in view.
 

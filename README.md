@@ -164,6 +164,13 @@ the same way the page's accent was sampled from the portrait.
 | How long each headline sentence holds, and how long the change takes | `SWAP_HOLD` / `SWAP_MS` in `sections.js` |
 | When the objects crossfade inside the glide | `FACE_MIX_IN` / `FACE_MIX_OUT` in `sections.js` |
 | Size of the objects set into the headline | `--sx-face-size` in the `:root` block in `sections.css` |
+| The sorting: when each house, the verdict and the wings land | `TRIES` and `BITE` at the top of `assets/js/sorting.js` |
+| How Outside Work opens: the hat, or `?cut=window`, or `?cut=0` for the one before | `CUTS` in `assets/js/sorting.js`; what they are is in `docs/outside-work.md` |
+| The wing across the window: when it covers, when the next stop is behind it | `W` in `assets/js/sorting.js` |
+| How big he is, and how high he sits in the window | `sortPpm` and `sortFoot` in `outside.js` |
+| The house names behind him | `.lw-name` in `index.html` and `outside.css`. Each carries its own measured width (`--em`); change the word, measure it again |
+| House colours, for the light and for the blocks | `HOUSE` in `assets/js/sorting.js` |
+| What the hat says, and the names on the Patronus's string | `.lw-says` and `.lw-knot` in `index.html` |
 | Type scale and palette | the `:root` block in `sections.css` |
 
 Artwork below the hero is still placeholder: the labelled `.slab` boxes mark
@@ -244,6 +251,42 @@ screen of the viewport. `loading="lazy"` cannot do it: the stage is
 `position: fixed` over the whole window, so the browser treats everything in it
 as visible from scroll 0. New images in that section should use `data-src` too.
 With scripting off those images do not load.
+
+**The sorting is three.js, and loads later still.** The first stop in Outside
+Work, and the Patronus that leaves it, are `assets/js/sorting.js`, a module that
+`outside.js` imports once the section is near. It brings `sorting-room.js`,
+`sorting-wings.js`, `sorting-kit.js`,
+`assets/vendor/three-sorting.js` (165KB gzipped, only the parts of three.js it
+uses) and two models from `public/models/`: `hat.glb` and `wizard.glb`. It is not fetched under
+reduced motion or data saver. All of it is asked for at once, four screens out,
+and asked again if it stalls or drops; the later stops' pictures wait for it. If
+it still fails, the copy already reads "I'm a Ravenclaw" and `public/img/sorting-hero.webp`, a render of the same room, stands
+in for it. To rebuild:
+
+```sh
+npm install
+npx esbuild tools/three-sorting.entry.js --bundle --minify --format=esm --outfile=assets/vendor/three-sorting.js
+```
+
+`tools/prep-sorting.mjs` makes the hat and `tools/prep-wizard.mjs` the man, from
+the downloaded masters (not in the repo).
+
+**The first version is kept.** `outside-work-v1.html` is the page as it was with
+the sorting as the last stop. It runs on its own copies (`outside.v1.js`,
+`sorting.v1.js`, `outside.v1.css`), with `man.glb` and `sorting.webp`, and is
+`noindex`. Nothing on the site links to it. To drop it, delete those files and
+`man.glb`'s row below.
+
+### Models that are not ours
+
+Each is credited in the last line of Contact on the page that uses it. Keep that line for
+as long as the scene is there: each licence requires it.
+
+| File | From | Licence |
+| --- | --- | --- |
+| `public/models/hat.glb` | [Sorting Hat Fan Art](https://sketchfab.com/3d-models/sorting-hat-fan-art-a85bee5713bc4535813ec78bdeb7b3f7) by Arham Mustafa Chaudhry, compressed and animated | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), **non-commercial only** |
+| `public/models/wizard.glb` | [Cool Man](https://sketchfab.com/3d-models/cool-man-ad14b71697dd4ea7836c1f06c75e5f72) by ardhanaputra, compressed, posed and re-lit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `public/models/man.glb` (v1 only) | [Casual Man -RIGGED-](https://sketchfab.com/3d-models/casual-man-rigged-304bad7d4e9b4addacb68c83e1a322cb) by NABEEL619, compressed, posed and re-lit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Deployment
 

@@ -45,12 +45,14 @@ await Promise.all([['Asia/Kolkata', '+05:30'], ['America/Los_Angeles', '-08:00']
     await ctx.close();
   })));
 
-/* The 9 to 5 card, scrolled past 5 o'clock, on four evenings. */
+/* The 9 to 5 card (?cut=0), scrolled past 5 o'clock, on four evenings, and the
+   opening that has no such card, where nothing is to be made for it. */
 const CARD = [
-  ['2026-12-30T20:17:30+05:30', null, null],
-  ['2026-12-31T20:17:30+05:30', /^03:4\d:\d\d$/, /^to 2027$/],
-  ['2027-01-01T20:17:30+05:30', /^Happy$/, /^2027$/],
-  ['2026-07-01T20:17:30+05:30', /^03:4\d:\d\d$/, /^to 2027$/, '?holiday=eve'],
+  ['2026-12-30T20:17:30+05:30', null, null, '?cut=0'],
+  ['2026-12-31T20:17:30+05:30', /^03:4\d:\d\d$/, /^to 2027$/, '?cut=0'],
+  ['2027-01-01T20:17:30+05:30', /^Happy$/, /^2027$/, '?cut=0'],
+  ['2026-07-01T20:17:30+05:30', /^03:4\d:\d\d$/, /^to 2027$/, '?cut=0&holiday=eve'],
+  ['2026-12-31T20:17:30+05:30', 'hat', null, '?cut=hat'],
 ];
 await Promise.all(CARD.map(async ([when, left, right, q = '']) => {
   const ctx = await browser.newContext({ timezoneId: 'Asia/Kolkata', viewport: { width: 1280, height: 720 } });
@@ -67,16 +69,22 @@ await Promise.all(CARD.map(async ([when, left, right, q = '']) => {
   await page.goto(base + '/' + q, { waitUntil: 'load' });
   await page.evaluate(() => {
     const s = document.getElementById('outside-work');
-    scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * .16);
+    scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * .087);
   });
   await page.waitForTimeout(5000);
   const got = await page.evaluate(() => ({
     out: !!document.querySelector('.lw-dial[data-out]'),
     buried: [...document.querySelectorAll('.hs-shut path')].some(p => p.getAttribute('fill') === '#F6F9FF' && p.getAttribute('d')),
+    seen: +getComputedStyle(document.querySelector('.lw-dial').parentElement).opacity > .9,
+    made: !!document.querySelector('.hs-shut, .hs-board'),
     walls: [...document.querySelectorAll('.hs-board[data-on] text')].map(t => t.textContent)
   }));
+  if (left === 'hat') {
+    say(!got.made && !errors.length, `${when.slice(0, 16)} ${q} the hat's opening -> ${got.made ? 'something on a clock nobody sees' : 'left alone'}${errors.length ? ' ' + errors[0] : ''}`);
+    return ctx.close();
+  }
   const walls = left ? left.test(got.walls[0]) && right.test(got.walls[1]) : !got.walls.length;
-  say(got.out && got.buried && walls && !errors.length,
+  say(got.seen && got.out && got.buried && walls && !errors.length,
     `${when.slice(0, 16)} ${q && q + ' '}the card -> ${got.walls.join(' ') || 'no countdown'}${errors.length ? ' ' + errors[0] : ''}`);
   await ctx.close();
 }));

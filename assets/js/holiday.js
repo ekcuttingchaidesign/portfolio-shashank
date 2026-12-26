@@ -841,8 +841,12 @@
 
      On the 31st the clock does not stop at 5. It runs on to the visitor's own
      time and counts down to midnight on the side of the block.
+
+     Only where that card is: at ?cut=0, and for readers without WebGL 2 or with
+     data saver. The openings that start on the sorting's own clock never show
+     this one, so there it is left alone.
      ======================================================================== */
-  const face = document.querySelector('.lw-dial');
+  const face = document.documentElement.dataset.lwCut ? null : document.querySelector('.lw-dial');
   const under = face && face.querySelector('.lw-dial-hands-shadow');
   if (under) {
     face.classList.add('hs-shut');
@@ -940,7 +944,8 @@
     /* Midnight, with somebody watching: the whole block goes up. */
     function cheer() {
       const r = face.getBoundingClientRect();
-      if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      /* Gone from sight is not always out of the window: it fades for the sorting. */
+      if (!r.width || r.bottom < 0 || r.top > innerHeight || +getComputedStyle(face.parentElement).opacity < .3) return;
       const c = document.createElement('canvas'), d = dprOf();
       c.className = 'hs-cheer';
       c.setAttribute('aria-hidden', 'true');
