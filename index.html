@@ -2177,7 +2177,11 @@
 
        The sorting comes before all of them and needs the line to itself: with
        these beside it the scene started seconds late. So they wait for
-       outside.js to say `lw:go`, or for five seconds if it never does. -->
+       outside.js to say `lw:go`, or for five seconds if it never does.
+
+       A thumbnail that fails is asked for twice more, on the side, so that the card
+       is only touched once there is a picture for it and track.js counts one
+       failure and not three. Listened for on the section, which has the clones. -->
   <script>
   (function () {
     var sec = document.getElementById('outside-work');
@@ -2191,6 +2195,22 @@
       });
       sec.dispatchEvent(new CustomEvent('lw:warm'));
     }
+    function card(e) { return e.target.closest && e.target.closest('.lw-reel-i'); }
+    sec.addEventListener('load', function (e) { var c = card(e); if (c) c.removeAttribute('data-missing'); }, true);
+    sec.addEventListener('error', function (e) {
+      var c = card(e), im = e.target, waits = [1500, 6000];
+      if (!c) return;
+      c.setAttribute('data-missing', '');
+      (function again() {
+        if (!waits.length) return;
+        setTimeout(function () {
+          var t = new Image();
+          t.onload = function () { im.src = t.src; };
+          t.onerror = again;
+          t.src = im.src;
+        }, waits.shift());
+      })();
+    }, true);
     if (typeof IntersectionObserver !== 'function') { warm(); return; }
     var io = new IntersectionObserver(function (es) {
       if (!es.some(function (e) { return e.isIntersecting; })) return;

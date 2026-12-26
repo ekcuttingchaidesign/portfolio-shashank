@@ -1110,6 +1110,14 @@
      hard edge at this size reads as a border. */
   box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .55);
   transition: transform .3s var(--sx-ease, ease), box-shadow .3s var(--sx-ease, ease);
+  /* The size of the art, held by the card. An image that does not arrive is no
+     longer an image to the browser but its alt text, as tall as the words are:
+     one of them made the strip three times its height, in link blue. */
+  aspect-ratio: 400 / 593;
+  overflow: hidden;
+  font: 400 .625rem/1.35 var(--sx-sans);
+  color: var(--sx-ink-3, rgba(244,241,236,.54));
+  text-decoration: none;
 }
 .lw-reel-i img {
   display: block;
@@ -1117,6 +1125,14 @@
   height: auto;
   border-radius: inherit;
 }
+/* One that did not arrive: a polaroid that has not developed. The frame is in the
+   art and gone with it, so it is drawn here, to the photographs' own margins. The
+   alt text is still there for whoever has it read out, and the link still opens the
+   full picture. The script after #outside-work sets this, and asks again. */
+.lw-reel-i[data-missing] {
+  background: linear-gradient(155deg, #33403D, #191E20 58%, #241F27) 50% 18.6% / 93.5% 88.2% no-repeat, #fff;
+}
+.lw-reel-i[data-missing] img { opacity: 0; }
 .lw-reel-i:hover,
 .lw-reel-i:focus-visible {
   transform: translateY(-4px) scale(1.03);
