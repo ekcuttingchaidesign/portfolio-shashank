@@ -163,7 +163,8 @@ the same way the page's accent was sampled from the portrait.
 | How long each headline sentence holds, and how long the change takes | `SWAP_HOLD` / `SWAP_MS` in `sections.js` |
 | When the objects crossfade inside the glide | `FACE_MIX_IN` / `FACE_MIX_OUT` in `sections.js` |
 | Size of the objects set into the headline | `--sx-face-size` in the `:root` block in `sections.css` |
-| The sorting: when each house, the verdict and the wings land | `Q` and `BITE` at the top of `assets/js/sorting.js` |
+| The sorting: when each house, the verdict and the wings land | `TRIES` and `BITE` at the top of `assets/js/sorting.js` |
+| The two other openings, `?cut=window` and `?cut=hat` | `CUTS` in `assets/js/sorting.js`; what they are is in `docs/outside-work.md` |
 | The wing across the window: when it covers, when the next stop is behind it | `W` in `assets/js/sorting.js` |
 | How big he is, and how high he sits in the window | `sortPpm` and `sortFoot` in `outside.js` |
 | The house names behind him | `.lw-name` in `index.html` and `outside.css`. Each carries its own measured width (`--em`); change the word, measure it again |

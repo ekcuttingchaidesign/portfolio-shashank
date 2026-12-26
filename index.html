@@ -69,6 +69,23 @@
   })();
 </script>
 
+<!-- Two other openings for Outside Work, to be looked at beside the one that
+     ships: ?cut=window (the clock is the tower's window) and ?cut=hat (the clock
+     is the hat, from above). Here for the same reason as the switch above: the
+     section is a different height in them.
+
+     Both are nothing but the scene, so where there will not be one, the page is
+     left as it ships and its own still does the job. -->
+<script>
+  (function () {
+    var c = new URLSearchParams(location.search).get('cut'), n = navigator.connection;
+    if (c !== 'window' && c !== 'hat') return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || (n && n.saveData)) return;
+    try { if (!document.createElement('canvas').getContext('webgl2')) return; } catch (e) { return; }
+    document.documentElement.setAttribute('data-lw-cut', c);
+  })();
+</script>
+
 <!-- The Outside Work boot gate.
 
      .lw-stage is `position: fixed; inset: 0` — it covers the window at EVERY
@@ -1872,6 +1889,7 @@
         <p data-say="gryffindor"><b>Gryffindor?</b>Quit engineering to draw. Brave.</p>
         <p data-say="hufflepuff"><b>Hufflepuff?</b>Still supports United. Loyal.</p>
         <p data-say="slytherin"><b>Slytherin?</b>Everything outside is green. Suspicious.</p>
+        <p data-say="ask">So. What do you do after&nbsp;five?</p>
         <p data-say="weigh">Hang on. What do you do after&nbsp;five?</p>
         <p data-say="eat">Mm. Games. Photos. Memes.</p>
         <p data-say="settles">Oh, that settles&nbsp;it.</p>

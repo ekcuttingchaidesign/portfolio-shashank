@@ -1704,6 +1704,19 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   opacity: 0;
 }
 
+/* --- THE OTHER TWO OPENINGS (?cut=, see the head) --------------------------
+   120vh shorter: one house instead of four. .lw-zone is END_PLAY_AT again, by the
+   formula beside it in the markup: 883 of 1000vh. */
+[data-lw-cut] .lw { height: 1100vh; }
+[data-lw-cut] .lw-zone { top: 84.818%; }
+[data-lw-cut] .lw[data-lw-sort="wait"] .lw-node[data-still]::after { content: none; }
+[data-lw-cut] .lw[data-lw-sort="wait"] .lw-stage::after {
+  content: "Winding the clock\2026";
+  position: absolute; left: 70.5%; top: 52.5%; transform: translate(-50%, -50%);
+  font: 500 1.05rem/1 var(--sx-sans); white-space: nowrap;
+  color: #B9C8F5; animation: lw-wait 1.8s ease-in-out .5s infinite alternate both;
+}
+
 /* The two models' authors. Small, and on the page's own last line. */
 .lw-credit { display: block; margin-top: .55em; font-size: .82em; }
 .lw-credit a { color: inherit; text-underline-offset: .2em; }
@@ -1717,6 +1730,9 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
 .lw-credit a:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 2px; }
 
 @media (max-width: 720px) {
+  /* The title over the clock, not across it. */
+  [data-lw-cut] .lw-title { left: 0; right: 0; top: 21%; width: auto; text-align: center; }
+  [data-lw-cut] .lw[data-lw-sort="wait"] .lw-stage::after { left: 50%; top: 62%; }
   .lw:not([data-lw-sort="live"]) .lw-name { left: 1.2rem; top: 11vh; }
   .lw:not([data-lw-sort="live"]) .lw-name-w {
     display: block; position: absolute; left: 0; top: .1em;

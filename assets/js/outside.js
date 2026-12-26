@@ -428,7 +428,13 @@
      ====================================================================== */
   /* The travel, in vh: the section's height less the one window of it that is on
      screen. The CSS has the height, and the two have to agree. */
-  const TRAVEL = 1120, at = vh => vh / TRAVEL;
+  /* Two other cuts of the opening, ?cut=window and ?cut=hat, set on <html> in the
+     head. There is no title card out in the blocks in either: the page is in the
+     tower from the start, with a clock there, and the first green thing in the
+     section is what the Patronus lets in. The hat makes its mind up in one go too,
+     which is SKIP vh less of it. assets/js/sorting.js has the cuts. */
+  const CUT = document.documentElement.dataset.lwCut || null, SKIP = CUT ? 120 : 0;
+  const TRAVEL = 1120 - SKIP, at = vh => vh / TRAVEL, past = vh => at(vh - SKIP);
 
   const KEYS = [
     /* In vh of scroll, so what each stop is given can be read straight off.
@@ -450,10 +456,11 @@
        and stays there for the remaining 99vh, because this is the end of the
        page: there is nothing after it to move toward, and a camera that drifts
        past its last subject leaves the reader looking at black. */
+    ...(CUT ? [[SKIP, 0]] : [
     [   0, -1600],
     [  43,  -900],   // title arrives
     [  99,  -900],   // dwell
-    [ 161,     0],   // the sorting
+    [ 161,     0]]), // the sorting
     [ 441,     0],
     [ 615,  1450, 'wings'],   // I play
     [ 689,  1450],
@@ -463,7 +470,7 @@
     [ 959,  4350],
     [1021,  5800],   // Contact
     [1120,  5800]    // and it holds
-  ].map(([v, ...k]) => [at(v), ...k]);
+  ].map(([v, ...k]) => [past(v), ...k]);
 
   const easeInOutQuad = k => (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 
@@ -960,7 +967,7 @@
   /* In vh. 1003 is just before the camera's arrival at Contact (1021) completes;
      955 is back at I meme's dwell, which is far enough away that the card is out
      of frame when it resets. */
-  const END_PLAY_AT = at(1003), END_RESET_AT = at(955);
+  const END_PLAY_AT = past(1003), END_RESET_AT = past(955);
 
   /* A rule is better drawn than slid: a 1px line moving 16px upward is a line
      that twitches, where one growing from its left edge is a line being ruled.
@@ -1268,14 +1275,14 @@
   let shown = {};
   const sortAt = { x: 0, y: 0 };
   /* The sorting's dwell, the leg after it, and when the clock strikes five. */
-  const SORT_T = 0, SORT_P = [at(161), at(441)], WING_P = [at(441), at(615)], CLOCK_P = at(95), OUT_P = at(1012);
+  const SORT_T = 0, SORT_P = [CUT ? at(100) : at(161), past(441)], WING_P = [past(441), past(615)], CLOCK_P = at(95), OUT_P = past(1012);
   const wingAt = p => clamp01((p - WING_P[0]) / (WING_P[1] - WING_P[0]));
   /* h and r: how tall each figure stands and how wide the thread goes round it,
      in design pixels. dx: where its middle is, against the block's ridge. */
   const THREAD_STOPS = [
-    { id: 'play',  t: 1450, p: [at(615), at(689)], dx: 10,  h: 350, r: 236 },
-    { id: 'click', t: 2900, p: [at(751), at(825)], dx: -40, h: 400, r: 190 },
-    { id: 'meme',  t: 4350, p: [at(887), at(959)], dx: 10,  h: 400, r: 226 }
+    { id: 'play',  t: 1450, p: [past(615), past(689)], dx: 10,  h: 350, r: 236 },
+    { id: 'click', t: 2900, p: [past(751), past(825)], dx: -40, h: 400, r: 190 },
+    { id: 'meme',  t: 4350, p: [past(887), past(959)], dx: 10,  h: 400, r: 226 }
   ];
   const figs = {};
   THREAD_STOPS.forEach(st => { st.src = IMG + STATIONS.find(q => q.id === st.id).mascot; figs[st.id] = { id: st.id, on: false }; });
@@ -1286,7 +1293,7 @@
     /* The middle of the clock's face, which rides the title card's block. */
     const c = titleBlock, cox = phone && c.pox != null ? c.pox : c.ox, coy = phone && c.poy != null ? c.poy : c.oy;
     const o = sorting.frame({
-      now, p, still, phone, ws: worldScale, spacing, AX: ISO.AX, AY: ISO.AY,
+      now, p, travel: TRAVEL, seen: reveal > .001, still, phone, ws: worldScale, spacing, AX: ISO.AX, AY: ISO.AY,
       q: clamp01((p - SORT_P[0]) / (SORT_P[1] - SORT_P[0])), w: wingAt(p),
       near: (camT - SORT_T * spacing) / (1450 * spacing),
       ax: sortAt.x, ay: sortAt.y, foot: vh / 2 + sortFoot * worldScale, ppm: sortPpm,
@@ -1311,7 +1318,8 @@
      asked again if they do not come. import() and the model loader then find them
      in the browser's cache. */
   const SORT_FILES = ['assets/vendor/three-sorting.js', 'assets/js/sorting.js', 'assets/js/sorting-kit.js',
-    'assets/js/sorting-room.js', 'assets/js/sorting-wings.js', 'public/models/wizard.glb', 'public/models/hat.glb'];
+    'assets/js/sorting-room.js', 'assets/js/sorting-wings.js', 'public/models/wizard.glb', 'public/models/hat.glb',
+    ...(CUT ? ['assets/js/sorting-clock.js'] : [])];
   async function fetchFile(url) {
     for (let i = 1; ; i++) {
       /* Four seconds to start answering, then eight, and so on: a request that is
@@ -1347,7 +1355,7 @@
     const giveUp = () => { if (sec.dataset.lwSort === 'wait') { delete sec.dataset.lwSort; still(); } };
     setTimeout(giveUp, 8000);
     fetchSorting()
-      .then(m => { SWAP = m.SWAP; return m.mount({ sec, stage, base: 'public/', stations: THREAD_STOPS, light: phone, wake: request }); })
+      .then(m => { SWAP = m.SWAP; return m.mount({ sec, stage, base: 'public/', stations: THREAD_STOPS, light: phone, wake: request, cut: CUT }); })
       .then(s => { sorting = s; sec.dataset.lwSort = 'live'; request(); })
       .catch(e => { giveUp(); console.warn('[outside-work] the sorting did not load, showing the still:', e && e.message); });
   }
@@ -1371,7 +1379,7 @@
        dwell, where letting go cannot be seen. */
     const dt = Math.min(.05, (now - (render.last || now)) / 1000); render.last = now;
     const held = sorting && !still && render.p !== undefined && Math.abs(at_ - render.p) < at(130) &&
-                 at_ > at(80) && at_ < at(650);
+                 at_ > at(CUT ? 8 : 80) && at_ < past(650);
     const p = render.p = held ? at_ + (render.p - at_) * Math.exp(-dt / (wingAt(at_) > 0 && wingAt(at_) < 1 ? .15 : .09)) : at_;
 
     /* The reveal normally arrives from the landing engine, which is the only
@@ -1400,7 +1408,13 @@
 
     /* The sorting is indoors: what is out here goes down as that comes up, and
        is not there again until the wings are shut. */
+    const afterFive = CUT ? ss01((p - at(102)) / at(19)) : 1;
     const outdoors = !sorting ? 1 : wingAt(p) >= SWAP ? 1 : 1 - clamp01((camT + 560 * spacing) / (300 * spacing));
+
+    /* In the cuts nothing out here has been seen until the smoke opens, so it does
+       not just turn out to be there: it comes up through it, nearest the bird first,
+       and lands with a bit of a bounce. Which is the first thing that is a game. */
+    const wing = sorting ? wingAt(p) : 0, lands = CUT && wing >= SWAP && wing < 1;
 
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
@@ -1466,7 +1480,11 @@
       /* `keep`: the title card's own block, which has to be gone by the time
          the next frame's subject is standing in the middle of the window. */
       const trail = n.last ? 1 : 1 - clamp01((behind - (n.keep ?? TRAIL_KEEP) * spacing) / (TRAIL_FADE * spacing));
-      const e = entrance(n, camT) * trail * (n.last ? 1 : dissolve) * (hero ? 1 : outdoors);
+      let e = entrance(n, camT) * trail * (n.last ? 1 : dissolve) * (hero ? afterFive : outdoors);
+      if (lands && n.kind !== 'mascot') {
+        const k = clamp01((wing - .575 - .30 * Math.min(1, Math.hypot(x - cx, y - cy) / vw)) / .17);
+        e *= clamp01(k * 2.6); y += (1 - SPRING(k)) * 190 * worldScale;
+      }
       const endK = phone && n.last ? END_K : 1;
       let sc = tier.scale * worldScale * (n.k || 1) * endK;
 
@@ -1602,13 +1620,13 @@
 
     /* Copy drifts at its reduced rate and fades on a proximity band, so it is
        legible for the whole dwell and gone well before the next stop. */
-    const wing = sorting ? wingAt(p) : 0;
     for (const c of copyEls) {
       const d = (c.t * spacing - camT);
       const dist = Math.abs(d);
       let op = 1 - clamp((dist - 380 * spacing) / (420 * spacing), 0, 1);
       /* The camera does not move while the wings close, so distance says nothing
          here. These two go before they do, and come once it has cleared. */
+      if (c.id === 'sort') op *= afterFive;
       if (wing > 0 && wing < 1 && c.id === 'sort') op = 1 - ss01(wing / .09);
       if (wing > 0 && wing < 1 && c.id === 'play') op = ss01((wing - .74) / .22);
       c.el.style.opacity = op.toFixed(3);
@@ -1644,7 +1662,7 @@
          motion, only as a different composition once you are there. */
       /* And for the sorting it goes behind him, and down: what lights that
          frame is drawn in sorting.js, and this is only the room it is in. */
-      const sf = wing >= SWAP ? 0 : 1 - clamp((Math.abs(camT) - 380 * spacing) / (420 * spacing), 0, 1);
+      const sf = afterFive * (wing >= SWAP ? 0 : 1 - clamp((Math.abs(camT) - 380 * spacing) / (420 * spacing), 0, 1));
       sec.style.setProperty('--lw-glow-x', (17 + (39.79 - 17) * ef + (50 - 17) * sf).toFixed(2) + '%');
       /* 8.84%, off the current frame: the ellipse's box is (263, -148) 1002x487,
          so its centre is (764, 95.5) of 1920x1080 and 148px of the shape is
@@ -1709,8 +1727,10 @@
          all three stations and I click and I meme have no title to clash with;
          re-timing it to fix this one seam would have re-timed two that were
          already right. */
-      const past = camT - (-900 * spacing);
-      const out  = 1 - clamp(past / (260 * spacing), 0, 1);
+      const gone = camT - (-900 * spacing);
+      /* In the cuts the camera is not what moves, so it leaves on the scroll: it
+         goes as the clock has struck. */
+      const out  = CUT ? 1 - afterFive : 1 - clamp(gone / (260 * spacing), 0, 1);
 
       /* Held back until the film is well into its turn. Driven straight off
          `reveal` the type was already arriving as the desk began to move; it
@@ -1760,7 +1780,7 @@
 
     /* The glow travels #FF8C6C -> #FFFFFF across the traversal: warm where the
        section is personal, white by the time it is empty. */
-    const g = clamp01((p - at(41)) / at(980));
+    const g = clamp01((p - at(41)) / (past(1021) - at(41)));
     sec.style.setProperty('--lw-glow-rgb',
       `255,${Math.round(140 + (255 - 140) * g)},${Math.round(108 + (255 - 108) * g)}`);
 

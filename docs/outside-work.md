@@ -490,7 +490,8 @@ canvas over `.lw-world`; the words are in `index.html`.
 | `assets/js/sorting.js` | the script, the man, the hat, the thread, the smoke, the Patronus's flight, the speech |
 | `assets/js/sorting-room.js` | the window, the four names and the floor |
 | `assets/js/sorting-wings.js` | the feathers, his and the Patronus's |
-| `assets/js/sorting-kit.js` | what those three share |
+| `assets/js/sorting-clock.js` | the mechanical clock, only fetched for the two openings below |
+| `assets/js/sorting-kit.js` | what they all share |
 
 **Why it is here.** The page opens on a man at a desk, from behind. When the
 film pulls back out his chair is empty. This is where he went. A thread leaves
@@ -573,10 +574,48 @@ sorting holds for 280 and the way out takes 174. Three numbers have to agree:
 render it again; `MASCOTS` in `outside.js` says where his foot is in it and how
 many metres tall it is.
 
+### Two other openings
+
+`index.html?cut=window` and `index.html?cut=hat` run the same section with a
+different way in. The page without `?cut=` is unchanged by either. The switch is a
+few lines in the head that set `data-lw-cut` on `<html>`; it does nothing where
+the scene would not run anyway (no WebGL 2, reduced motion, data saver), so those
+readers get the page as it ships.
+
+What the two share:
+
+- The first frame is already in the tower. A mechanical clock stands where the
+  title card's block was, and the scroll turns it from nine to five with a click at
+  each hour. The thread is laid round its rim by the hour hand.
+- The hat is smaller (`HAT_SCALE` 1.20, not 1.40).
+- One house. The hat asks what he does after five, finds out, and says RAVENCLAW.
+  That is 120vh less scroll (`SKIP` in `outside.js`, `.lw`'s height in the CSS).
+- No green is seen until the Patronus opens the smoke. Then the blocks come up
+  through it, nearest the bird first, and land with a bounce (`lands` in the render
+  loop): the tower hands over to the game.
+
+**`window`**: the clock hangs in the arched window. At five its works come apart,
+the camera backs out past a man who has been sitting there watching it, he turns
+round, and the hat comes down.
+
+**`hat`**: the clock is seen from straight above. The hat's crooked tip, from up
+there, is an hour hand at five, so that is where the hat grows from, out to the
+brim. Then the floor lights, he is under it, it falls onto his head and the camera
+swings down to the front.
+
+Both are timed in vh of the section's own scroll, in `CUTS` at the top of
+`sorting.js`. `cutTo()` there is their camera, `tell()` drives the clock, and
+`sorting-clock.js` builds it, in units of the dial's radius.
+
+If one of these is chosen, make it the page: drop the switch, put its numbers in
+`KEYS` and the CSS, and delete the other.
+
 **Version one**, with the sorting last and beside its copy, still runs at
 `outside-work-v1.html`.
 
 **Version two**, on a block with line-drawn wings, is commit `b33e6b7`.
+
+**Version three** is the page without `?cut=`, and commit `74068cc`.
 
 Tested in headless Chromium with software WebGL, at 1920x1080, 1440x810,
 1366x768, 1024x768, 1000x820, 430x932, 390x844 and 360x640. Frame rate on real
