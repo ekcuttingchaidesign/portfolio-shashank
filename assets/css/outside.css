@@ -22,15 +22,16 @@
      spent about 62vh travelling between stops and 74vh dwelling on one; those
      two are the section's rhythm, and the fourth stop had to be added AT that
      rhythm rather than by squeezing four stops into the old 720. 43 approach +
-     56 on the title + four stops at 62+74 + 100vh of hold at the end is 680vh
-     of travel, which is a 780vh section.
+     56 on the title + four stops at 62+74 + 100vh of hold at the end was 680vh
+     of travel, a 780vh section. The sorting added 62 to reach it and 270 to
+     play it, rounded up to an even 1000vh of travel: 1100vh.
 
      The camera's key frames are fractions of this, so changing it re-times
      everything at once. Two things do have to agree with it: KEYS in
      outside.js, and .lw-zone below, which is a scroll depth written as a
      percentage of this height. */
   position: relative;
-  height: 780vh;
+  height: 1100vh;
   background: transparent;
   /* The film behind is fixed at z-index 0 and the track sits at 1. The world
      therefore rises OVER the last of the pull-out rather than after it, which
@@ -811,7 +812,7 @@
 /* --- THE LAST LINE ---------------------------------------------------------
    FIXED, and it has to be. Absolute against the section was the obvious build
    and it is wrong: the camera parks at Contact for the last 100vh, and an
-   absolutely-positioned line inside a 780vh section keeps travelling for all
+   absolutely-positioned line inside a 1100vh section keeps travelling for all
    of it — measured, it sat 532px under the fold through the whole hold and
    only arrived on the last pixel of scroll. Everything else in the frame has
    stopped by then. The one thing still moving is the one thing that reads as
@@ -856,11 +857,11 @@
    inside a position:fixed stage that has no descending top of its own. */
 .lw-zone {
   position: absolute;
-  /* 77%, and the markup at #sx-contact derives it: it is the scroll depth at
-     which the closing card starts playing (END_PLAY_AT, 0.81 of the section's
+  /* 84.8%, and the markup at #sx-contact derives it: it is the scroll depth at
+     which the closing card starts playing (END_PLAY_AT, 0.883 of the section's
      travel), so the pill lights on the same beat the card arrives on. Re-derive
      it there if either number moves. */
-  left: 0; top: 77%;
+  left: 0; top: 84.8%;
   width: 1px; height: 1px;
   pointer-events: none;
 }
@@ -1556,3 +1557,156 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   }
 }
 @media (max-width: 380px) { .lw-made { left: 12px; font-size: .68rem; } }
+
+/* ==========================================================================
+   THE SORTING
+   --------------------------------------------------------------------------
+   Position and timing are assets/js/sorting.js; this is only what things look
+   like. Everything is keyed off two attributes it writes on .lw:
+
+     data-lw-sort="live"   the scene is running. Without it this block shows the
+                           finished sentence and the still, and nothing else
+     data-lw-house="…"     what the hat is currently thinking
+   ========================================================================== */
+.lw-gl {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  /* over the world, under the copy (3) */
+  z-index: 2;
+}
+.lw[data-lw-sort="live"] .lw-node[data-still] { display: none; }
+
+.lw-copy-sort h3 { font-size: clamp(2rem, 2.917vw, 3.5rem); }
+.lw-ima { display: block; }
+/* The house, set the way the hero sets the word that carries its claim: Black
+   Italic, with the light painted through the letters. */
+.lw-house {
+  display: grid;
+  margin-top: .12em;
+  font-size: 1.72em;
+  font-style: italic;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+.lw-house-w {
+  grid-area: 1 / 1;
+  /* The italic leans out of its own box and the gradient is clipped to it. */
+  padding: 0 .14em .06em 0;
+  width: max-content;
+  background: linear-gradient(96deg, var(--h1), var(--h2) 88%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.lw-house-w[data-house="none"]       { --h1: rgba(244,241,236,.34); --h2: rgba(244,241,236,.34); }
+.lw-house-w[data-house="gryffindor"] { --h1: #FF6A4A; --h2: #F2B544; }
+.lw-house-w[data-house="hufflepuff"] { --h1: #FFD36A; --h2: #E79A1F; }
+.lw-house-w[data-house="slytherin"]  { --h1: #6FE3A0; --h2: #C6D6CF; }
+.lw-house-w[data-house="ravenclaw"]  { --h1: #6E9BFF; --h2: #F0B27A; }
+.lw-house-w:not([data-house="ravenclaw"]) { visibility: hidden; opacity: 0; }
+
+.lw[data-lw-sort="live"] .lw-house-w {
+  visibility: hidden; opacity: 0;
+  transform: translateY(.34em) rotate(2deg);
+  filter: blur(8px);
+  transition: opacity .22s ease, transform .4s cubic-bezier(.22,1,.36,1), filter .3s ease, visibility 0s .3s;
+}
+.lw[data-lw-sort="live"][data-lw-house="none"]       .lw-house-w[data-house="none"],
+.lw[data-lw-sort="live"][data-lw-house="gryffindor"] .lw-house-w[data-house="gryffindor"],
+.lw[data-lw-sort="live"][data-lw-house="hufflepuff"] .lw-house-w[data-house="hufflepuff"],
+.lw[data-lw-sort="live"][data-lw-house="slytherin"]  .lw-house-w[data-house="slytherin"],
+.lw[data-lw-sort="live"][data-lw-house="ravenclaw"]  .lw-house-w[data-house="ravenclaw"] {
+  visibility: visible; opacity: 1; transform: none; filter: none;
+  transition: opacity .3s ease .08s, transform .55s cubic-bezier(.34,1.56,.64,1) .08s, filter .35s ease .08s, visibility 0s;
+}
+/* The answer's letters are moved one by one from sorting.js, with Motion. */
+.lw-letters { display: inline-block; position: relative; white-space: nowrap; }
+.lw-letters i {
+  display: inline-block; font-style: inherit; will-change: transform;
+  padding: 0 .14em .06em 0; margin-right: -.14em;
+  background: linear-gradient(96deg, var(--h1), var(--h2) 88%) no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+}
+.lw-house-w:has(.lw-letters) { background: none; padding: 0; }
+
+.lw-copy-sort .lw-why { margin-top: 1.5rem; }
+.lw[data-lw-sort="live"] .lw-why {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity .25s ease, transform .4s ease;
+}
+.lw[data-lw-sort="live"][data-lw-house="ravenclaw"] .lw-why {
+  opacity: 1; transform: none;
+  transition: opacity .6s ease 1.15s, transform .8s cubic-bezier(.22,1,.36,1) 1.15s;
+}
+
+/* What the hat says. The closing figure's bubble, in its colours and with its
+   tail, because it is the same thing: a character on this stage talking. */
+.lw-says, .lw-hat-btn, .lw-knot { display: none; }
+.lw[data-lw-sort="live"] .lw-says {
+  display: grid; position: absolute; left: 0; top: 0; z-index: 3;
+  pointer-events: none; will-change: transform;
+}
+.lw-says p {
+  position: absolute; right: 0; bottom: 0;
+  margin: 0; box-sizing: border-box; width: max-content; max-width: 15.5em;
+  padding: .72em 1.35em;
+  background: #3A3A3A; border: 1.14px solid #747474; border-radius: 1.75em;
+  font-family: var(--sx-sans); font-size: clamp(.9rem, .97vw, 1.15rem); line-height: 1.35; color: #DEDEDE;
+  box-shadow: 0 1rem 2.4rem rgba(0,0,0,.45);
+  transform-origin: 100% 100%;
+  opacity: 0; transform: scale(.7) rotate(4deg);
+  transition: opacity .14s ease, transform .2s ease;
+}
+.lw-says p::after {
+  content: ""; position: absolute; right: 1.5em; bottom: -.5em;
+  width: 1em; height: 1em; background: inherit;
+  border: 0 solid #747474; border-width: 0 1.14px 1.14px 0; border-bottom-right-radius: 3px;
+  transform: skewX(24deg) rotate(45deg);
+}
+.lw-says p[data-on] {
+  opacity: 1; transform: none;
+  transition: opacity .16s ease .05s, transform .5s cubic-bezier(.34,1.7,.6,1) .05s;
+}
+.lw-says p[data-say="ravenclaw"] {
+  background: #4470F2; border-color: #A9C2FF; color: #fff;
+  font-weight: 900; font-size: clamp(1.15rem, 1.5vw, 1.75rem); letter-spacing: .02em;
+}
+.lw-says p[data-say="ravenclaw"]::after { border-color: #A9C2FF; }
+
+.lw[data-lw-sort="live"] .lw-hat-btn {
+  display: block; position: absolute; left: 0; top: 0; z-index: 3;
+  padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lw-hat-btn[hidden] { display: none !important; }
+.lw-hat-btn:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 4px; }
+
+/* The name of each knot, riding beside it. */
+.lw[data-lw-sort="live"] .lw-knot {
+  display: block; position: absolute; left: 0; top: 0; z-index: 3;
+  pointer-events: none; white-space: nowrap;
+  font-family: var(--sx-sans); font-weight: 700; font-size: clamp(.95rem, 1.15vw, 1.375rem); letter-spacing: -.01em;
+  color: #FFE3C8; text-shadow: 0 0 1.1em rgba(255,150,80,.55), 0 1px 10px rgba(0,0,0,.7);
+  opacity: 0;
+}
+
+/* The two models' authors. Small, and on the page's own last line. */
+.lw-credit { display: block; margin-top: .55em; font-size: .82em; }
+.lw-credit a { color: inherit; text-underline-offset: .2em; }
+/* The line is fixed to the window for the whole page and only faded, which was
+   fine while it was words. A link that cannot be seen must not be pressed or
+   tabbed to either. outside.js writes `data-on` with the line's opacity. */
+@media (prefers-reduced-motion: no-preference) {
+  .lw-made:not([data-on]) .lw-credit,
+  .lw[data-lw-away] .lw-credit { visibility: hidden; }
+}
+.lw-credit a:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .lw-house { justify-items: center; font-size: 1.5em; }
+  .lw-house-w { padding: 0 .1em .06em .08em; }
+  .lw-copy-sort .lw-why { margin-top: .8rem; }
+  /* The résumé pill has this corner. */
+  .lw-credit { max-width: 13.5rem; }
+  .lw-says p { font-size: .84rem; max-width: 11.5em; padding: .6em 1.1em; }
+}

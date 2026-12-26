@@ -163,6 +163,9 @@ the same way the page's accent was sampled from the portrait.
 | How long each headline sentence holds, and how long the change takes | `SWAP_HOLD` / `SWAP_MS` in `sections.js` |
 | When the objects crossfade inside the glide | `FACE_MIX_IN` / `FACE_MIX_OUT` in `sections.js` |
 | Size of the objects set into the headline | `--sx-face-size` in the `:root` block in `sections.css` |
+| The sorting: when each house, each knot and the verdict land | `Q` and `BITE` at the top of `assets/js/sorting.js` |
+| House colours, for the light and for the blocks | `HOUSE` in `assets/js/sorting.js` |
+| What the hat says, and the three knot names | `.lw-says` and `.lw-knot` in `index.html` |
 | Type scale and palette | the `:root` block in `sections.css` |
 
 Artwork below the hero is still placeholder: the labelled `.slab` boxes mark
@@ -243,6 +246,32 @@ screen of the viewport. `loading="lazy"` cannot do it: the stage is
 `position: fixed` over the whole window, so the browser treats everything in it
 as visible from scroll 0. New images in that section should use `data-src` too.
 With scripting off those images do not load.
+
+**The sorting is three.js, and loads later still.** The fourth stop in Outside
+Work and the thread that leads to it are `assets/js/sorting.js`, a module that
+`outside.js` imports once the section is near. It brings
+`assets/vendor/three-sorting.js` (161KB gzipped, only the parts of three.js it
+uses) and two models from `public/models/` (675KB). It is not fetched under
+reduced motion or data saver. If it fails, the copy already reads "I'm a
+Ravenclaw" and `public/img/sorting.webp` stands on the block. To rebuild:
+
+```sh
+npm install
+npx esbuild tools/three-sorting.entry.js --bundle --minify --format=esm --outfile=assets/vendor/three-sorting.js
+```
+
+`tools/prep-sorting.mjs` makes the two models from the downloaded masters
+(9.3MB, not in the repo).
+
+### Models that are not ours
+
+Both are credited on the page, in the last line of Contact. Keep that line for
+as long as the scene is there: each licence requires it.
+
+| File | From | Licence |
+| --- | --- | --- |
+| `public/models/hat.glb` | [Sorting Hat Fan Art](https://sketchfab.com/3d-models/sorting-hat-fan-art-a85bee5713bc4535813ec78bdeb7b3f7) by Arham Mustafa Chaudhry, compressed and animated | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), **non-commercial only** |
+| `public/models/man.glb` | [Casual Man -RIGGED-](https://sketchfab.com/3d-models/casual-man-rigged-304bad7d4e9b4addacb68c83e1a322cb) by NABEEL619, compressed, posed and re-lit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Deployment
 

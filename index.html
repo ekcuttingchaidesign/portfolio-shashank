@@ -1819,7 +1819,7 @@
   <!-- ==========================================================================
        OUTSIDE WORK — "Ledge World".
 
-       A sticky stage; a camera travelling one isometric axis past four stops.
+       A sticky stage; a camera travelling one isometric axis past five stops.
        Everything that moves is in assets/js/outside.js and every word is here,
        in source order, so the section reads with the traversal switched off.
 
@@ -1907,6 +1907,49 @@
         </div>
       </div>
 
+      <!-- The sorting. The man from the desk at the top of the page, whose
+           chair was empty when the film pulled back out, on a stool with the
+           hat on. Everything drawn is assets/js/sorting.js; every word is here.
+
+           Written as its own ending. What a reader without the scene gets, and
+           what a screen reader gets with it, is "I'm a Ravenclaw" and why. The
+           houses it is not, and what the hat says about each, only mean
+           anything while the hat is there to say them, so they are hidden from
+           assistive tech and shown by the script. -->
+      <div class="lw-copy lw-copy-sort" data-station="sort">
+        <h3><span class="lw-ima">I&rsquo;m a</span>
+          <span class="lw-house">
+            <span class="lw-house-w" data-house="none" aria-hidden="true">&hellip;</span>
+            <span class="lw-house-w" data-house="gryffindor" aria-hidden="true">Gryffindor?</span>
+            <span class="lw-house-w" data-house="hufflepuff" aria-hidden="true">Hufflepuff?</span>
+            <span class="lw-house-w" data-house="slytherin" aria-hidden="true">Slytherin?</span>
+            <span class="lw-house-w" data-house="ravenclaw">Ravenclaw</span>
+          </span></h3>
+        <p class="lw-why">I play because I&rsquo;m curious.<br>I click because I&rsquo;m picky.<br>The memes are wit, allegedly.</p>
+      </div>
+
+      <!-- The hat, talking. Stuck to it by sorting.js, one line at a time. -->
+      <div class="lw-says" aria-hidden="true">
+        <p data-say="hello">Oh good. A designer.</p>
+        <p data-say="gryffindor">Quit engineering to&nbsp;draw. Brave.</p>
+        <p data-say="hufflepuff">Still supports United. Loyal.</p>
+        <p data-say="slytherin">Well, the floor&rsquo;s already&nbsp;green.</p>
+        <p data-say="weigh">Hang on. What&rsquo;s all&nbsp;this?</p>
+        <p data-say="meme">Wit. Mostly&nbsp;memes.</p>
+        <p data-say="click">Sixty photos out of forty&nbsp;thousand. Picky.</p>
+        <p data-say="play">And curious about everything. That settles&nbsp;it.</p>
+        <p data-say="ravenclaw">RAVENCLAW!</p>
+        <p data-say="poke1">I said Ravenclaw.</p>
+        <p data-say="poke2">No re-sorts.</p>
+        <p data-say="poke3">Mind the brim.</p>
+      </div>
+      <button class="lw-hat-btn" type="button" aria-label="Poke the hat"></button>
+
+      <!-- What the thread picks up at each stop: a knot in it, and its name. -->
+      <span class="lw-knot" data-knot="play" aria-hidden="true">curiosity</span>
+      <span class="lw-knot" data-knot="click" aria-hidden="true">a picky eye</span>
+      <span class="lw-knot" data-knot="meme" aria-hidden="true">wit</span>
+
       <!-- The bloom behind the closing card: a warm near-white high on the
            left, a blue-violet low under the column, both painted onto this one
            frame-sized layer. Before the copy in source order because that is
@@ -1993,13 +2036,13 @@
          correction. At 79% the pill lit at p = 0.833 — which was invisibly fine
          while the card was scrubbed and did not finish assembling until 0.95,
          so the pill had always switched before there was anything to read. Now
-         the card PLAYS at p = 0.81 and takes about two seconds over it, so a
+         the card PLAYS at END_PLAY_AT and takes about two seconds over it, so a
          reader can sit watching the whole closing card arrive while the pill
          still says "Outside work". That is the same stop disagreeing with
          itself in two places.
 
-         77% puts it back in step: (0.77 x 780vh - 50vh) / (780vh - 100vh) =
-         0.810, which is END_PLAY_AT in outside.js. Stated in vh throughout, so
+         84.8% puts it in step: (0.848 x 1100vh - 50vh) / (1100vh - 100vh) =
+         0.883, which is END_PLAY_AT in outside.js. Stated in vh throughout, so
          it holds at any viewport height rather than only at the one it was
          derived on.
 
@@ -2011,13 +2054,13 @@
 
     <!-- The page's last line, and deliberately NOT in the stage.
 
-         In the stage it would be pinned to the window for all 780vh and need
+         In the stage it would be pinned to the window for all 1100vh and need
          JS to hold it back until the camera parked; out here it is absolute
          against the section, so the bottom of the section IS the bottom of the
          frame at the moment the camera stops, and it simply arrives. One
          element rather than two: on a phone the stage is display:none, the
          section is height:auto, and this lands under the stack on its own. -->
-    <p class="lw-made">made with <span aria-hidden="true">&#10084;&#65039;</span><span class="lw-sr">love</span> by Shashank &amp; Claude Code</p>
+    <p class="lw-made">made with <span aria-hidden="true">&#10084;&#65039;</span><span class="lw-sr">love</span> by Shashank &amp; Claude Code<span class="lw-credit">Sorting: <a href="https://sketchfab.com/3d-models/sorting-hat-fan-art-a85bee5713bc4535813ec78bdeb7b3f7" target="_blank" rel="noopener noreferrer">hat</a> by Arham Mustafa Chaudhry, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer license">CC BY-NC</a>, and <a href="https://sketchfab.com/3d-models/casual-man-rigged-304bad7d4e9b4addacb68c83e1a322cb" target="_blank" rel="noopener noreferrer">figure</a> by NABEEL619, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer license">CC BY</a>, both adapted</span></p>
 
     <!-- The section with the stage taken away. Not a summary of it: the same
          words in the same order, one still per stop. Shown under reduced
@@ -2058,7 +2101,13 @@
         <img class="lw-stack-art" data-src="public/img/iMeme.webp" alt="" loading="lazy" decoding="async">
       </div>
 
-      <!-- Contact, stacked. The stage's fourth stop with the camera taken
+      <div class="lw-stack-item">
+        <h3>I&rsquo;m a Ravenclaw</h3>
+        <p>I play because I&rsquo;m curious. I click because I&rsquo;m picky. The memes are wit, allegedly.</p>
+        <img class="lw-stack-art" data-src="public/img/sorting.webp" alt="A man in silhouette on a tall stool, wearing the Sorting Hat, with an eagle drawn in blue light opening its wings behind him." width="1000" height="900" loading="lazy" decoding="async">
+      </div>
+
+      <!-- Contact, stacked. The stage's last stop with the camera taken
            away, the same way the three above are — same words, same order, the
            figure as one still. It carries its own copy of the bubble line
            because outside.js moves the stage's copy onto the mascot and this

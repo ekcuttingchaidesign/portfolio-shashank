@@ -1,7 +1,7 @@
 /* ============================================================================
    Outside Work — "Ledge World".
 
-   A camera travelling one fixed isometric axis past four stops. Deliberately
+   A camera travelling one fixed isometric axis past five stops. Deliberately
    independent of both the landing page's scrub engine and sections.js: it owns
    the stage between the pull-out and the end of the page and never reaches
    into either. The only thing it takes from the landing engine is the
@@ -133,6 +133,10 @@
      next door already use: a common figure height, never a common box.
      ====================================================================== */
   const MASCOTS = {
+    /* The sorting, as one still. Only ever seen when sorting.js did not arrive;
+       see SORTING below. Rendered from the live scene, feet at (.5, .905). */
+    'sorting.webp': { w: 1000, h: 900, contentH: 900, ax: .5, ay: .905, h3: 1.45 },
+
     /* `h` is the figure's ink height as a share of the block it stands on,
        measured off each design frame. NOT one shared number: the sprite sheets
        next door normalise to a common figure height because they are the same
@@ -257,11 +261,16 @@
     { id: 'click', t: 1450, master: 'master', mascot: 'iShoot.webp' },
     { id: 'meme',  t: 2900, master: 'master', mascot: 'iMeme.webp'  },
 
+    /* The sorting. Same block, same offset, same shadow as the three before it;
+       what stands on it is drawn by assets/js/sorting.js on its own canvas, so
+       the picture named here is a stand-in and is hidden once that is running. */
+    { id: 'sort',  t: 4350, master: 'master', mascot: 'sorting.webp' },
+
     /* Contact, and it is a station now rather than the block of type that used
        to sit under the section. It reads in continuation of I meme because it
        IS the next stop on the same rail: same camera, same left column, a
        figure on a plinth at the right. What changes is that the camera does not
-       leave again — 4350 is where it parks, and the three nodes here are the
+       leave again — 5800 is where it parks, and the three nodes here are the
        only ones the dissolve is not allowed to take.
 
        Its own ox/oy: the ledge is placed by its top-face left vertex and sits
@@ -269,7 +278,7 @@
        off the frame rather than standing in the middle of it. assemble is off —
        last_ledge has no #top/#left/#right to fold together, and asking for them
        only earns a console warning and the fallback it would have used anyway. */
-    { id: 'contact', t: 4350, master: 'last_ledge', mascot: 'mascot_say_hi.webp',
+    { id: 'contact', t: 5800, master: 'last_ledge', mascot: 'mascot_say_hi.webp',
       ox: 618, oy: 148, pox: -199, poy: 500, assemble: false, last: true,
       bleed: true }
   ];
@@ -389,14 +398,30 @@
     { t:  3030, ox:  800, oy:  490, variant: 'amb_2', tier: 'near' },
     { t:  3080, ox:  240, oy:  550, variant: 'amb_4', tier: 'bg'   },
 
+    /* the gap */
+    { t:  3560, ox:  560, oy: -240, variant: 'amb_3', tier: 'bg'   },
+    { t:  3800, ox: -520, oy:  290, variant: 'amb_4', tier: 'bg'   },
+    { t:  4060, ox:  860, oy:  420, variant: 'amb_2', tier: 'mid'  },
+
+    /* station 4 — the sorting. The quietest of the four, and nothing above the
+       waist on the right: that is where the eagle opens its wings. What is here
+       is low and near, because these are the blocks that change colour with the
+       house and the change has to be seen on something. */
+    { t:  4270, ox: -330, oy:  500, variant: 'amb_2', tier: 'near' },
+    { t:  4330, ox: -110, oy:  330, variant: 'amb_4', tier: 'near' },
+    { t:  4420, ox:  905, oy:  330, variant: 'amb_1', tier: 'near' },
+    { t:  4480, ox:  800, oy:  540, variant: 'amb_2', tier: 'near' },
+    { t:  4500, ox: -760, oy:  430, variant: 'amb_4', tier: 'near' },
+    { t:  4560, ox:  230, oy:  580, variant: 'amb_4', tier: 'bg'   },
+
     /* the thinning — density and tier both drop away, so the world dissolves
-       rather than stopping. Nothing at all past 4100, and nothing standing at
+       rather than stopping. Nothing at all past 5550, and nothing standing at
        the end: the closing block that used to drift in past "Say hello." is
        gone, so the last thing on the page is the line itself. */
-    { t:  3520, ox:  560, oy: -200, variant: 'amb_3', tier: 'mid'  },
-    { t:  3700, ox: -500, oy:  280, variant: 'amb_4', tier: 'bg'   },
-    { t:  3880, ox:  780, oy:  340, variant: 'amb_3', tier: 'bg'   },
-    { t:  4060, ox:  360, oy: -150, variant: 'amb_4', tier: 'bg'   }
+    { t:  4970, ox:  560, oy: -200, variant: 'amb_3', tier: 'mid'  },
+    { t:  5150, ox: -500, oy:  280, variant: 'amb_4', tier: 'bg'   },
+    { t:  5330, ox:  780, oy:  340, variant: 'amb_3', tier: 'bg'   },
+    { t:  5510, ox:  360, oy: -150, variant: 'amb_4', tier: 'bg'   }
   ];
 
 
@@ -404,7 +429,7 @@
   /* ==========================================================================
      5 · CAMERA
      --------------------------------------------------------------------------
-     Fractions of the section's own travel, so the 720vh in the CSS re-times
+     Fractions of the section's own travel, so the 1100vh in the CSS re-times
      everything at once. easeInOutQuad between adjacent keys; the paired keys
      are the dwells.
      ====================================================================== */
@@ -420,20 +445,28 @@
        description.
 
        The last pair is not a dwell, it is a STOP. The camera reaches Contact
-       at 0.837 and stays there for the remaining 100vh, because this is the
+       at 0.901 and stays there for the remaining 100vh, because this is the
        end of the page: there is nothing after it to move toward, and a camera
        that drifts past its last subject leaves the reader looking at black. */
+    /* And re-timed again for the sorting, by the same rule. Travel is now an
+       even 1000vh (1100vh of section), so each key below IS its scroll depth in
+       vh over a thousand. The first four stops keep the exact vh they had.
+       The sorting takes the same 62 to reach and then 270 to play: it is a
+       scene with beats in it, not a picture to look at. Those beats are placed
+       in assets/js/sorting.js, as fractions of this dwell. */
     [0.000, -1600],
-    [0.063,  -900],   // title arrives
-    [0.146,  -900],   // dwell
-    [0.237,     0],   // I play
-    [0.346,     0],
-    [0.437,  1450],   // I click
-    [0.546,  1450],
-    [0.637,  2900],   // I meme
-    [0.746,  2900],
-    [0.837,  4350],   // Contact
-    [1.000,  4350]    // and it holds
+    [0.043,  -900],   // title arrives
+    [0.099,  -900],   // dwell
+    [0.161,     0],   // I play
+    [0.235,     0],
+    [0.297,  1450],   // I click
+    [0.371,  1450],
+    [0.433,  2900],   // I meme
+    [0.507,  2900],
+    [0.569,  4350],   // the sorting
+    [0.839,  4350],
+    [0.901,  5800],   // Contact
+    [1.000,  5800]    // and it holds
   ];
 
   const easeInOutQuad = k => (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -707,6 +740,7 @@
     const fig = addMascot(Object.assign({ kind: 'mascot', file: st.mascot,
                                           delay: .12, win: 520, master: m }, base));
     if (st.id === 'contact') contactFigure = fig;
+    if (st.id === 'sort') fig.el.dataset.still = '';
   });
 
   /* §11's figure riding the closing block, finally drawn: Say hello has
@@ -826,7 +860,7 @@
 
      None of them is IN the world — they are pinned to the window, not placed
      at a coordinate — so none of them drifts, and all of them have to be told
-     when to exist. Left alone they are legible across the whole 780vh
+     when to exist. Left alone they are legible across the whole 1100vh
      traversal, a wash of light and a credit line floating over three stations
      that have nothing to do with either.
 
@@ -907,10 +941,10 @@
     return out;
   })();
 
-  /* Fractions of the section's own travel. 0.81 is just after the camera's
-     arrival at Contact (0.837) has begun; 0.74 is back at the I meme dwell,
+  /* Fractions of the section's own travel. 0.883 is just before the camera's
+     arrival at Contact (0.901) completes; 0.835 is back at the sorting's dwell,
      which is far enough away that the card is out of frame when it resets. */
-  const END_PLAY_AT = 0.81, END_RESET_AT = 0.74;
+  const END_PLAY_AT = 0.883, END_RESET_AT = 0.835;
 
   /* A rule is better drawn than slid: a 1px line moving 16px upward is a line
      that twitches, where one growing from its left edge is a line being ruled.
@@ -926,12 +960,17 @@
     endRunning = [];
   }
 
+  /* The last line carries links now, and it is fixed to the window on every
+     stop. They exist only while the line can be seen. */
+  const endMade = sec.querySelector('.lw-made');
+  function endLive(on) { if (endMade) endMade.toggleAttribute('data-on', on); }
+
   /* The finished card, with no animation. Also the whole implementation for
      reduced motion and for a page where the library did not load — neither of
      those may be left looking at an invisible closing card, which is the one
      failure mode here that would actually cost something. */
   function endShow() {
-    endStop();
+    endStop(); endLive(true);
     for (const it of END_REVEAL) {
       it.el.style.opacity = '1';
       it.el.style.transform = '';
@@ -941,7 +980,7 @@
   }
 
   function endHide() {
-    endStop();
+    endStop(); endLive(false);
     for (const it of END_REVEAL) {
       it.el.style.opacity = '0';
       it.el.style.transform = it === endRule
@@ -954,7 +993,7 @@
   function endPlay() {
     const M = window.Motion;
     if (reduced || !M || !M.animate) { endShow(); return; }
-    endStop();
+    endStop(); endLive(true);
     for (const it of END_REVEAL) {
       const to = { opacity: [0, 1] };
       if (it === endRule) to.scaleX = [0, 1];
@@ -1136,7 +1175,7 @@
      own factor. Still a pure function of camera position, so it reverses on
      the way back up like everything else. The one block the spec leaves
      standing at the end is exempt. */
-  const DISSOLVE_FROM = 3400, DISSOLVE_TO = 4300;
+  const DISSOLVE_FROM = 4850, DISSOLVE_TO = 5750;
 
   /* Entrance counts up as the camera arrives and never counts back down, so a
      block placed for one station was still sitting there two stations later —
@@ -1193,6 +1232,58 @@
     sec.style.setProperty('--lw-reveal', r.toFixed(3));
   }
 
+  /* ==========================================================================
+     9b · THE SORTING
+     --------------------------------------------------------------------------
+     The man on the stool, the hat, the thread that runs to it from the clock
+     and the eagle are three.js, and three.js plus two models is most of a
+     megabyte. So it is a module of its own, fetched when the section comes near
+     and never before, and this file only tells it where things are.
+
+     If it fails, for any reason, nothing here notices: `sorting` stays null,
+     the still picture stays on the block, and the copy already says the answer.
+     ====================================================================== */
+  let sorting = null, sortPan = 0, houseTint = null, tintKey = '';
+  const FACE_VARS = ['--blk-top', '--blk-left', '--blk-right'];
+  const sortAt = { x: 0, y: 0 };
+  const SORT_T = 4350, SORT_P = [.569, .839], CLOCK_P = .095;
+  /* h and r: how tall each figure stands and how wide the thread goes round it,
+     in design pixels. dx: where its middle is, against the block's ridge. */
+  const THREAD_STOPS = [
+    { id: 'play',  t: 0,    p: [.161, .235], dx: 10,  h: 350, r: 236 },
+    { id: 'click', t: 1450, p: [.297, .371], dx: -40, h: 400, r: 190 },
+    { id: 'meme',  t: 2900, p: [.433, .507], dx: 10,  h: 400, r: 226 }
+  ];
+  const figs = {};
+  THREAD_STOPS.forEach(st => { figs[st.id] = { id: st.id, src: IMG + STATIONS.find(q => q.id === st.id).mascot, on: false }; });
+  const figList = Object.values(figs);
+
+  function driveSorting(now, p, camT) {
+    const m = BLOCKS.master;
+    const rx = stOx + (m.ridge.x - m.origin.x) * m.nw, ry = stOy + (m.ridge.y - m.origin.y) * m.nh;
+    /* The middle of the clock's face, which rides the title card's block. */
+    const c = titleBlock, cox = phone && c.pox != null ? c.pox : c.ox, coy = phone && c.poy != null ? c.poy : c.oy;
+    const out = sorting.frame({
+      now, p, still, phone, ws: worldScale, spacing, AX: ISO.AX, AY: ISO.AY,
+      q: clamp01((p - SORT_P[0]) / (SORT_P[1] - SORT_P[0])),
+      near: (camT - SORT_T * spacing) / (1450 * spacing),
+      ax: sortAt.x, ay: sortAt.y, sortT: SORT_T, sortP: SORT_P, clockP: CLOCK_P,
+      clock: { x: (c.t - SORT_T) * spacing * ISO.AX + cox + 31 - rx, y: (c.t - SORT_T) * spacing * ISO.AY + coy - 236 - ry },
+      figures: figList
+    });
+    sortPan = out.pan;
+    houseTint = out.tint;
+    tintKey = houseTint ? houseTint.join() : '';
+  }
+
+  function loadSorting() {
+    if (navigator.connection && navigator.connection.saveData) return;
+    import('./sorting.js')
+      .then(m => m.mount({ sec, stage, base: 'public/', stations: THREAD_STOPS, light: phone, wake: request }))
+      .then(s => { sorting = s; sec.dataset.lwSort = 'live'; request(); })
+      .catch(e => console.warn('[outside-work] the sorting did not load, showing the still:', e && e.message));
+  }
+
   function request() {
     if (!running) { running = true; rafId = requestAnimationFrame(render); }
   }
@@ -1226,7 +1317,9 @@
        with it for the same reason. On desktop spacing is 1 and none of it
        does anything. */
     const camT = camAt(p) * spacing;
-    const cx = vw * .5, cy = vh * .5;
+    /* `pan` is the camera tilting up as the eagle rises, in design pixels. The
+       whole world drops by it, so nothing comes off its block. */
+    const cx = vw * .5, cy = vh * .5 + (sorting ? sortPan * worldScale : 0);
     const dissolve = 1 - clamp01((camT - DISSOLVE_FROM * spacing) /
                                  ((DISSOLVE_TO - DISSOLVE_FROM) * spacing));
 
@@ -1265,6 +1358,19 @@
       const d = (n.t * spacing - camT) * tier.parallax;
       let x = cx + d * ISO.AX * worldScale + nox * worldScale;
       let y = cy + d * ISO.AY * worldScale + noy * worldScale;
+
+      if (sorting && n.kind === 'mascot') {
+        if (figs[n.station]) figs[n.station].on = false;      // until drawn, below
+        if (n.station === 'sort' && n.master.ridge) {
+          /* Where his stool stands. Before the cull, because the thread hangs
+             off this point and is on screen three stops before he is. And at
+             the block's own rate, not the mascots' 1.06: the thread is laid in
+             the block's space, and six percent of that is most of a screen. */
+          const m = n.master, d1 = n.t * spacing - camT, fl = floatOf(n, now), k = TIER.stage.scale * worldScale;
+          sortAt.x = cx + (d1 * ISO.AX + nox) * worldScale + (m.ridge.x - m.origin.x) * m.nw * k + fl.x;
+          sortAt.y = cy + (d1 * ISO.AY + noy) * worldScale + (m.ridge.y - m.origin.y) * m.nh * k + fl.y;
+        }
+      }
 
       /* Paint is the real cost once there are a hundred inline SVGs, so
          anything well outside the frame stops painting altogether. */
@@ -1332,6 +1438,10 @@
           `${(y - (M ? M.ay : .96) * mh).toFixed(1)}px,0)` +
           ` translateY(${((1 - e) * 18).toFixed(1)}px)`;
         n.el.style.opacity = e.toFixed(3);
+        if (sorting) {
+          const f = figs[n.station];
+          if (f) { f.x = x - (M ? M.ax : .5) * mw; f.y = y - (M ? M.ay : .96) * mh; f.w = mw; f.h = mh; f.on = e > .5; }
+        }
         continue;
       }
 
@@ -1360,6 +1470,13 @@
         (n.assembles ? '' : ` translateY(${((1 - e) * 26).toFixed(1)}px)`);
       n.el.style.opacity = e.toFixed(3);
 
+      /* The house the hat is considering, on every block in frame. The faces
+         already read these three variables; nothing else had set them. */
+      if (n.svg && n.lastTint !== tintKey) {
+        n.lastTint = tintKey;
+        FACE_VARS.forEach((v, i) => houseTint ? n.svg.style.setProperty(v, houseTint[i]) : n.svg.style.removeProperty(v));
+      }
+
       if (n.assembles) {
         for (const k in FACE_DELAY) {
           const f = n.faces[k];
@@ -1374,11 +1491,13 @@
       }
     }
 
+    if (sorting) driveSorting(now, p, camT);
+
     /* The clock's hours: 9 to 5 across the title card's arrival and dwell,
        held at 5 once the camera starts to leave. Quarter-minute steps so it
        only touches the DOM when something visible changes. */
     if (dial) {
-      const kk = clamp01((p - .035) / .105);
+      const kk = clamp01((p - .024) / .071);
       const ee = kk < .5 ? 2 * kk * kk : 1 - Math.pow(-2 * kk + 2, 2) / 2;
       const hrs = 9 + 8 * ee;
       const q = Math.round(hrs * 240);
@@ -1548,7 +1667,7 @@
 
     /* The glow travels #FF8C6C -> #FFFFFF across the traversal: warm where the
        section is personal, white by the time it is empty. */
-    const g = clamp01((p - .06) / .78);
+    const g = clamp01((p - .041) / .86);
     sec.style.setProperty('--lw-glow-rgb',
       `255,${Math.round(140 + (255 - 140) * g)},${Math.round(108 + (255 - 108) * g)}`);
 
@@ -1649,6 +1768,8 @@
     if (!es.some(e => e.isIntersecting)) return;
     warm.disconnect();
     Object.keys(BLOCKS).forEach(loadBlock);
+    /* When there is a gap: the film above may still be scrubbing. */
+    (window.requestIdleCallback || setTimeout)(loadSorting, { timeout: 1200 });
     STATIONS.forEach(s => { const i = new Image(); i.src = IMG + s.mascot; });
   }, { rootMargin: '100% 0px' });
   warm.observe(sec);
@@ -1657,7 +1778,7 @@
      13 · LOOP
      ====================================================================== */
   addEventListener('scroll', request, { passive: true });
-  addEventListener('resize', () => { measure(); applyOverlap(); paintTitleGradient(); request(); });
+  addEventListener('resize', () => { measure(); applyOverlap(); paintTitleGradient(); if (sorting) sorting.size(); request(); });
   request();
 
   /* ==========================================================================

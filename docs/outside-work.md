@@ -473,9 +473,46 @@ ellipse (`1.2215 x 0.7126` per unit). A 300-unit circle, so it clears all four
 edges of the 458 x 368 top face, with its base centred on `(357.5, 205.9)` of
 the 715x509 art.
 
-As the section runs from `p .035` to `.14` (the title's arrival and dwell) the
+As the section runs from `p .024` to `.095` (the title's arrival and dwell) the
 hands go from 9 to 5 and the wedge fills; at 5 the dial gets `data-out` and the
 whole puck turns vermilion. All from scroll position, so it winds back on the
 way up. An earlier version with a dark bezel, minute ticks and a ring read as a
 pressure gauge; flat tones and chunky bars are what keep it a clock. On a phone
 the block sits under the title (`pox/poy`) instead of off the right edge.
+
+## The sorting
+
+The fourth stop, between I meme and Contact. `assets/js/sorting.js` draws it on
+one transparent WebGL canvas over `.lw-world`; the words are in `index.html`.
+
+**Why it is here.** The page opens on a man at a desk, from behind. When the
+film pulls back out his chair is empty. This is where he went. And the three
+stops before it are the evidence: a thread leaves the clock at five, goes round
+each figure and ties a knot (curiosity, a picky eye, wit), and the hat eats the
+knots before it answers. The eagle is made of the same thread.
+
+**The person is a silhouette.** Near-black materials, a cool light behind one
+shoulder and a warm one behind the other, and a hat brim over the eyes. The
+robots stay on the three stops that are about hobbies.
+
+**One world, two renderers.** The blocks are SVG in the page and he is WebGL on
+top. `outside.js` hands `frame()` the screen position of the block's ridge, and
+the camera's projection is shifted so the foot of the stool lands on it. The
+thread is laid in the same design pixels as the blocks. The robots are drawn a
+second time into depth only, so the thread can go behind them. If the camera or
+the block offsets change, nothing in `sorting.js` needs to.
+
+**Scrubbed until the verdict, played after it.** Everything up to the shout
+follows the scrollbar and runs backwards. The shout and the eagle take 2.3
+seconds on their own clock, and are taken back if you scroll up past them.
+
+**The blocks change colour** through `--blk-top/left/right`, which the exports
+already read. Slytherin leaves them green, because they were green.
+
+**Timing.** The section is 1100vh, so travel is an even 1000vh and every key in
+`KEYS` is its depth in vh over a thousand. The sorting holds for 270 of them.
+`END_PLAY_AT`, `END_RESET_AT`, `DISSOLVE_*`, the clock's window and
+`.lw-zone`'s `top` were all re-derived for it; change one and check the rest.
+
+Tested in headless Chromium with software WebGL, at 1440x810, 1440x900,
+1920x1080 and 390x844. Frame rate on real phones has not been measured.
