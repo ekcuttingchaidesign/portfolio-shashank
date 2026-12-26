@@ -134,6 +134,7 @@
   }
 
   function paintDust(p) {
+    window.SX.approach = p;      /* read by holiday.js, which loads after this */
     if (!dctx) return;
     if (!dustW || !dustH) sizeDust();
     if (!dustW || !dustH) return;
@@ -1684,6 +1685,14 @@
 
   let swapAnim = null, holdTimer = 0, rotating = false;
 
+  /* Which sentence has the floor, for anything that wants to react to it: its
+     index, or -1 while the rotator is standing down, and how long the change
+     to it will take. holiday.js is the one listener, in season. */
+  function tellSentence(i, ms) {
+    window.SX.sentence = i;
+    if (window.SX.onSentence) window.SX.onSentence(i, ms);
+  }
+
   /* v is presence: 1 is fully here, 0 is fully gone. Words run front-first in
      both directions, so the sentence leaves the way it arrived. */
   function paintCopy(i, v, leaving) {
@@ -1767,6 +1776,7 @@
 
   function runSwap(from, to) {
     const box = { v: 0 };
+    tellSentence(to, SWAP_MS);
     const finish = () => {
       swapAnim = null;
       activeCopy = to;
@@ -1796,7 +1806,8 @@
   function setRotating(on) {
     if (on === rotating) return;
     rotating = on;
-    if (on) { queueSwap(); return; }
+    if (on) { tellSentence(activeCopy, 0); queueSwap(); return; }
+    tellSentence(-1, 0);
 
     /* Standing down. Stop where we are, put the first sentence back, and give
        the copy-owned values to the arrival — which will paint them from the

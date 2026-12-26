@@ -5805,3 +5805,28 @@ a.sx-feat-view { text-decoration: none; }
   .sx-resume span { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) { .sx-resume { transition: none; } }
+
+/* ---------------------------------------------------------------------------
+   HOLIDAY SNOW
+   ---------------------------------------------------------------------------
+   Canvases only, and only in season: assets/js/holiday.js makes them, and
+   nothing here matches anything until it has. See docs/holiday-snow.md.
+
+   Two in the hero, so the flakes have the type between them: the far ones
+   fall behind the headline and the near ones in front of it. The third kind
+   hangs off the nav and the resume button and holds what has settled there. */
+.hs-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.hs-cap {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}

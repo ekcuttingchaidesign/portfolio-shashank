@@ -23,6 +23,7 @@ just dived into.
 | `index.html` | The page. Hero markup and the whole scrub engine are inline here; the sections below it are markup only. |
 | `assets/css/sections.css` | Every style on the page except the scrub engine's own. The `:root` block at the top holds the palette and type scale. |
 | `assets/js/sections.js` | Hero arrival, the headline rotator, the scroll reveals, the Experience reels, and the hand-off. Uses Motion. |
+| `assets/js/holiday.js` | The holiday snow. Loaded only from 20 December to 5 January, or with `?holiday=1`; see `docs/holiday-snow.md`. |
 | `assets/vendor/motion.js` | [Motion](https://motion.dev) 13.1.0, vendored as a UMD bundle so there is no build step. |
 | `assets/fonts/` | Satoshi, as woff2. The two weights the hero needs are preloaded. |
 | `public/video/` | The two source films (`into-the-screen`, `out-of-the-screen`). |
