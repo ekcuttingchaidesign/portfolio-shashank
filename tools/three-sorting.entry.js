@@ -6,12 +6,12 @@
 
    If assets/js/sorting.js needs another class, add it here and re-run. */
 export {
-  WebGLRenderer, Scene, Group, Mesh, Points, PerspectiveCamera,
+  WebGLRenderer, Scene, Group, Mesh, SkinnedMesh, Points, PerspectiveCamera, AnimationMixer,
   BufferGeometry, BufferAttribute, CylinderGeometry, TorusGeometry, PlaneGeometry,
   MeshStandardMaterial, MeshBasicMaterial, ShaderMaterial,
   DirectionalLight, HemisphereLight, PointLight,
   Vector2, Vector3, Vector4, Quaternion, Matrix4, Euler, Color, CatmullRomCurve3,
-  TextureLoader, DoubleSide, CustomBlending, AddEquation, OneFactor, ZeroFactor,
+  TextureLoader, DoubleSide, CustomBlending, AddEquation, OneFactor, ZeroFactor, OneMinusSrcAlphaFactor, LessDepth,
   SRGBColorSpace, NoToneMapping
 } from 'three';
 export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

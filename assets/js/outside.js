@@ -134,8 +134,10 @@
      ====================================================================== */
   const MASCOTS = {
     /* The sorting, as one still. Only ever seen when sorting.js did not arrive;
-       see SORTING below. Rendered from the live scene, feet at (.5, .905). */
-    'sorting.webp': { w: 1000, h: 900, contentH: 900, ax: .5, ay: .905, h3: 1.45 },
+       see SORTING below. Rendered from the live scene, the foot of the stool at
+       (.5, .86). `m` is how tall the picture is in metres: he is sized off the
+       window like the live one, not off a block. */
+    'sorting-hero.webp': { w: 1440, h: 900, contentH: 900, ax: .5, ay: .86, m: 2.647 },
 
     /* `h` is the figure's ink height as a share of the block it stands on,
        measured off each design frame. NOT one shared number: the sprite sheets
@@ -254,17 +256,20 @@
      4 · THE WORLD
      ====================================================================== */
   const STATIONS = [
-    /* Filenames exactly as delivered. Two of the three are camel-cased and
+    /* Filenames exactly as delivered. Two of them are camel-cased and
        Pages serves off a case-sensitive filesystem, so 'ishoot.webp' is a 404
        there while resolving fine on a Mac. */
-    { id: 'play',  t: 0,    master: 'master', mascot: 'iplay.webp'  },
-    { id: 'click', t: 1450, master: 'master', mascot: 'iShoot.webp' },
-    { id: 'meme',  t: 2900, master: 'master', mascot: 'iMeme.webp'  },
-
-    /* The sorting. Same block, same offset, same shadow as the three before it;
-       what stands on it is drawn by assets/js/sorting.js on its own canvas, so
+    /* The sorting, and it comes first: it is what the three after it are
+       evidence for. Centred rather than beside its copy, and larger, so it
+       brings its own place and scale. Both are solved in measure() because a
+       hero is sized by the window's height and the world by its width.
+       What stands on it is drawn by assets/js/sorting.js on its own canvas, so
        the picture named here is a stand-in and is hidden once that is running. */
-    { id: 'sort',  t: 4350, master: 'master', mascot: 'sorting.webp' },
+    { id: 'sort',  t: 0,    master: 'master', mascot: 'sorting-hero.webp' },
+
+    { id: 'play',  t: 1450, master: 'master', mascot: 'iplay.webp'  },
+    { id: 'click', t: 2900, master: 'master', mascot: 'iShoot.webp' },
+    { id: 'meme',  t: 4350, master: 'master', mascot: 'iMeme.webp'  },
 
     /* Contact, and it is a station now rather than the block of type that used
        to sit under the section. It reads in continuation of I meme because it
@@ -311,7 +316,7 @@
     { t: -1010, ox: -760, oy: -280, variant: 'amb_2', tier: 'bg'   },
     { t:  -700, ox: -300, oy:  470, variant: 'amb_4', tier: 'bg'   },
     { t:  -560, ox:  760, oy:  520, variant: 'amb_1', tier: 'near' },
-    { t:  -420, ox: -640, oy: -360, variant: 'amb_4', tier: 'bg'   },
+    { t:  -420, ox: -640, oy: -190, variant: 'amb_4', tier: 'bg'   },
 
     /* the title card's own block — the focal object of that frame, so it
        keeps the full palette the way a station's master does */
@@ -323,8 +328,18 @@
     { t:  -900, ox:  904, oy:  180, variant: 'amb_4',  tier: 'near' },
     { t:  -900, ox:  836, oy:  480, variant: 'amb_2',  tier: 'bg'   },
 
-    /* station 1 — I play, off the design frame */
-    { t:  -300, ox:  180, oy: -380, variant: 'amb_3', tier: 'bg'   },
+    /* station 1 — the sorting. The type is the width of the window and he is in
+       the middle of it, so everything here is low, near and out at the sides.
+       These are the blocks that change colour with the house, and the change has
+       to be seen on something. */
+    { t:   -60, ox: -900, oy:  330, variant: 'amb_1', tier: 'near' },
+    { t:    10, ox: -560, oy:  520, variant: 'amb_4', tier: 'near' },
+    { t:    40, ox:  690, oy:  560, variant: 'amb_3', tier: 'near' },
+    { t:    90, ox:  560, oy:  250, variant: 'amb_4', tier: 'near' },
+    { t:   130, ox:  960, oy:  300, variant: 'amb_2', tier: 'near' },
+
+    /* station 2 — I play, off the design frame */
+    { t:  1150, ox:  180, oy: -380, variant: 'amb_3', tier: 'bg'   },
     /* There was a ninth block here — an amb_2 at (-200, 515) — and it is gone
        rather than moved, because station one has no room for it. That is worth
        writing down, because the empty slot otherwise looks like an oversight
@@ -354,65 +369,49 @@
        not a placement, it is the one gap left over, and 20px would not survive
        a viewport that was not sampled.
 
-       So station one runs eight ambient blocks instead of nine, which is still
+       So station two runs eight ambient blocks instead of nine, which is still
        inside the "5-8 near each stop" this list opens with. The lower-left mass
        the ninth was providing is what the shelf is already doing.
 
        If it is ever wanted back, the block is not the thing to move: the shelf
        or the title block's trail is. */
-    { t:   -40, ox:  -69, oy:  142, variant: 'amb_3', tier: 'bg'   },
-    { t:    40, ox:  862, oy: -110, variant: 'amb_3', tier: 'near' },
-    { t:    80, ox:  846, oy:  290, variant: 'amb_3', tier: 'bg'   },
-    { t:   120, ox:  805, oy:  470, variant: 'amb_2', tier: 'near' },
-    { t:   160, ox:  235, oy:  540, variant: 'amb_4', tier: 'bg'   },
-    { t:   320, ox: -420, oy:  260, variant: 'amb_4', tier: 'bg'   },
-    { t:   420, ox:  980, oy:  620, variant: 'amb_2', tier: 'fg'   },
+    { t:  1410, ox:  -69, oy:  142, variant: 'amb_3', tier: 'bg'   },
+    { t:  1490, ox:  862, oy: -110, variant: 'amb_3', tier: 'near' },
+    { t:  1530, ox:  846, oy:  290, variant: 'amb_3', tier: 'bg'   },
+    { t:  1570, ox:  805, oy:  470, variant: 'amb_2', tier: 'near' },
+    { t:  1610, ox:  235, oy:  540, variant: 'amb_4', tier: 'bg'   },
+    { t:  1770, ox: -420, oy:  260, variant: 'amb_4', tier: 'bg'   },
+    { t:  1870, ox:  980, oy:  620, variant: 'amb_2', tier: 'fg'   },
 
     /* the gap */
-    { t:   700, ox:  520, oy: -240, variant: 'amb_3', tier: 'bg'   },
-    { t:   950, ox: -520, oy:  300, variant: 'amb_4', tier: 'bg'   },
-    { t:  1180, ox:  840, oy:  380, variant: 'amb_2', tier: 'mid'  },
+    { t:  2150, ox:  520, oy: -240, variant: 'amb_3', tier: 'bg'   },
+    { t:  2400, ox: -520, oy:  300, variant: 'amb_4', tier: 'bg'   },
+    { t:  2630, ox:  840, oy:  380, variant: 'amb_2', tier: 'mid'  },
 
-    /* station 2 — I click */
-    { t:  1300, ox:  200, oy: -380, variant: 'amb_4', tier: 'bg'   },
-    { t:  1370, ox: -240, oy:  520, variant: 'amb_2', tier: 'near' },
-    { t:  1410, ox:  -90, oy:  150, variant: 'amb_3', tier: 'bg'   },
-    { t:  1490, ox:  880, oy: -130, variant: 'amb_3', tier: 'near' },
-    { t:  1530, ox:  860, oy:  300, variant: 'amb_3', tier: 'bg'   },
-    { t:  1570, ox:  790, oy:  480, variant: 'amb_1', tier: 'near' },
-    { t:  1620, ox:  250, oy:  560, variant: 'amb_4', tier: 'bg'   },
-    { t:  1790, ox: -440, oy:  270, variant: 'amb_4', tier: 'bg'   },
-    { t:  1880, ox:  940, oy:  640, variant: 'amb_2', tier: 'fg'   },
+    /* station 3 — I click */
+    { t:  2750, ox:  200, oy: -380, variant: 'amb_4', tier: 'bg'   },
+    { t:  2820, ox: -240, oy:  520, variant: 'amb_2', tier: 'near' },
+    { t:  2860, ox:  -90, oy:  150, variant: 'amb_3', tier: 'bg'   },
+    { t:  2940, ox:  880, oy: -130, variant: 'amb_3', tier: 'near' },
+    { t:  2980, ox:  860, oy:  300, variant: 'amb_3', tier: 'bg'   },
+    { t:  3020, ox:  790, oy:  480, variant: 'amb_1', tier: 'near' },
+    { t:  3070, ox:  250, oy:  560, variant: 'amb_4', tier: 'bg'   },
+    { t:  3240, ox: -440, oy:  270, variant: 'amb_4', tier: 'bg'   },
+    { t:  3330, ox:  940, oy:  640, variant: 'amb_2', tier: 'fg'   },
 
     /* the gap */
-    { t:  2150, ox: -760, oy: -300, variant: 'amb_3', tier: 'bg'   },
-    { t:  2400, ox:  600, oy:  320, variant: 'amb_4', tier: 'bg'   },
-    { t:  2640, ox:  860, oy: -260, variant: 'amb_2', tier: 'mid'  },
+    { t:  3600, ox: -760, oy: -300, variant: 'amb_3', tier: 'bg'   },
+    { t:  3850, ox:  600, oy:  320, variant: 'amb_4', tier: 'bg'   },
+    { t:  4090, ox:  860, oy: -260, variant: 'amb_2', tier: 'mid'  },
 
-    /* station 3 — I meme. Thinner than the other two: this is the last stop
+    /* station 4 — I meme. Thinner than the other two: this is the last stop
        before the world dissolves, and the field arriving at its densest right
        before it empties reads as clutter rather than as a crescendo. */
-    { t:  2830, ox: -210, oy:  505, variant: 'amb_2', tier: 'near' },
-    { t:  2870, ox:  -80, oy:  135, variant: 'amb_3', tier: 'bg'   },
-    { t:  2950, ox:  870, oy: -120, variant: 'amb_3', tier: 'near' },
-    { t:  3030, ox:  800, oy:  490, variant: 'amb_2', tier: 'near' },
-    { t:  3080, ox:  240, oy:  550, variant: 'amb_4', tier: 'bg'   },
-
-    /* the gap */
-    { t:  3560, ox:  560, oy: -240, variant: 'amb_3', tier: 'bg'   },
-    { t:  3800, ox: -520, oy:  290, variant: 'amb_4', tier: 'bg'   },
-    { t:  4060, ox:  860, oy:  420, variant: 'amb_2', tier: 'mid'  },
-
-    /* station 4 — the sorting. The quietest of the four, and nothing above the
-       waist on the right: that is where the eagle opens its wings. What is here
-       is low and near, because these are the blocks that change colour with the
-       house and the change has to be seen on something. */
-    { t:  4270, ox: -330, oy:  500, variant: 'amb_2', tier: 'near' },
-    { t:  4330, ox: -110, oy:  330, variant: 'amb_4', tier: 'near' },
-    { t:  4420, ox:  905, oy:  330, variant: 'amb_1', tier: 'near' },
-    { t:  4480, ox:  800, oy:  540, variant: 'amb_2', tier: 'near' },
-    { t:  4500, ox: -760, oy:  430, variant: 'amb_4', tier: 'near' },
-    { t:  4560, ox:  230, oy:  580, variant: 'amb_4', tier: 'bg'   },
+    { t:  4280, ox: -210, oy:  505, variant: 'amb_2', tier: 'near' },
+    { t:  4320, ox:  -80, oy:  135, variant: 'amb_3', tier: 'bg'   },
+    { t:  4400, ox:  870, oy: -120, variant: 'amb_3', tier: 'near' },
+    { t:  4480, ox:  800, oy:  490, variant: 'amb_2', tier: 'near' },
+    { t:  4530, ox:  240, oy:  550, variant: 'amb_4', tier: 'bg'   },
 
     /* the thinning — density and tier both drop away, so the world dissolves
        rather than stopping. Nothing at all past 5550, and nothing standing at
@@ -450,20 +449,23 @@
        that drifts past its last subject leaves the reader looking at black. */
     /* And re-timed again for the sorting, by the same rule. Travel is now an
        even 1000vh (1100vh of section), so each key below IS its scroll depth in
-       vh over a thousand. The first four stops keep the exact vh they had.
-       The sorting takes the same 62 to reach and then 270 to play: it is a
-       scene with beats in it, not a picture to look at. Those beats are placed
-       in assets/js/sorting.js, as fractions of this dwell. */
+       vh over a thousand. The title and the three interests keep the exact vh
+       they had. The sorting takes 262 to play: it is a scene with beats in it,
+       not a picture to look at. Those beats are placed in assets/js/sorting.js,
+       as fractions of this dwell.
+
+       The leg after it is marked 'wing'. A wing crosses the whole window there,
+       and the camera does nearly all of its travelling while it is covered. */
     [0.000, -1600],
     [0.043,  -900],   // title arrives
     [0.099,  -900],   // dwell
-    [0.161,     0],   // I play
-    [0.235,     0],
-    [0.297,  1450],   // I click
-    [0.371,  1450],
-    [0.433,  2900],   // I meme
-    [0.507,  2900],
-    [0.569,  4350],   // the sorting
+    [0.161,     0],   // the sorting
+    [0.423,     0],
+    [0.495,  1450, 'wing'],   // I play
+    [0.569,  1450],
+    [0.631,  2900],   // I click
+    [0.705,  2900],
+    [0.767,  4350],   // I meme
     [0.839,  4350],
     [0.901,  5800],   // Contact
     [1.000,  5800]    // and it holds
@@ -471,13 +473,18 @@
 
   const easeInOutQuad = k => (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 
+  /* The scene in sorting.js, once it has loaded. See 9b. */
+  let sorting = null;
+
+  const easeWing = k => (k < .5 ? 8 * k ** 4 : 1 - 8 * (1 - k) ** 4);
+
   function camAt(p) {
     if (p <= KEYS[0][0]) return KEYS[0][1];
     for (let i = 1; i < KEYS.length; i++) {
       if (p <= KEYS[i][0]) {
-        const [p0, t0] = KEYS[i - 1], [p1, t1] = KEYS[i];
+        const [p0, t0] = KEYS[i - 1], [p1, t1, how] = KEYS[i];
         if (p1 === p0) return t1;
-        return t0 + (t1 - t0) * easeInOutQuad((p - p0) / (p1 - p0));
+        return t0 + (t1 - t0) * (how === 'wing' && sorting ? easeWing : easeInOutQuad)((p - p0) / (p1 - p0));
       }
     }
     return KEYS[KEYS.length - 1][1];
@@ -658,6 +665,7 @@
   const titleBlock = nodes.find(n => n.variant === 'master' && n.t === -900);
   let dial = null;
   if (titleBlock) {
+    titleBlock.keep = 260;
     const NS = 'http://www.w3.org/2000/svg';
     const wrap = document.createElement('div');
     wrap.className = 'lw-dial';
@@ -727,10 +735,9 @@
     const ph = i * 2.399;
     /* Three of the four sit at the same offset; Contact brings its own,
        because its plinth is a different shape placed by a different vertex. */
-    /* ox/oy here are vestigial for the first three — every station node reads
-       stOx/stOy in the render loop instead — and are left as they were so the
-       three keep passing the same numbers they always have. sox/soy is the
-       opt-out, and only Contact takes it. */
+    /* ox/oy here are vestigial for all but Contact: the sorting reads
+       sortOx/sortOy in the render loop and the three interests stOx/stOy.
+       sox/soy is the opt-out, and only Contact takes it. */
     const base = { t: st.t, ox: 280, oy: 40, tier: 'stage', station: st.id,
                    phase: ph, last: !!st.last, bleed: !!st.bleed,
                    sox: st.ox, soy: st.oy, psox: st.pox, psoy: st.poy };
@@ -852,8 +859,11 @@
   }
   paintTitleGradient();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintTitleGradient);
-  const copyEls = [...sec.querySelectorAll('.lw-copy')].map(el => ({
-    el, t: STATIONS.find(s => s.id === el.dataset.station)?.t ?? 0
+  /* `.lw-name` is the sorting's other half: the house, set behind him. Same
+     band, same drift, but it hangs from the window rather than the column. */
+  const copyEls = [...sec.querySelectorAll('.lw-copy, .lw-name')].map(el => ({
+    el, id: el.dataset.station, mid: el.classList.contains('lw-copy') && !el.classList.contains('lw-copy-sort'),
+    t: STATIONS.find(s => s.id === el.dataset.station)?.t ?? 0
   }));
 
   /* The closing frame: the two bloom ellipses and the page's last line.
@@ -1057,6 +1067,12 @@
      is (960, 540). Both numbers are therefore in design units and get scaled
      with the rest of the world. The spec's +280/+40 predates the artwork. */
   let stOx = 385, stOy = 385;
+  /* The sorting's own: page pixels to a metre at the stool, the block's scale,
+     where its foot is below the window's middle in design units, and the block's
+     offset that puts it there. SORT_AT is the spot on the block, in the file's
+     own pixels: the middle of the top face, a step back from the front corner. */
+  const SORT_AT = { x: 357, y: 262 };
+  let sortPpm = 280, sortK = 1, sortFoot = 280, sortOx = 0, sortOy = 0;
   /* Read in the render loop by the station-offset branch above. */
   let phone = false;
 
@@ -1093,6 +1109,12 @@
     spacing    = phone ? 900 / 1450 : 1;
     dropFg     = phone;
     thinAmbient = phone;
+    /* The sorting: him in the middle, about six tenths of the window tall. */
+    sortPpm = phone ? Math.min(vh * .33, vw * .66) : vh * .35;
+    sortK = sortPpm * (phone ? 1.72 : 2.1) / (BLOCKS.master.nw * worldScale);
+    sortFoot = (phone ? .235 : .262) * vh / worldScale;
+    sortOx = BLOCKS.master.origin.x * BLOCKS.master.nw * sortK - SORT_AT.x * sortK;
+    sortOy = sortFoot + BLOCKS.master.origin.y * BLOCKS.master.nh * sortK - SORT_AT.y * sortK;
     stOx = phone ? 0   : 385;
     /* Phone stacks copy over block, so the block has to clear the TALLEST
        copy — I click runs three lines plus a pill, where I play is two lines
@@ -1126,7 +1148,7 @@
     /* Head just under the copy, but never so low the block leaves the window:
        on a very short screen the figure overlaps the copy's foot rather than
        losing the ground it stands on. */
-    const want = (foot('.lw-copy[data-station]:not(.lw-copy-end)') + 8 - cy) / worldScale + FIG_TOP;
+    const want = (foot('.lw-copy[data-station]:not(.lw-copy-end):not(.lw-copy-sort)') + 8 - cy) / worldScale + FIG_TOP;
     const most = (vh - 10 - cy) / worldScale;
     /* With room to spare the block takes some of it, so a tall phone does not
        leave the whole lower third empty under a figure pinned to the copy. */
@@ -1243,37 +1265,43 @@
      If it fails, for any reason, nothing here notices: `sorting` stays null,
      the still picture stays on the block, and the copy already says the answer.
      ====================================================================== */
-  let sorting = null, sortPan = 0, houseTint = null, tintKey = '';
+  let houseTint = null, tintKey = '', shown = {};
   const FACE_VARS = ['--blk-top', '--blk-left', '--blk-right'];
   const sortAt = { x: 0, y: 0 };
-  const SORT_T = 4350, SORT_P = [.569, .839], CLOCK_P = .095;
+  /* The sorting's dwell, the leg after it, and when the clock strikes five. */
+  const SORT_T = 0, SORT_P = [.161, .423], WING_P = [.423, .495], CLOCK_P = .095, OUT_P = .892;
+  const wingAt = p => clamp01((p - WING_P[0]) / (WING_P[1] - WING_P[0]));
   /* h and r: how tall each figure stands and how wide the thread goes round it,
      in design pixels. dx: where its middle is, against the block's ridge. */
   const THREAD_STOPS = [
-    { id: 'play',  t: 0,    p: [.161, .235], dx: 10,  h: 350, r: 236 },
-    { id: 'click', t: 1450, p: [.297, .371], dx: -40, h: 400, r: 190 },
-    { id: 'meme',  t: 2900, p: [.433, .507], dx: 10,  h: 400, r: 226 }
+    { id: 'play',  t: 1450, p: [.495, .569], dx: 10,  h: 350, r: 236 },
+    { id: 'click', t: 2900, p: [.631, .705], dx: -40, h: 400, r: 190 },
+    { id: 'meme',  t: 4350, p: [.767, .839], dx: 10,  h: 400, r: 226 }
   ];
   const figs = {};
-  THREAD_STOPS.forEach(st => { figs[st.id] = { id: st.id, src: IMG + STATIONS.find(q => q.id === st.id).mascot, on: false }; });
+  THREAD_STOPS.forEach(st => { st.src = IMG + STATIONS.find(q => q.id === st.id).mascot; figs[st.id] = { id: st.id, on: false }; });
   const figList = Object.values(figs);
 
   function driveSorting(now, p, camT) {
     const m = BLOCKS.master;
-    const rx = stOx + (m.ridge.x - m.origin.x) * m.nw, ry = stOy + (m.ridge.y - m.origin.y) * m.nh;
     /* The middle of the clock's face, which rides the title card's block. */
     const c = titleBlock, cox = phone && c.pox != null ? c.pox : c.ox, coy = phone && c.poy != null ? c.poy : c.oy;
-    const out = sorting.frame({
+    const o = sorting.frame({
       now, p, still, phone, ws: worldScale, spacing, AX: ISO.AX, AY: ISO.AY,
-      q: clamp01((p - SORT_P[0]) / (SORT_P[1] - SORT_P[0])),
+      q: clamp01((p - SORT_P[0]) / (SORT_P[1] - SORT_P[0])), w: wingAt(p),
       near: (camT - SORT_T * spacing) / (1450 * spacing),
-      ax: sortAt.x, ay: sortAt.y, sortT: SORT_T, sortP: SORT_P, clockP: CLOCK_P,
-      clock: { x: (c.t - SORT_T) * spacing * ISO.AX + cox + 31 - rx, y: (c.t - SORT_T) * spacing * ISO.AY + coy - 236 - ry },
+      ax: sortAt.x, ay: sortAt.y, ppm: sortPpm, k: sortK, at: SORT_AT,
+      sortT: SORT_T, sortP: SORT_P, clockP: CLOCK_P, endP: OUT_P,
+      clock: { x: (c.t - SORT_T) * spacing * ISO.AX + cox + 31, y: (c.t - SORT_T) * spacing * ISO.AY + coy - 236 - sortFoot },
+      /* From the foot of his stool to where the other stops' figures stand. */
+      off: { x: stOx + (m.ridge.x - m.origin.x) * m.nw, y: stOy + (m.ridge.y - m.origin.y) * m.nh - sortFoot },
       figures: figList
     });
-    sortPan = out.pan;
-    houseTint = out.tint;
+    shown = o.reveal;
+    houseTint = o.tint;
     tintKey = houseTint ? houseTint.join() : '';
+    /* The wing goes over the words too. */
+    if (o.front !== driveSorting.front) { driveSorting.front = o.front; sec.toggleAttribute('data-lw-front', o.front); }
   }
 
   function loadSorting() {
@@ -1317,9 +1345,7 @@
        with it for the same reason. On desktop spacing is 1 and none of it
        does anything. */
     const camT = camAt(p) * spacing;
-    /* `pan` is the camera tilting up as the eagle rises, in design pixels. The
-       whole world drops by it, so nothing comes off its block. */
-    const cx = vw * .5, cy = vh * .5 + (sorting ? sortPan * worldScale : 0);
+    const cx = vw * .5, cy = vh * .5;
     const dissolve = 1 - clamp01((camT - DISSOLVE_FROM * spacing) /
                                  ((DISSOLVE_TO - DISSOLVE_FROM) * spacing));
 
@@ -1335,7 +1361,8 @@
       /* Station nodes share ONE offset, so the master blocks land in exactly
          the same place at every stop and the camera's dwell frames are
          interchangeable. stOx/stOy is that offset, and it is why the ox/oy
-         the STATIONS loop passes for the first three is ignored.
+         the STATIONS loop passes for the three interests is ignored. The
+         sorting stands in the middle of the frame, on an offset of its own.
 
          Contact is the exception and has to be: its plinth is last_ledge,
          a wide slab anchored by its left vertex rather than a master block
@@ -1345,7 +1372,9 @@
          also where the phone layout moves the block out from under the
          copy, and a station opting out of one is opting out of both. */
       let nox, noy;
-      if (!n.station)          { nox = phone && n.pox != null ? n.pox : n.ox;
+      const hero = n.station === 'sort';
+      if (hero)                { nox = sortOx; noy = sortOy; }
+      else if (!n.station)          { nox = phone && n.pox != null ? n.pox : n.ox;
                                  noy = phone && n.poy != null ? n.poy : n.oy; }
       else if (n.sox == null)  { nox = stOx;   noy = stOy;  }
       else if (phone)          { nox = endPox; noy = endPoy; }
@@ -1361,14 +1390,14 @@
 
       if (sorting && n.kind === 'mascot') {
         if (figs[n.station]) figs[n.station].on = false;      // until drawn, below
-        if (n.station === 'sort' && n.master.ridge) {
+        if (hero) {
           /* Where his stool stands. Before the cull, because the thread hangs
-             off this point and is on screen three stops before he is. And at
-             the block's own rate, not the mascots' 1.06: the thread is laid in
-             the block's space, and six percent of that is most of a screen. */
-          const m = n.master, d1 = n.t * spacing - camT, fl = floatOf(n, now), k = TIER.stage.scale * worldScale;
-          sortAt.x = cx + (d1 * ISO.AX + nox) * worldScale + (m.ridge.x - m.origin.x) * m.nw * k + fl.x;
-          sortAt.y = cy + (d1 * ISO.AY + noy) * worldScale + (m.ridge.y - m.origin.y) * m.nh * k + fl.y;
+             off this point and is on screen when he is not. And at the block's
+             own rate, not the mascots' 1.06: the thread is laid in the block's
+             space, and six percent of that is most of a screen. */
+          const d1 = n.t * spacing - camT, fl = floatOf(n, now);
+          sortAt.x = cx + d1 * ISO.AX * worldScale + fl.x;
+          sortAt.y = cy + (d1 * ISO.AY + sortFoot) * worldScale + fl.y;
         }
       }
 
@@ -1381,9 +1410,11 @@
       if (n.culled) { n.culled = false; delete n.el.dataset.culled; }
 
       const behind = camT - n.t * spacing;
-      const trail = n.last ? 1 : 1 - clamp01((behind - TRAIL_KEEP * spacing) / (TRAIL_FADE * spacing));
+      /* `keep`: the title card's own block, which has to be gone by the time
+         the next frame's subject is standing in the middle of the window. */
+      const trail = n.last ? 1 : 1 - clamp01((behind - (n.keep ?? TRAIL_KEEP) * spacing) / (TRAIL_FADE * spacing));
       const e = entrance(n, camT) * trail * (n.last ? 1 : dissolve);
-      const endK = phone && n.last ? END_K : 1;
+      const endK = hero ? sortK : phone && n.last ? END_K : 1;
       let sc = tier.scale * worldScale * (n.k || 1) * endK;
 
       const b = BLOCKS[n.variant];
@@ -1396,15 +1427,16 @@
         const bw = m.nw * TIER.stage.scale * worldScale * endK;
         const bh = m.nh * TIER.stage.scale * worldScale * endK;
         if (!m.ridge) continue;                    // nothing to stand on
+        if (hero && n.kind === 'shadow' && sorting) { n.el.style.opacity = 0; continue; }   // he casts his own
         const dM = (n.t * spacing - camT) *
                    (n.kind === 'mascot' ? MASCOT_PARALLAX : TIER.stage.parallax);
         /* Same phase as the block, so the same offset: the figure rides its
            plinth rather than hovering independently over it. */
         const fl = floatOf(n, now);
         x = cx + dM * ISO.AX * worldScale + nox * worldScale
-              + (m.ridge.x - m.origin.x) * bw + fl.x;
+              + ((hero ? SORT_AT.x / m.nw : m.ridge.x) - m.origin.x) * bw + fl.x;
         y = cy + dM * ISO.AY * worldScale + noy * worldScale
-              + (m.ridge.y - m.origin.y) * bh + fl.y;
+              + ((hero ? SORT_AT.y / m.nh : m.ridge.y) - m.origin.y) * bh + fl.y;
 
         if (n.kind === 'shadow') {
           /* A rhombus matching the ground plane, built from a square: rotate
@@ -1429,7 +1461,7 @@
            the ridge maths above. Scaled on the ink's height, not the canvas's,
            so the padding around each figure cannot change how big it looks. */
         const M = MASCOTS[n.file];
-        const k  = M ? (bh * M.h3) / M.contentH : (bh * MASCOT_H) / 600;
+        const k  = M ? (M.m ? sortPpm * M.m : bh * M.h3) / M.contentH : (bh * MASCOT_H) / 600;
         const mw = (M ? M.w : 240) * k;
         const mh = (M ? M.h : 320) * k;
         if (n.lastW !== mw) { n.el.style.width = mw + 'px'; n.lastW = mw; }
@@ -1438,9 +1470,17 @@
           `${(y - (M ? M.ay : .96) * mh).toFixed(1)}px,0)` +
           ` translateY(${((1 - e) * 18).toFixed(1)}px)`;
         n.el.style.opacity = e.toFixed(3);
-        if (sorting) {
-          const f = figs[n.station];
-          if (f) { f.x = x - (M ? M.ax : .5) * mw; f.y = y - (M ? M.ay : .96) * mh; f.w = mw; f.h = mh; f.on = e > .5; }
+        const f = sorting && figs[n.station];
+        if (f) {
+          f.x = x - (M ? M.ax : .5) * mw; f.y = y - (M ? M.ay : .96) * mh; f.w = mw; f.h = mh; f.on = e > .5;
+          /* Drawn in from the feet as the Patronus climbs round it. The numbers
+             are the ones GHOST_FRAG in sorting.js draws the edge of light at. */
+          const rv = shown[n.station] ?? 1;
+          if (n.lastRv !== rv) {
+            n.lastRv = rv;
+            const at = (-.06 + 1.16 * rv) * 100;
+            n.el.style.maskImage = n.el.style.webkitMaskImage = rv >= 1 ? '' : `linear-gradient(to top,#000 ${(at - 3).toFixed(1)}%,transparent ${(at + 5).toFixed(1)}%)`;
+          }
         }
         continue;
       }
@@ -1517,16 +1557,20 @@
 
     /* Copy drifts at its reduced rate and fades on a proximity band, so it is
        legible for the whole dwell and gone well before the next stop. */
+    const wing = sorting ? wingAt(p) : 0;
     for (const c of copyEls) {
       const d = (c.t * spacing - camT);
       const dist = Math.abs(d);
-      const op = 1 - clamp((dist - 380 * spacing) / (420 * spacing), 0, 1);
+      let op = 1 - clamp((dist - 380 * spacing) / (420 * spacing), 0, 1);
+      /* Either side of the wing nothing fades: it is there, the wing passes,
+         and it is not. */
+      if (wing > 0 && wing < 1 && (c.id === 'sort' || c.id === 'play')) op = (c.id === 'sort') === (wing < .525) ? 1 : 0;
       c.el.style.opacity = op.toFixed(3);
       c.el.style.visibility = op < .005 ? 'hidden' : '';
       const dd = d * COPY_PARALLAX;
       c.el.style.transform =
         `translate3d(${(dd * ISO.AX * worldScale).toFixed(1)}px,${(dd * ISO.AY * worldScale).toFixed(1)}px,0)` +
-        (vw <= 720 ? ' translateX(-50%)' : '');
+        (vw <= 720 && c.mid ? ' translateX(-50%)' : '');
     }
 
     /* Same band as the copy above, and deliberately the same numbers rather
@@ -1552,20 +1596,23 @@
          Driven off the same factor as the fade above, so the light arrives
          with the card. It is a 3000px wash — the travel is not readable as
          motion, only as a different composition once you are there. */
-      sec.style.setProperty('--lw-glow-x', (17 + (39.79 - 17) * ef).toFixed(2) + '%');
+      /* And for the sorting it goes behind him, and down: what lights that
+         frame is drawn in sorting.js, and this is only the room it is in. */
+      const sf = wing >= .525 ? 0 : 1 - clamp((Math.abs(camT) - 380 * spacing) / (420 * spacing), 0, 1);
+      sec.style.setProperty('--lw-glow-x', (17 + (39.79 - 17) * ef + (50 - 17) * sf).toFixed(2) + '%');
       /* 8.84%, off the current frame: the ellipse's box is (263, -148) 1002x487,
          so its centre is (764, 95.5) of 1920x1080 and 148px of the shape is
          cropped above the frame's top edge. It used to read 25.00% because the
          box used to be at y 27 — the design moved it up and the lerp had not
          followed. */
-      sec.style.setProperty('--lw-glow-y', (24 + (8.84 - 24) * ef).toFixed(2) + '%');
+      sec.style.setProperty('--lw-glow-y', (24 + (8.84 - 24) * ef + (40 - 24) * sf).toFixed(2) + '%');
       /* And it dims to .0650 peak on the way in, from the .1064 the other
          three frames keep — k lands at 0.611. Written as a multiplier rather
          than by editing the stops because those stops serve the title card and
          all three stations too — this glow is one element for the whole
          section, and turning it down at the source would quietly take 20% off
          four frames to answer a note about one. */
-      sec.style.setProperty('--lw-glow-k', (1 + .598 * ef).toFixed(3));
+      sec.style.setProperty('--lw-glow-k', (1 + .598 * ef - .62 * sf).toFixed(3));
 
     }
 

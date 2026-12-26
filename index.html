@@ -1833,6 +1833,17 @@
     <div class="lw-stage">
       <div class="lw-ground"></div>
       <div class="lw-glow" aria-hidden="true"></div>
+      <!-- The house, the width of the window, behind the blocks and behind him.
+           It is a picture of a word: the sentence it belongs to is in the
+           sorting's own copy below, once, for anyone listening. The three the
+           hat gets wrong are outlines. The one it means is lit. -->
+      <div class="lw-name" data-station="sort" aria-hidden="true">
+        <span class="lw-ima">I&rsquo;m a</span>
+        <span class="lw-name-w" data-house="gryffindor"><b>Gryffin</b><b>dor?</b></span>
+        <span class="lw-name-w" data-house="hufflepuff"><b>Huffle</b><b>puff?</b></span>
+        <span class="lw-name-w" data-house="slytherin"><b>Slyth</b><b>erin?</b></span>
+        <span class="lw-name-w" data-house="ravenclaw"><b><i>R</i><i>a</i><i>v</i><i>e</i><i>n</i></b><b><i>c</i><i>l</i><i>a</i><i>w</i></b></span>
+      </div>
       <!-- Blocks, mascots and their shadows are injected here. They carry no
            meaning the copy does not already carry, so the whole layer is
            hidden from assistive tech rather than labelled item by item. -->
@@ -1841,6 +1852,40 @@
       <div class="lw-title">
         <h2 id="lw-h"><span class="lw-serif">My life beyond</span> <span class="lw-title-tail"><span class="lw-num">9</span> <span class="lw-to">to</span> <span class="lw-num">5</span></span></h2>
       </div>
+
+      <!-- The sorting. The man from the desk at the top of the page, whose
+           chair was empty when the film pulled back out, on a stool with the
+           hat on. Everything drawn is assets/js/sorting.js; every word is here.
+
+           Written as its own ending. What a reader without the scene gets, and
+           what a screen reader gets with it, is "I'm a Ravenclaw" and why. What
+           the hat says on the way there only means anything while the hat is
+           there to say it, so it is hidden from assistive tech and shown by the
+           script. -->
+      <div class="lw-copy lw-copy-sort" data-station="sort">
+        <h3 class="lw-sr">I&rsquo;m a Ravenclaw</h3>
+        <p class="lw-why">Curious, picky and, allegedly, witty.<br>The evidence follows.</p>
+      </div>
+
+      <!-- The hat, talking. Stuck to it by sorting.js, one line at a time. -->
+      <div class="lw-says" aria-hidden="true">
+        <p data-say="hello">Oh good. A designer.</p>
+        <p data-say="gryffindor">Quit engineering to&nbsp;draw. Brave.</p>
+        <p data-say="hufflepuff">Still supports United. Loyal.</p>
+        <p data-say="slytherin">Well, the floor&rsquo;s already&nbsp;green.</p>
+        <p data-say="weigh">Hang on. What do you do after&nbsp;five?</p>
+        <p data-say="eat">Mm. Games. Photos. Memes.</p>
+        <p data-say="settles">Oh, that settles&nbsp;it.</p>
+        <p data-say="poke1">I said what I&nbsp;said.</p>
+        <p data-say="poke2">No re-sorts.</p>
+        <p data-say="poke3">Mind the brim.</p>
+      </div>
+      <button class="lw-hat-btn" type="button" aria-label="Poke the hat"></button>
+
+      <!-- What each stop is evidence of: a knot in the thread, and its name. -->
+      <span class="lw-knot" data-knot="play" aria-hidden="true">curious</span>
+      <span class="lw-knot" data-knot="click" aria-hidden="true">picky</span>
+      <span class="lw-knot" data-knot="meme" aria-hidden="true">witty, allegedly</span>
 
       <div class="lw-copy" data-station="play">
         <h3>I play <span class="lw-emoji" aria-hidden="true">&#127918;</span></h3>
@@ -1906,49 +1951,6 @@
           </ul>
         </div>
       </div>
-
-      <!-- The sorting. The man from the desk at the top of the page, whose
-           chair was empty when the film pulled back out, on a stool with the
-           hat on. Everything drawn is assets/js/sorting.js; every word is here.
-
-           Written as its own ending. What a reader without the scene gets, and
-           what a screen reader gets with it, is "I'm a Ravenclaw" and why. The
-           houses it is not, and what the hat says about each, only mean
-           anything while the hat is there to say them, so they are hidden from
-           assistive tech and shown by the script. -->
-      <div class="lw-copy lw-copy-sort" data-station="sort">
-        <h3><span class="lw-ima">I&rsquo;m a</span>
-          <span class="lw-house">
-            <span class="lw-house-w" data-house="none" aria-hidden="true">&hellip;</span>
-            <span class="lw-house-w" data-house="gryffindor" aria-hidden="true">Gryffindor?</span>
-            <span class="lw-house-w" data-house="hufflepuff" aria-hidden="true">Hufflepuff?</span>
-            <span class="lw-house-w" data-house="slytherin" aria-hidden="true">Slytherin?</span>
-            <span class="lw-house-w" data-house="ravenclaw">Ravenclaw</span>
-          </span></h3>
-        <p class="lw-why">I play because I&rsquo;m curious.<br>I click because I&rsquo;m picky.<br>The memes are wit, allegedly.</p>
-      </div>
-
-      <!-- The hat, talking. Stuck to it by sorting.js, one line at a time. -->
-      <div class="lw-says" aria-hidden="true">
-        <p data-say="hello">Oh good. A designer.</p>
-        <p data-say="gryffindor">Quit engineering to&nbsp;draw. Brave.</p>
-        <p data-say="hufflepuff">Still supports United. Loyal.</p>
-        <p data-say="slytherin">Well, the floor&rsquo;s already&nbsp;green.</p>
-        <p data-say="weigh">Hang on. What&rsquo;s all&nbsp;this?</p>
-        <p data-say="meme">Wit. Mostly&nbsp;memes.</p>
-        <p data-say="click">Sixty photos out of forty&nbsp;thousand. Picky.</p>
-        <p data-say="play">And curious about everything. That settles&nbsp;it.</p>
-        <p data-say="ravenclaw">RAVENCLAW!</p>
-        <p data-say="poke1">I said Ravenclaw.</p>
-        <p data-say="poke2">No re-sorts.</p>
-        <p data-say="poke3">Mind the brim.</p>
-      </div>
-      <button class="lw-hat-btn" type="button" aria-label="Poke the hat"></button>
-
-      <!-- What the thread picks up at each stop: a knot in it, and its name. -->
-      <span class="lw-knot" data-knot="play" aria-hidden="true">curiosity</span>
-      <span class="lw-knot" data-knot="click" aria-hidden="true">a picky eye</span>
-      <span class="lw-knot" data-knot="meme" aria-hidden="true">wit</span>
 
       <!-- The bloom behind the closing card: a warm near-white high on the
            left, a blue-violet low under the column, both painted onto this one
@@ -2060,7 +2062,7 @@
          frame at the moment the camera stops, and it simply arrives. One
          element rather than two: on a phone the stage is display:none, the
          section is height:auto, and this lands under the stack on its own. -->
-    <p class="lw-made">made with <span aria-hidden="true">&#10084;&#65039;</span><span class="lw-sr">love</span> by Shashank &amp; Claude Code<span class="lw-credit">Sorting: <a href="https://sketchfab.com/3d-models/sorting-hat-fan-art-a85bee5713bc4535813ec78bdeb7b3f7" target="_blank" rel="noopener noreferrer">hat</a> by Arham Mustafa Chaudhry, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer license">CC BY-NC</a>, and <a href="https://sketchfab.com/3d-models/casual-man-rigged-304bad7d4e9b4addacb68c83e1a322cb" target="_blank" rel="noopener noreferrer">figure</a> by NABEEL619, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer license">CC BY</a>, both adapted</span></p>
+    <p class="lw-made">made with <span aria-hidden="true">&#10084;&#65039;</span><span class="lw-sr">love</span> by Shashank &amp; Claude Code<span class="lw-credit">Sorting: <a href="https://sketchfab.com/3d-models/sorting-hat-fan-art-a85bee5713bc4535813ec78bdeb7b3f7" target="_blank" rel="noopener noreferrer">hat</a> by Arham Mustafa Chaudhry, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer license">CC BY-NC</a>, and <a href="https://sketchfab.com/3d-models/cool-man-ad14b71697dd4ea7836c1f06c75e5f72" target="_blank" rel="noopener noreferrer">figure</a> by ardhanaputra, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer license">CC BY</a>, both adapted</span></p>
 
     <!-- The section with the stage taken away. Not a summary of it: the same
          words in the same order, one still per stop. Shown under reduced
@@ -2068,6 +2070,11 @@
          world ever proves too much for a low-end device. -->
     <div class="lw-stack">
       <h2 class="lw-stack-title">My life beyond 9 to 5</h2>
+      <div class="lw-stack-item">
+        <h3>I&rsquo;m a Ravenclaw</h3>
+        <p>Curious, picky and, allegedly, witty. The evidence follows.</p>
+        <img class="lw-stack-art" data-src="public/img/sorting-hero.webp" alt="A man in silhouette on a stool, facing us from under the Sorting Hat, with an eagle's wings drawn in blue light and open wide behind him." width="1280" height="800" loading="lazy" decoding="async">
+      </div>
       <div class="lw-stack-item">
         <h3>I play <span class="lw-emoji" aria-hidden="true">&#127918;</span></h3>
         <p>FIFA, mostly. It&rsquo;s the only place United still win.</p>
@@ -2099,12 +2106,6 @@
         <p>The only thing I&rsquo;ve ever shipped<br>with zero feedback rounds.</p>
         <div class="lw-stack-gallery" data-gallery-mirror="memes"></div>
         <img class="lw-stack-art" data-src="public/img/iMeme.webp" alt="" loading="lazy" decoding="async">
-      </div>
-
-      <div class="lw-stack-item">
-        <h3>I&rsquo;m a Ravenclaw</h3>
-        <p>I play because I&rsquo;m curious. I click because I&rsquo;m picky. The memes are wit, allegedly.</p>
-        <img class="lw-stack-art" data-src="public/img/sorting.webp" alt="A man in silhouette on a tall stool, wearing the Sorting Hat, with an eagle drawn in blue light opening its wings behind him." width="1000" height="900" loading="lazy" decoding="async">
       </div>
 
       <!-- Contact, stacked. The stage's last stop with the camera taken

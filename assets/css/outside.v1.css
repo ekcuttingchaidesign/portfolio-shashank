@@ -1,0 +1,1712 @@
+/* ============================================================================
+   Outside Work — "Ledge World".
+
+   A stage pinned to the window, with a camera travelling one fixed isometric
+   axis past four stops. Namespaced `lw-`, and kept out of sections.css for the same reason
+   that file was kept out of the landing page: the two never share a selector,
+   so neither can surprise the other.
+
+   Only `transform` and `opacity` are written per frame. Tier `filter` values
+   are set once from the markup and never touched again — see the two-element
+   split below, which is the whole reason depth and entrance can both use
+   opacity without fighting.
+   ========================================================================== */
+
+.lw {
+  /* Amber marks the personal register and is used exactly twice — the title
+     and the closing line. Declared here rather than in the global token block
+     so it cannot be reached from anywhere else on the page. */
+  --lw-amber: #D08544;
+
+  /* 780vh, and the number is derived rather than chosen. The three-station cut
+     spent about 62vh travelling between stops and 74vh dwelling on one; those
+     two are the section's rhythm, and the fourth stop had to be added AT that
+     rhythm rather than by squeezing four stops into the old 720. 43 approach +
+     56 on the title + four stops at 62+74 + 100vh of hold at the end was 680vh
+     of travel, a 780vh section. The sorting added 62 to reach it and 270 to
+     play it, rounded up to an even 1000vh of travel: 1100vh.
+
+     The camera's key frames are fractions of this, so changing it re-times
+     everything at once. Two things do have to agree with it: KEYS in
+     outside.js, and .lw-zone below, which is a scroll depth written as a
+     percentage of this height. */
+  position: relative;
+  height: 1100vh;
+  background: transparent;
+  /* The film behind is fixed at z-index 0 and the track sits at 1. The world
+     therefore rises OVER the last of the pull-out rather than after it, which
+     is what lets the two overlap at all. */
+  z-index: 1;
+}
+
+.lw-stage {
+  /* Pinned to the WINDOW, not stuck to the section.
+
+     Sticky meant the stage was clipped by the section's own top edge, and that
+     edge is still descending the screen through the whole reveal — measured,
+     it does not reach y=0 until pExit 1.05, a full frame after the film ends.
+     So the world arrived through a horizontal line travelling upward: a sheet
+     sliding in from the bottom, which is the opposite of the desk turning to
+     reveal what was behind it.
+
+     Widening the scroll overlap would also uncover the frame, but it buys that
+     by spending the camera: at 83% the edge clears in time and a fifth of the
+     ledge timeline is gone before the film even stops, so the title stop would
+     be leaving as the desk settles. Pinning costs nothing — through the
+     overlap the section has barely begun to scroll, so a fixed stage and a
+     stuck one differ only in that this one fills the frame.
+
+     Still clipped: the glow is 1924px across and without `overflow` here a
+     390px viewport lays out wider than itself and scrolls sideways. */
+  position: fixed; inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Everything solid clips to the stage box; the light does not. */
+.lw-world {
+  position: absolute; inset: 0;
+  overflow: hidden;
+}
+
+/* The ground the world sits on. Not black: the film's last frame is, and the
+   spec's exit calls for #04060C, so the stage arrives already on the colour it
+   will end on and only the light changes across the traversal. */
+.lw-ground {
+  position: absolute; inset: 0;
+  background: #04060C;
+}
+
+/* --- THE GLOW --------------------------------------------------------------
+   The Figma is a 1002x531 ellipse, #FF8C6C at 40%, under a 1000px layer blur.
+   Written as a radial gradient, which is a reading of that spec rather than an
+   approximation of it, and follows the rule the mascot's bloom already set:
+   a blur is only worth its own layer when what is underneath has structure to
+   lose. A flat ellipse has none, and a 1000px filter would hand the compositor
+   paint bounds running some 2000px past the element on every side.
+
+   Tightened by hand to sigma 200 from the 500 below — Figma blur 400, down
+   from the frame's 1000 across five passes — with the peak
+   HELD at 10.64% rather than recomputed — see the same note on .lw-bloom for
+   why a tighter blur is not allowed to re-brighten this.
+
+   Derived, not eyeballed, and re-derived once against the design. Figma's
+   layer-blur value is twice the Gaussian sigma, so 1000 is sigma 500 — NOT the
+   ~896 a first pass took from the 600px bloom already measured in
+   docs/pending-art.md. That second-hand calibration put the peak at 3.3% and
+   the glow was all but invisible; the title frame reads about rgb(27,16,12) at
+   its warmest, which is the 10.6% below.
+
+   Convolving the ellipse with that Gaussian adds variances, giving sigma_x 559
+   / sigma_y 517 — the source ellipse's 1.89 aspect survives only as an 8%
+   stretch — and a centre of
+
+       0.40 * (pi * 501 * 265.5) / (2 * pi * 500^2) = 10.6% alpha
+
+   The stops below are exp(-4.5 f^2) down a 3-sigma extent. Still a wide, soft
+   wash; just not an invisible one.
+
+   The colour travels #FF8C6C -> #FFFFFF across the traversal; JS writes the
+   channels into --lw-glow-rgb and the stops only carry alpha.
+
+   --lw-glow-k scales every stop at once, and exists because this is ONE
+   element serving four frames. It is why the closing frame can be brighter
+   than the rest WITHOUT the stops below moving: editing those to lift Contact
+   would take the same lift to the title card and all three stations, which is
+   not what was asked for. So JS lerps k instead — `1 + .598 * ef` in
+   outside.js, on the same proximity factor the blue bloom fades on. k is
+   exactly 1 everywhere else, so the title card and the three stations render
+   at the stops as written and are untouched by any of this.
+
+   It has been both directions. It dimmed Contact to 0.611 for as long as this
+   wash was reading too hot there; it now lifts it to 1.598, which puts the peak
+   at 0.1064 x 1.598 = 0.1700 and composites to #2F3035 over the #04060C ground
+   against the #14161C it used to reach. If Contact wants to move again this is
+   the one number; if the WHOLE traversal wants to move, the stops below are. */
+.lw-glow {
+  position: absolute;
+  /* Upper left through the title card and the three stations — warm at the
+     start, white by the time the stations arrive.
+
+     The CLOSING frame moves it: there the same ellipse sits at (263, -148) with
+     a 1002x487 box, so centred (764, 95.5) rather than (326, 259) — high and
+     toward the middle, which is what keeps "Let's build something good"
+     sitting in the dark instead of in the middle of the wash. outside.js lerps
+     these two properties across the approach to Contact — see the note there.
+     The default is the value for everywhere else, so with no script the section
+     looks exactly as it did.
+
+     Worth writing down, because "the ellipse is 1002x487" and "the wash is
+     1924x1440" are easy to conflate and the crop is different for each. Of the
+     ELLIPSE, 148 of its 487 sit above the frame's top edge — 30% cropped, 70%
+     inside — and nothing is cropped horizontally (263..1265 of 1920). Of the
+     rendered WASH, which is the ellipse convolved out to sigma_x 321 /
+     sigma_y 234, the 3-sigma extent runs y -607..798, so 43% of the box is
+     above the frame; measured as light rather than as box, 34% of the Gaussian
+     falls off the top and is never seen. */
+  left: var(--lw-glow-x, 17%); top: var(--lw-glow-y, 24%);
+  /* 2 x the 3-sigma extent, at sigma 200 — convolved sigma_x 321 / sigma_y 240.
+
+     Worth knowing at this width: the source ellipse's own 250.5/132.75 is no
+     longer small against the blur, so the blob is drifting back toward the
+     1.89 aspect of the ellipse it came from rather than the near-circle a wide
+     blur made of it. That is correct — it is what the convolution says — but it
+     means further tightening changes the SHAPE of this wash, not just its
+     size. */
+  width: 1924px; height: 1440px;
+  margin-left: -962px; margin-top: -720px;
+  pointer-events: none;
+  background: radial-gradient(closest-side ellipse,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.1064 * var(--lw-glow-k, 1))) 0%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.1017 * var(--lw-glow-k, 1))) 10%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0889 * var(--lw-glow-k, 1))) 20%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0710 * var(--lw-glow-k, 1))) 30%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0518 * var(--lw-glow-k, 1))) 40%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0345 * var(--lw-glow-k, 1))) 50%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0211 * var(--lw-glow-k, 1))) 60%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0117 * var(--lw-glow-k, 1))) 70%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0060 * var(--lw-glow-k, 1))) 80%,
+    rgba(var(--lw-glow-rgb, 255,140,108), calc(.0028 * var(--lw-glow-k, 1))) 90%,
+    rgba(var(--lw-glow-rgb, 255,140,108), 0)     100%);
+}
+
+/* --- NODES -----------------------------------------------------------------
+   Two nested elements, each owning exactly one thing. The outer carries
+   position and the entrance; the inner carries the depth tier and is written
+   once at build time. Collapse them and a block flickers as it enters, because
+   depth and entrance would be writing the same property on the same frame. */
+.lw-node {
+  position: absolute; left: 0; top: 0;
+  will-change: transform;              /* here only — not on the stage, not on the tone */
+  transform-origin: 50% 100%;
+}
+.lw-node > .lw-tone { display: block; }
+.lw-node svg { display: block; overflow: visible; }
+
+/* A ladder, with only the block a mascot stands on at full strength. Anything
+   the eye could mistake for the subject is stepped back: near behind it, mid
+   behind that, bg further still. Opacity carries most of it and brightness
+   only trims — the reverse of how this file started. The spec pushes
+   brightness so overlapping blocks stay opaque, and that is still true, so the
+   field is composed to keep overlaps rare rather than to hide them. */
+.lw-tone[data-tier="bg"]    { filter: brightness(.70) saturate(.55); opacity: .15; }
+.lw-tone[data-tier="mid"]   { filter: brightness(.85) saturate(.85); opacity: .36; }
+.lw-tone[data-tier="near"]  { filter: brightness(.95) saturate(.95); opacity: .68; }
+.lw-tone[data-tier="stage"] { filter: none; opacity: 1; }
+.lw-tone[data-tier="fg"]    { filter: brightness(.22) saturate(.6);  opacity: 1; }
+
+/* Culled nodes skip paint entirely. Cheaper than opacity:0 once there are a
+   hundred inline SVGs on the stage, and the spec's real risk is paint. */
+.lw-node[data-culled] { visibility: hidden; }
+
+/* --- MASCOT ----------------------------------------------------------------
+   Feet on the block's front ridge, never its centre. The figure's own anchor
+   is (0.5, 0.96) — the soles, not the middle — so the transform can put a
+   point on the artwork onto a point in the world. */
+.lw-mascot img,
+.lw-mascot svg { display: block; width: 100%; height: auto; }
+
+/* The contact shadow is drawn here, not baked into the render: the block
+   palette will move at least once more and a baked shadow would fight it. A
+   rhombus on the ground plane, matching the top face's angle. */
+.lw-shadow {
+  position: absolute; left: 0; top: 0;
+  background: #000; opacity: .30;
+  filter: blur(8px);
+  transform-origin: 50% 50%;
+}
+
+/* --- COPY ------------------------------------------------------------------
+   Left column, stage tier, but at 0.30x parallax — the travel axis carries
+   things down and to the left, so anything on the left leaves frame first. At
+   full rate the headline would exit while the reader is still on the second
+   line of subtext. */
+.lw-copy {
+  position: absolute;
+  /* 165 of 1920 in the design. */
+  left: clamp(1.25rem, 8.6vw, 8.6vw);
+  /* Anchored by its TOP, not centred. The three blocks are 215, 310 and 370
+     tall — centring them put the short one 40px below where the design has it
+     and the tall one 40px above. Every frame starts its headline at the same
+     height and lets the block run down from there.
+
+     28%, not 38%: the frames put the headline's cap line at ~305 of 1080, and
+     the whole column — headline, subtext, shelf or reel — hangs off this one
+     number, so raising it lifts all three stations together. */
+  top: 28%;
+  /* Wide enough never to be what breaks the line — the paragraph's own em
+     measure does that — and no wider, because the box is what the ambient
+     field is kept clear of. At 720 it reached 370px past the longest line and
+     the composition was being held away from space nothing occupies.
+     `ch` here would resolve against the container's inherited 16px and
+     throttle an 88px headline to about 190px of room. */
+  width: min(34vw, 520px);
+  color: var(--sx-ink, #F4F1EC);
+  z-index: 3;
+}
+.lw-copy h3,
+.lw-stack h3 {
+  margin: 0 0 1.4rem;
+  font-family: var(--sx-sans);
+  /* Bold, not the display Light the rest of the page opens with. These three
+     headlines are labels on a scene rather than a title over a page, and the
+     design sets them heavy. */
+  /* Black, the heaviest cut Satoshi ships and the one the frames set these in.
+     Bold read a step light beside the blocks. */
+  font-weight: 900;
+  /* 56px on the 1920 frame, and capped there: the world scales with the
+     viewport but the type does not grow past the size the design sets. The vw
+     term is what carries it DOWN on narrow windows — 2.917vw is 56/1920. */
+  font-size: clamp(2rem, 2.917vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: #FFFFFF;
+}
+.lw-copy p,
+.lw-stack p {
+  margin: 0;
+  font-family: var(--sx-sans);
+  /* 20px on the 1920 frame, capped there, scaling down the same way the
+     headline does — 1.042vw is 20/1920. */
+  font-weight: 400;
+  font-size: clamp(.9375rem, 1.042vw, 1.25rem);
+  /* 32px between lines in the frames. 1.85 was set when this ran at 30px and
+     is visibly loose at 20. */
+  line-height: 1.6;
+  color: #CDCDCD;
+  /* No measure. Each line ends where the design ends it, with a <br>, because
+     these are three separate sentences on I click and a deliberate two-line
+     break on the others — a width would put the fold somewhere else at every
+     window size. The container is the only limit, and it is wider than the
+     longest line. */
+  max-width: none;
+}
+.lw-stack p { margin-bottom: 1.5rem; max-width: 34em; }
+
+/* The .lw-cta pill — "View Gallery" and "View Memes" — is gone, and its rules
+   with it. The reels replaced both, and a stylesheet that still dresses a
+   component nothing renders is a trap for whoever reads it next: it looks like
+   a thing the page has. Recover it from git if the pattern is ever wanted
+   again. .lw-arrow went the same way; it had no other user. */
+
+/* --- THE EMOJI -------------------------------------------------------------
+   One per station headline, as the frames draw them.
+
+   Its own font stack rather than the inherited one: Satoshi has no emoji
+   coverage, so the glyph falls through to whatever the platform picks anyway —
+   naming the three colour-emoji faces just makes that fall-through the same
+   deliberate one everywhere instead of the first thing that happens to match.
+
+   Set at .78em because the emoji fonts draw a glyph on a full em square while
+   "I play" only fills its cap height, so a 1em emoji stands visibly taller than
+   the letters beside it. .78 lands it on the cap line, which is where the frame
+   has it. Tracking is zeroed — the headline's -.02em is set for letterforms,
+   and pulling a pictograph that tight nudges it into the word.
+
+   aria-hidden on the span, so the heading is announced as "I play" and not "I
+   play video game". The emoji is decoration on a label that already reads. */
+.lw-copy h3 .lw-emoji,
+.lw-stack h3 .lw-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: .78em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* --- TITLE CARD ------------------------------------------------------------
+   The one place on the site that is allowed a serif. A different voice for the
+   personal register, used once — it stops being a choice the moment it appears
+   anywhere else, so the face is declared HERE and nowhere in the token block.
+   Amber brackets the section: this title and the closing line, twice, never in
+   between. */
+.lw-title {
+  position: absolute;
+  /* Left aligned at 250 of 1920, not centred — the earlier build had it in the
+     middle of the frame, which is a different composition. */
+  /* Top-anchored like the station copy, and for the same reason. Lowered from
+     36% so the two lines read as centred in the frame rather than high in it. */
+  left: 13vw; top: 42%;
+  width: min(56vw, 900px);
+  text-align: left;
+  z-index: 3;
+}
+.lw-title h2 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Each word is its own token so they can arrive on a stagger. inline-block
+   because a transform does nothing to an inline box; the origin is the left
+   edge so the small rotation swings in from that side rather than pivoting
+   about the word's middle. Italic overhangs its box, so a little padding keeps
+   the blur from being clipped on the way in. */
+.lw-title .lw-w,
+.lw-title .lw-num,
+.lw-title .lw-to {
+  display: inline-block;
+  transform-origin: 0% 60%;
+  padding: 0 .04em;
+  margin: 0 -.04em;
+  will-change: transform, opacity, filter;
+}
+
+/* The one serif on the site, and the italic is the real one — ital@1 is now
+   requested on the font link. Left to synthesise it, the browser shears the
+   roman, which is a slanted serif rather than this face's own cursive a, y
+   and f. */
+.lw-serif {
+  display: block;
+  font-style: italic;
+  /* 80px on the 1920 frame. */
+  font-size: clamp(2rem, 4.17vw, 5rem);
+  line-height: 1.08;
+  /* A warm gradient rather than the flat amber the spec reserved — the design
+     runs it from a saturated peach into an almost-white at the end of the
+     line. Painted through the text, so the fallback below matters: a browser
+     without background-clip gets the amber, not an invisible headline. */
+  color: var(--lw-amber, #D08544);
+}
+
+/* The gradient lives on each WORD, not on the line.
+
+   It has to: the words are inline-block so they can be transformed, and
+   `background-clip: text` on the parent does not reach an inline-block child's
+   glyphs — the line inherited a transparent fill with nothing painting through
+   it and disappeared entirely. Each word therefore carries the gradient
+   itself, and JS sizes it to the line's width and offsets it by the word's own
+   position, so three separate paints still read as one continuous sweep. */
+.lw-serif .lw-w {
+  background-image: linear-gradient(96deg, #E2865A 0%, #F0A47C 42%, #F8DDCB 100%);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .lw-serif .lw-w { background-image: none; -webkit-text-fill-color: currentColor; }
+}
+
+/* NOT the serif — Satoshi Black at 160px on the 1920 frame. The two halves of
+   this title are deliberately two different voices, and only the top one is
+   the serif. That also retires a synthetic bold: Instrument Serif ships one
+   weight, so the heavy numerals had been the browser thickening a roman.
+   Satoshi Black is a real cut, and its italic is too, which is what "to" is
+   set in. */
+.lw-title .lw-title-tail {
+  display: block;
+  /* The two lines are two voices; set touching they read as one stacked
+     lockup. In em of the 160px face, so the gap scales with it. */
+  margin-top: .13em;
+  font-family: var(--sx-sans);
+  font-weight: 900;
+  font-size: clamp(3rem, 8.33vw, 10rem);
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  color: var(--sx-ink, #F4F1EC);
+}
+.lw-title .lw-num { font-style: normal; }
+.lw-title .lw-to  { font-style: italic; font-size: .5em; padding: 0 .1em; }
+
+/* --- THE CLOSING STOP ------------------------------------------------------
+   Contact, and it is a station now rather than a card underneath the section.
+   The centred plaque that used to close the world is gone, and the .lw-exit,
+   .lw-plaque and .lw-rare rules that dressed it went with it. Its "Rare. 0.2%
+   of visitors" survives as the figure's speech bubble, which is the same joke
+   told by somebody rather than engraved on the page.
+
+   It reuses .lw-copy for everything the three stations already settled — the
+   left column, the 0.30x drift, the proximity fade, the z-index over the world
+   — and states only what differs. What differs: the column is wider (the frame
+   runs its rule to 880 of 1920, past the 520 the paragraphs upstairs want), it
+   starts higher, and it carries a whole card rather than a headline and two
+   lines. */
+.lw-copy-end {
+  /* 238 of 1920, not the stations' 165: the frame indents this column, and it
+     is the one stop with nothing on its left to stay clear of. */
+  left: clamp(1.25rem, 12.4vw, 12.4vw);
+  /* 258 of 1080. Higher than the stations' 28% because the card is taller —
+     six elements against three — and the frame keeps its foot off the floor. */
+  top: 23.9%;
+  /* 642 of 1920, which is where the rule ends. The ledge's near vertex is at
+     1578, so a third of the frame separates the two. */
+  width: min(40vw, 642px);
+}
+
+/* Instrument Serif italic, and this is its SECOND and final appearance: the
+   title card opens the section in it, this closes it, and it appears nowhere
+   else on the site. The key orange brackets the same way. */
+/* Every rule below is scoped to its column, and that is not decoration.
+   `.lw-copy p, .lw-stack p` — the station subtext, three sections up — is
+   (0,1,1) and beats a bare (0,1,0) class no matter how far down the file it
+   sits. Unscoped, .lw-sign rendered as 20px Satoshi instead of 28px Instrument
+   Serif and both paragraphs here lost their margins to that rule's `margin:
+   0`. Two classes is (0,2,0) and settles it on specificity rather than on
+   source order, which is the thing that would quietly break the next time
+   these blocks are reordered. */
+.lw-copy-end .lw-sign,
+.lw-stack-end .lw-sign {
+  margin: 0 0 2rem;
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.3rem, 1.667vw, 2rem);        /* 32 on the 1920 frame */
+  line-height: 1;
+  letter-spacing: 0;
+  /* #FF7D24, and NOT --sx-key. The key orange is #E0542A and this is a full
+     step warmer and brighter; reaching for the token because the two are
+     nearly the same would quietly repaint whichever one moved first. The
+     frame asks for this one, so this one is written down. */
+  color: #FF7D24;
+}
+
+.lw-copy-end h2 {
+  margin: 0 0 1.1rem;
+  font-family: var(--sx-sans);
+  /* Bold, not the Black the station headlines take. Those are labels shouted
+     across a scene; this is a sentence, and at 68px Black is a wall. */
+  font-weight: 700;
+  font-size: clamp(2rem, 3.333vw, 4rem);          /* 64 on the 1920 frame */
+  /* 1.25, measured off the frame rather than kept from the 68px cut: the two
+     cap lines are 80px apart there, which is 1.25 of 64 and not the 1.2 that
+     came with the old size. */
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  color: #FFFFFF;
+}
+
+.lw-copy-end .lw-end-lede,
+.lw-stack-end .lw-end-lede {
+  margin: 0 0 3rem;
+  font-family: var(--sx-sans);
+  font-weight: 400;
+  font-size: clamp(1rem, 1.25vw, 1.5rem);         /* 24 — a step up on the
+                                                     stations' 20 */
+  line-height: 1.6;
+  color: #CDCDCD;
+}
+
+/* A real <hr>, not a border on the paragraph above it. What the frame draws is
+   a thematic break — the card turning over from who I am to how to reach me —
+   and that is the element for it. */
+/* White at the column's left edge, gone by its right. A border cannot do that
+   — border-color takes a colour, not an image — so the rule is a 1px box with
+   a gradient background and no border at all. Which is also what it means: the
+   card does not divide into two halves, it fades out of the half above. */
+.lw-copy-end .lw-end-rule {
+  margin: 0 0 3.2rem;
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0) 100%);
+}
+
+.lw-copy-end .lw-end-mail,
+.lw-stack-end .lw-end-mail {
+  display: inline-block;
+  margin: 0 0 2.6rem;
+  font-family: var(--sx-sans);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 1.875vw, 2.25rem);     /* 36 on the 1920 frame */
+  line-height: 1.2;
+  /* Painted #FFF5C1 -> #FFFFFF through the glyphs, the way the title card's
+     serif is painted. The fallback colour matters and is not decoration: a
+     browser without background-clip:text gets the cream, not an invisible
+     address. */
+  color: #FFF5C1;
+  background-image: linear-gradient(90deg, #FFF5C1 0%, #FFFFFF 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  /* THE reason there were two lines under this address, and it is not obvious:
+     background-clip:text clips the background to the text AND to its
+     decorations, so the <a>'s default underline was being painted with the
+     same cream gradient as the glyphs — a second rule nobody wrote, sitting
+     just above the one below. Turning the decoration off is the fix; setting
+     text-decoration-color would not be, because the clip repaints it. */
+  text-decoration: none;
+  position: relative;
+  /* Hover moves BRIGHTNESS, not opacity, and that is not a style preference:
+     the closing card is revealed by writing opacity on this element every
+     frame of the scrub, and a CSS transition on the same property would sit
+     between the scrub and the screen, easing toward each frame value and
+     arriving late for all of them. Whatever the scrub drives, hover must not
+     touch. brightness reaches the gradient in the glyphs and the orange rule
+     underneath in one go, which opacity never did anyway. */
+  transition: filter .25s var(--sx-ease, ease);
+}
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .lw-copy-end .lw-end-mail,
+  .lw-stack-end .lw-end-mail { color: transparent; }
+}
+/* The underline is drawn rather than set, and it is a flat orange rather than
+   the address's own cream gradient — the one place in this card where the line
+   is not the same colour as the thing it belongs to. It is the only mark that
+   says "this is a link" now that the decoration is off. */
+.lw-copy-end .lw-end-mail::after,
+.lw-stack-end .lw-end-mail::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -.16em;
+  height: 1px;
+  background: #FB6C0B;
+}
+.lw-copy-end .lw-end-mail:hover,
+.lw-stack-end .lw-end-mail:hover { filter: brightness(1.18); }
+.lw-end-mail:focus-visible { outline: 2px solid var(--sx-key, #E0542A); outline-offset: 4px; }
+
+.lw-copy-end .lw-end-social,
+.lw-stack-end .lw-end-social {
+  display: flex;
+  flex-wrap: wrap;
+  /* Five links in one row of a 40vw column: at 2.4rem the fifth wrapped
+     alone onto a second line. */
+  gap: 1.1rem clamp(1rem, 1.5vw, 2.4rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* On the stage the five stay on one row at every width: between a phone and
+   the centred desktop the column is 40vw and the row may run past its right
+   edge, where there is nothing but background. */
+.lw-copy-end .lw-end-social { flex-wrap: nowrap; white-space: nowrap; }
+.lw-copy-end .lw-end-social a,
+.lw-stack-end .lw-end-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-family: var(--sx-sans);
+  font-size: clamp(.8rem, .885vw, 1.0625rem);     /* 17 on the frame */
+  color: var(--sx-ink-2, rgba(244,241,236,.72));
+  text-decoration: none;
+  transition: color .25s var(--sx-ease, ease);
+}
+.lw-end-social a:hover { color: var(--sx-ink, #F4F1EC); }
+.lw-end-social a:focus-visible { outline: 2px solid var(--sx-key, #E0542A); outline-offset: 4px; }
+.lw-copy-end .lw-end-social img,
+.lw-stack-end .lw-end-social img {
+  width: 24px; height: 24px;
+  opacity: .72;
+  transition: opacity .25s var(--sx-ease, ease);
+}
+.lw-end-social a:hover img { opacity: 1; }
+
+/* --- THE BUBBLE ------------------------------------------------------------
+   outside.js moves this INTO the figure's node once the stage is live, so
+   everything below is positioned against the mascot's own box — which is why
+   there is not one viewport unit in it. The figure drifts on the travel axis,
+   floats on its own phase and fades on its own entrance; the bubble inherits
+   all three by being inside it, instead of reproducing all three and
+   disagreeing at the third decimal. On a tail pointing at a head, the third
+   decimal is the only place a disagreement shows.
+
+   Until it is moved — no scripting, or a phone — it is the last paragraph in
+   the contact column and reads as one, which is why the un-ridden rule is a
+   plain static block. */
+/* Two selectors, one block, and the pair is the point: this element is styled
+   in BOTH of the places it can live. `.lw-copy-end .lw-bubble` is the (0,2,0)
+   it needs to beat `.lw-copy p` while it is still in the column; the bare
+   `.lw-bubble` is what survives being moved onto the figure, where the column
+   is no longer an ancestor and the scoped selector stops matching. Dropping
+   the bare one — which is what scoping every rule in this section to its
+   column did at first — left the ridden bubble inheriting 16px from nothing in
+   particular. */
+.lw-bubble,
+.lw-copy-end .lw-bubble {
+  margin: 2.6rem 0 0;
+  font-family: var(--sx-sans);
+  font-size: clamp(.9375rem, 1.042vw, 1.25rem);
+  line-height: 1.4;
+  color: var(--sx-ink-2, rgba(244,241,236,.72));
+}
+/* Every number below is the frame's, converted from its absolute page
+   coordinates into offsets from the figure's own box — which is the only frame
+   of reference that survives the world scaling.
+
+     frame                          here
+     left 1477, width 368.59        width 368.59px, right edge at 1845.59
+     pill top 276.13, height 100.73 pill bottom at 376.86
+     figure box right 1856.35       so `right: 10.8px`
+     figure box top 413.15          so `bottom: calc(100% + 36.3px)`
+     text at 1514.77 / 295.59       padding 19.4px 37.8px
+     tail centre 1763.17            82.4px in from the bubble's right edge
+
+   ...and then the whole pill is drawn at 0.8 of those, because the frame's
+   size reads as shouting on screen. It is a UNIFORM scale, which is the only
+   kind that is safe here: type, box and padding all take the same 0.8, so the
+   ratio of content width to font size is unchanged (12.700 -> 12.675) and the
+   line still breaks in exactly the same place. Scaling the type alone would
+   have re-wrapped it and left a pill sized for a shape that no longer exists.
+
+   Two numbers are NOT the frame's 0.8 and cannot be, because they are measured
+   from the figure rather than from the pill — shrink the pill while holding
+   them and the tail slides off the head it is pointing at:
+
+     `right` 10.8 -> 27.3    keeps the tail's CENTRE 93.3px in from the figure's
+                             right edge, where the frame puts it. The tail is
+                             positioned off the pill's right edge, and at 0.8
+                             that inset shrinks 82.5 -> 66, so the pill sits
+                             16.5px further in to leave the point where it was.
+     `bottom` 36.3 -> 32.4   keeps the tail's TIP 16.7px above the figure's top.
+                             A smaller tail hangs less far below the pill
+                             (19.6px -> 15.7px), so the pill drops by the
+                             difference to leave the point where it was.
+
+   The 1.14px border stays 1.14px. It is a hairline, not part of the type
+   scale, and at 0.8 it would land on 0.91 — a sub-pixel border renders as a
+   lighter grey line rather than a thinner one.
+
+   The fill is two Figma layers composited: #2D2D2D under rgba(89,89,89,.3),
+   which resolves to #3A3A3A. The overlay covers the pill and not the tail, so
+   the tail keeps the darker #2D2D2D — a difference of thirteen values that is
+   invisible until the two are side by side, which on a tail joining a panel is
+   exactly where they are. */
+.lw-bubble[data-lw-ridden] {
+  position: absolute;
+  right: 27.3px;
+  bottom: calc(100% + 32.4px);
+  margin: 0;
+  /* border-box, as the frame's own spec says: 368.59 x 100.73 is the OUTSIDE
+     of the 1.14px border, and content-box put it 2.3px taller than the
+     drawing. */
+  box-sizing: border-box;
+  width: 294.87px;
+  height: 80.58px;
+  padding: 15.52px 30.24px;
+  background: #3A3A3A;                 /* #2D2D2D under rgba(89,89,89,.3) */
+  border: 1.14px solid #747474;
+  /* A pill, not a rounded box: the frame's 572px radius is far past half the
+     height, which is the same thing said in Figma's units. */
+  border-radius: 999px;
+  font-size: 18.31px;
+  line-height: 24.8px;
+  color: #C7C7C7;
+  text-align: left;
+  box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, .45);
+}
+/* The tail. A square rotated 45deg, so its bottom vertex points straight down
+   at the head, with the border on the two sides that end up facing out — the
+   other two are behind the pill and would draw a line across the join.
+   -1px of overlap hides the pill's own border where the tail meets it. */
+.lw-bubble[data-lw-ridden]::after {
+  content: "";
+  position: absolute;
+  right: 55.2px;
+  bottom: -11.2px;
+  width: 21.6px; height: 21.6px;
+  /* The SAME fill as the pill. Figma layers a rgba(89,89,89,.3) rectangle over
+     the pill and not over the tail, so the two are #3A3A3A and #2D2D2D there —
+     and on screen that reads as a pointer borrowed from another bubble. It is
+     one shape to anyone looking at it, so it is one colour here. */
+  background: #3A3A3A;
+  border-right: 1.14px solid #747474;
+  border-bottom: 1.14px solid #747474;
+  border-bottom-right-radius: 4px;
+  transform: rotate(45deg);
+}
+
+/* --- THE BLOOM ------------------------------------------------------------
+   ONE ellipse, and the history is worth keeping because the mistake is an easy
+   one to repeat.
+
+   The closing frame carries two blooms: a warm near-white high on the left, and
+   a blue-violet low under the column. The first of those is not a new thing —
+   it is .lw-glow, forty lines up, which is already a 1002-wide ellipse under a
+   1000px blur whose colour travels to white by the end of the traversal. The
+   frame does not add a second white ellipse; it MOVES that one. Building it as
+   an addition put two copies of the same wash over the same headline and lit
+   the hero text to about rgb(52,52,52) against the frame's ~rgb(17,17,17).
+
+   So the white one lives on .lw-glow and its position is driven, and what is
+   left here is the blue, which genuinely has no other source: it is the only
+   cool light anywhere in the section, and it sits UNDER the column rather than
+   over it.
+
+   The alpha is derived rather than taken from the layer. Blurring conserves
+   ink — it spreads a shape, it does not dim it — so the 60% the Figma layer
+   carries is not what reaches the screen:
+
+     Figma's layer blur is twice the Gaussian sigma, so 800 is sigma 400.
+     A uniform ellipse of semi-axes a,b has variance a^2/4 and b^2/4, and
+     convolution adds variances, so the blob is near enough circular that the
+     source ellipse's shape barely survives — which is why this is not drawn as
+     an ellipse.
+     Peak = area / (2*pi*sx*sy) * 0.6 = 0.105, not 0.6 — and then a fifth off
+     that, .1049 -> .0550, which was a note on the render rather than anything
+     in the frame. Current blur here, in Figma's units, is 300.
+
+     The stops now carry .0880, that .0550 x 1.6. Held deliberately BELOW the
+     0.105 the convolution says, and a long way below it: four tightenings
+     concentrated the same ink into a quarter of the area without ever letting
+     the peak rise, so the physically honest figure at this sigma is 0.35 and
+     would blow the frame out completely. 1.6x is a step toward it, not an
+     arrival at it — this wash has been too hot twice before and the file says
+     so in three places.
+
+   Tightened by hand from there across four passes: sigma 400 -> 150, so Figma
+   blur 800 -> 300, which pulls the extent in from 1306px to 684 — the radii
+   below are that 3-sigma extent as a fraction of the frame's 1920px width.
+   The PEAK IS HELD at .1049 rather than being
+   recomputed. Physics says a tighter blur concentrates the same ink and should
+   raise the peak about 25%, and that is the honest number — but the note asked
+   for tighter, not brighter, and this wash had already been too hot twice.
+   Tightening it and letting it re-brighten would have undone the fix that came
+   before it. If a brighter centre IS wanted, the peak is one number.
+
+   Stops run exp(-(3t)^2/2) of the peak out to three sigma. Reaching zero at
+   the ellipse's own edge instead — which is what a plain closest-side gradient
+   does — is what put a visible rim on the first cut of this.
+
+   Painted as a background on a frame-sized box rather than sized to its own
+   extent: at three sigma the blob is 2600px across, and a div that size is a
+   ~27MB compositor texture for something that is only ever paint. */
+.lw-bloom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  /* 686 x 364, #4E51FF, and it now sits where Figma puts it: the box at
+     (37, 685) is centre (380, 867), which is 80.28% of 1080 — the value below.
+
+     It was drawn 298px lower than that, at 107.87%, and the reason was sound
+     when it was chosen. The blob was a Gaussian of sigma 364 on the vertical
+     then, so it was still readable a thousand pixels above its own centre; on
+     the frame's centre it read as starting far higher than the frame draws it
+     and washed the headline, and moving it down left the tail in the upper half
+     rather than the shoulder.
+
+     That reason is gone. Four tightening passes took the vertical sigma
+     364 -> 282 -> 220 -> 175 while the offset held still, so the reach above
+     the frame's bottom edge went 1007 -> 761 -> 575 -> 440px and the thing the
+     offset was holding back had shrunk to less than half its size. What was
+     left was a wash almost entirely below the frame: measured off the render,
+     its brightest visible pixel was #060816, two values off the #04060C ground,
+     and it was gone by y = 850.
+
+     So the offset is retired rather than re-tuned, which is the honest end of
+     that sequence — a 298px correction for a blur that no longer exists. Back
+     on the frame's own 867, the body of the blob (within one sigma) runs
+     y 692..1042 and the 3-sigma reach tops out at 341, where the alpha is about
+     1% of peak — far too faint to wash the headline the old offset was
+     protecting. If it ever needs holding back again, this percentage is the
+     number, and it should move with the sigma this time.
+
+     Radii in vw for both axes so the blob keeps its shape instead of
+     stretching with the window. */
+  background-image:
+    radial-gradient(35.60vw 27.41vw at 19.79% 80.28%,
+      rgba(78,81,255,.0880) 0%,
+      rgba(78,81,255,.0842) 10%,
+      rgba(78,81,255,.0734) 20%,
+      rgba(78,81,255,.0587) 30%,
+      rgba(78,81,255,.0429) 40%,
+      rgba(78,81,255,.0286) 50%,
+      rgba(78,81,255,.0174) 60%,
+      rgba(78,81,255,.0098) 70%,
+      rgba(78,81,255,.0050) 80%,
+      rgba(78,81,255,.0022) 90%,
+      rgba(78,81,255,0)     100%);
+}
+
+/* --- THE LAST LINE ---------------------------------------------------------
+   FIXED, and it has to be. Absolute against the section was the obvious build
+   and it is wrong: the camera parks at Contact for the last 100vh, and an
+   absolutely-positioned line inside a 1100vh section keeps travelling for all
+   of it — measured, it sat 532px under the fold through the whole hold and
+   only arrived on the last pixel of scroll. Everything else in the frame has
+   stopped by then. The one thing still moving is the one thing that reads as
+   broken.
+
+   Fixed rather than moved into the stage, because the stage is display:none on
+   a phone and this line belongs to the page rather than to the world. Here it
+   stays one element: fixed and JS-faded on the desktop stage, static at the
+   foot of the stack on a phone (see the breakpoint at the end of this file).
+
+   Its opacity is written by outside.js off the same proximity band the contact
+   copy uses, so it arrives with the card rather than being visible over the
+   whole traversal. */
+.lw-made {
+  position: fixed;
+  left: 0; right: 0; bottom: 4.5vh;         /* baseline at 1029 of 1080 */
+  opacity: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--sx-sans);
+  font-size: clamp(.75rem, .729vw, .875rem);      /* 14 on the frame */
+  color: var(--sx-ink-3, rgba(244,241,236,.54));
+  z-index: 3;
+}
+/* Set by outside.js whenever the camera is anywhere but the closing stop.
+   !important because the reveal writes opacity inline. */
+.lw[data-lw-away] .lw-made { opacity: 0 !important; transition: opacity .25s ease; }
+.lw-made span[aria-hidden] {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+/* The heart is decoration on a sentence that still has to read without it. */
+.lw-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The nav's fourth zone. Zero-height and invisible; it exists because the spy
+   in sections.js measures a zone by its own rect.top, and Contact's card is
+   inside a position:fixed stage that has no descending top of its own. */
+.lw-zone {
+  position: absolute;
+  /* 84.8%, and the markup at #sx-contact derives it: it is the scroll depth at
+     which the closing card starts playing (END_PLAY_AT, 0.883 of the section's
+     travel), so the pill lights on the same beat the card arrives on. Re-derive
+     it there if either number moves. */
+  left: 0; top: 84.8%;
+  width: 1px; height: 1px;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   THE CLOSING CARD, CENTRED
+   --------------------------------------------------------------------------
+   An alternative to the indented column above, off the frame that is literally
+   named "Contact us_ Centrally". Everything in that frame sits on x = 960 of
+   1920: the rule spans 631..1289 (centre 960), the lede 778..1143 (960), the
+   credit line 811..1109 (960). The title and the marks land within 10px either
+   side, which is slop on auto-width text boxes rather than a second alignment.
+
+   WHY IT IS BEHIND A MIN-WIDTH, which is the whole of the engineering here.
+   The frame is a 1920 composition and two things break it as the window
+   narrows, both measured rather than guessed:
+
+     1. The speech bubble. It rides the mascot, which rides a ledge welded to
+        the right edge, so its left edge sits at 70-80vw whatever the window
+        does. The centred block's right edge is fixed at 50 + 34.27/2 = 67.1vw.
+        Those two close on each other: 242px of air at 1920, 148 at 1600, 57 at
+        1280, 35 at 1200, and by 1100 they touch.
+
+     2. The type stops shrinking before the column does. Every size in the card
+        is a clamp with a rem floor — the address bottoms out at 1.4rem around
+        1195px wide — while the column is pure vw and keeps narrowing. Below
+        about 1000px the address is wider than the box that holds it and the
+        block overflows its own centre line: measured, 10px past the rule at
+        900 and 44px at 800.
+
+   So the centred layout owns >= 1200px, where it is the frame's own
+   proportions with room to spare, and below that the indented column is left
+   exactly as it is. That is not a compromise hidden in a breakpoint: a centred
+   block needs symmetric space around it, and under 1200px there is not any.
+
+   THIS is the shipped layout now — reviewed and kept. Every selector below is
+   gated on an attribute the head script writes, which it sets unless the URL
+   opts out; ?contact=0 restores the indented column above. Keeping both in one
+   stylesheet is deliberate: the indented column is still the layout under
+   1200px (see below), so it is not dead code that could be deleted, and the
+   parameter makes the two comparable on the live site without a deploy.
+
+   The gate is an attribute rather than a media query on its own because a
+   media query cannot read a URL. The specificity works out: [attr] .lw-copy-end
+   is (0,2,0) against the base rule's (0,1,0), and the two descendant rules are
+   (0,3,0) against (0,2,0) — so this wins on specificity rather than on source
+   order, which would break the next time these blocks are reordered.
+   ====================================================================== */
+@media (min-width: 1200px) {
+  /* Centred with left/right/margin, NOT with translateX(-50%) — the one
+     technique that cannot be used here. outside.js writes `transform` on this
+     element every frame to drift it along the travel axis, so a
+     transform-based centring is overwritten on the first scroll. (The phone
+     breakpoint does use translateX(-50%); there the JS appends it to the same
+     transform, which is why it works there and would not here.) */
+  [data-sx-contact="centre"] .lw-copy-end {
+    left: 0; right: 0;
+    margin-inline: auto;
+    /* 658 of 1920 = 34.27vw, the rule's own span and the widest thing in the
+       block. Held as a vw so it scales with the type, which is clamped on vw
+       too — the frame's proportions survive the window changing. */
+    width: min(34.27vw, 658px);
+    text-align: center;
+  }
+
+  /* The rule fades from the middle outward instead of left to right.
+     White-at-the-left-to-nothing-at-the-right reads correctly when the block
+     hangs off a left margin: it starts where the text starts and dissolves
+     into the empty half. Centred, that same gradient reads as a mistake — a
+     symmetrical block of type with one bright end and one dead one. This says
+     the same thing about a block that now has two edges instead of one. */
+  [data-sx-contact="centre"] .lw-copy-end .lw-end-rule {
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0) 0%, #FFFFFF 50%, rgba(255,255,255,0) 100%);
+  }
+
+  /* The marks centre, on the frame's own 60px gap — measured on the gaps
+     rather than the item origins, which are 170/187/176 apart only because the
+     labels are different lengths. */
+  [data-sx-contact="centre"] .lw-copy-end .lw-end-social {
+    justify-content: center;
+    /* One row of five. The column is a third of the frame and five links at
+       the frame's gap are wider than that, so the gap comes in and the row is
+       allowed to run a little past the column on both sides rather than drop
+       its last link onto a line of its own. */
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    margin-inline: -4rem;
+    gap: 1.1rem clamp(1.1rem, 1.6vw, 2.2rem);
+  }
+}
+
+/* The skip link. Present for everyone, visible only when tabbed to. */
+.lw-skip {
+  position: fixed; left: 1rem; top: 1rem;
+  z-index: 60;
+  padding: .6em 1em;
+  opacity: 0; pointer-events: none;
+  clip-path: inset(50%);
+  background: var(--sx-raise, #1A1A18);
+  color: var(--sx-ink, #F4F1EC);
+  font-family: var(--sx-sans); font-size: .9rem;
+  border-radius: 6px; text-decoration: none;
+}
+.lw-skip:focus-visible,
+.lw-skip:focus {
+  opacity: 1; pointer-events: auto; clip-path: none;
+  outline: 2px solid var(--sx-key, #E0542A);
+}
+
+/* --- THE FALLBACK STACK ----------------------------------------------------
+   Reduced motion drops the stage entirely and reads the section as three
+   blocks in document order. It is not a degraded version — every word is here,
+   in the same order, and the art is one still per station. The same stack is
+   one flag away from being the phone layout if the scaled world ever proves
+   too much for a low-end device. */
+.lw-stack { display: none; }
+/* The stack is the entire section under reduced motion, so it carries the
+   heading itself — the only other h2 is inside the stage, which is not
+   rendered there. */
+.lw-stack-title {
+  margin: 0;
+  padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 5vw, 5rem) 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic; font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  color: var(--lw-amber, #D08544);
+}
+.lw-stack .lw-stack-item {
+  padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 5vw, 5rem);
+  border-top: 1px solid var(--sx-ink-4, rgba(244,241,236,.12));
+}
+.lw-stack .lw-stack-art { width: min(420px, 70vw); height: auto; margin-top: 2rem; }
+
+/* --- THE SHELF -------------------------------------------------------------
+   I play's stack of PS5 cases. The render carries its own dark plinth, so this
+   only has to place it and get out of the way — no frame, no background, no
+   shadow. A shadow here would be a second one cast by a ledge that is already
+   painted into the file.
+
+   Width is capped at the file's own 671 rather than stretched to the column:
+   the cases are photographed art at 1:1 and pushing them past 100% is the one
+   thing that would make them look like a screenshot of themselves. */
+.lw-shelf {
+  display: block;
+  width: min(100%, 671px);
+  height: auto;
+  margin-top: 2.4rem;
+}
+.lw-stack .lw-shelf { margin-top: 2rem; }
+
+/* --- THE REELS -------------------------------------------------------------
+   I click and I meme. A row of polaroids that slides left forever.
+
+   The frame is baked into the artwork — white border, photo up top, the wide
+   margin along the bottom — so nothing here draws one. See tools/prep-gallery.py.
+
+   The loop is the ordinary two-copies trick and it is worth being precise
+   about why it never seams: gallery.js appends one aria-hidden clone of the
+   list, so the track holds the set twice, and the animation slides it exactly
+   one copy's width. At -50% the second copy is standing precisely where the
+   first one started, so resetting to 0 is invisible. It follows that the
+   translate MUST be a percentage of the track and the clone MUST be exact —
+   a px distance, or a clone that differs by one gap, and the row jumps once
+   per lap.
+
+   --lw-reel-dur is written by the script from the track's measured width, so
+   the eleven photographs and the seven memes travel at the same speed rather
+   than taking the same time. */
+.lw-reel {
+  /* 2.4rem of air, minus the track's own top padding below — the padding is
+     headroom for the hover lift, not spacing, so it must not push the strip
+     down the column. */
+  margin-top: calc(2.4rem - 14px);
+
+  /* WIDER than the column it sits in, and deliberately. .lw-copy is capped at
+     520px because that is the measure the paragraphs want and the width the
+     ambient field is kept clear of — but the design frame runs the polaroid
+     row from 148 to 825 of 1920, which is 677px and four cards. Inheriting the
+     text measure gave three and a half.
+
+     max() rather than a flat width so the phone is not a second rule: there
+     the copy is 92vw and the reel simply fills it, because 43vw of a 390px
+     screen is 168px and would show one card in the middle of a centred column.
+       desktop -> max(520, 676) = 676, four cards
+       phone   -> max(359, 168) = 359, the full column */
+  width: max(100%, min(43vw, 676px));
+
+  /* The strip is clipped, and the clip is softened. The design is a still, so
+     it has nothing to say about what a card should look like at the moment it
+     is half in frame — but a hard cut through a white polaroid border reads as
+     a rendering fault rather than as an edge. 5% is about 34px: enough to turn
+     the slice into an edge, narrow enough that the leading card still reads as
+     flush with the headline above it, which is the alignment the frame draws. */
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.lw-reel-track {
+  display: flex;
+  gap: clamp(.5rem, 1.15vw, 1.375rem);
+  margin: 0;
+  /* VERTICAL padding only, and it is load-bearing twice over.
+
+     The reel clips (it has to — that is the marquee's window), and the strip
+     was exactly as tall as a card, so a hovered card's lift and its shadow
+     were both being cut off at the top edge. This is the room they need:
+     14px above covers translateY(-4px) plus the 1.03 scale plus the focus
+     ring, 24px below covers the shadow.
+
+     Horizontal padding would be a bug, not a choice: the loop slides the
+     track by -50% of its OWN border box, so any left/right padding puts the
+     clone half a padding out of register and the row jumps once per lap. */
+  padding: 14px 0 24px;
+  list-style: none;
+  width: max-content;
+  will-change: transform;
+}
+/* Only animate once the clone is in. Without this the single, un-cloned list
+   would slide half its own width away and leave the column empty in the
+   window between first paint and the script running. */
+.lw-reel[data-playing] .lw-reel-track {
+  animation: lw-reel-run var(--lw-reel-dur, 40s) linear infinite;
+}
+@keyframes lw-reel-run {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+/* The brief asks for hover, and focus-within comes with it: a reader tabbing
+   through eleven photographs is doing the same thing as a reader holding a
+   pointer over one, and a strip that keeps moving under the focus ring drags
+   the focused card out from under it. */
+.lw-reel:hover .lw-reel-track,
+.lw-reel:focus-within .lw-reel-track { animation-play-state: paused; }
+
+.lw-reel-track > li { flex: 0 0 auto; margin: 0; }
+
+.lw-reel-i {
+  display: block;
+  width: clamp(74px, 7.9vw, 152px);
+  border-radius: 2px;
+  /* The cards are light on a black field and would otherwise float with no
+     contact. Kept soft and low — these are 150px tall, and a shadow with a
+     hard edge at this size reads as a border. */
+  box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .55);
+  transition: transform .3s var(--sx-ease, ease), box-shadow .3s var(--sx-ease, ease);
+}
+.lw-reel-i img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+.lw-reel-i:hover,
+.lw-reel-i:focus-visible {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 .9rem 2rem rgba(0, 0, 0, .68);
+}
+.lw-reel-i:focus-visible { outline: 2px solid var(--sx-key, #E0542A); outline-offset: 4px; }
+
+/* The mirror in the reduced-motion stack. Same cards, no track, no animation:
+   it wraps rather than scrolls, because a strip that has to be scrolled is a
+   motion requirement of a different kind. */
+/* --- THE CLOSING STOP, STACKED ---------------------------------------------
+   The fourth item in the reduced-motion / phone stack. It inherits .lw-stack's
+   h3 and p like the three above it and only has to place what the stage's
+   version gets from being a station: the sign, the address, the marks, and the
+   bubble line as plain copy.
+
+   The bubble is a separate element here rather than the same one twice over
+   because outside.js MOVES the stage's copy onto the figure, and this subtree
+   never sees it. Two elements holding one sentence is the cost of the line
+   existing in both layouts; the alternative is JS reaching across to clone it,
+   which is worse for a sentence that is unlikely to change. */
+.lw-stack-end .lw-sign { margin-bottom: 1.2rem; }
+.lw-stack-end .lw-end-mail { margin: .4rem 0 1.8rem; }
+.lw-stack-end .lw-end-social { justify-content: center; }
+.lw-stack-rare {
+  margin: 0 0 1.5rem;
+  font-family: var(--sx-sans);
+  font-size: clamp(.9375rem, 1.042vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--sx-ink-3, rgba(244,241,236,.54));
+}
+
+.lw-stack-gallery { margin-top: 2rem; }
+.lw-stack-gallery:empty { display: none; }
+.lw-stack-gallery ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(.5rem, 1.5vw, 1rem);
+  width: auto;
+  margin: 0; padding: 0;
+  list-style: none;
+  animation: none;
+}
+.lw-stack-gallery .lw-reel-i { width: clamp(88px, 15vw, 132px); }
+
+/* --- THE GALLERY OVERLAY ---------------------------------------------------
+   One dialog, both reels. Above the nav pill (80) because it is modal and the
+   pill must not be clickable through it. */
+.lw-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lw-lb[hidden] { display: none; }
+
+/* The blur. Its own layer under everything else in the dialog, so the buttons
+   and the photograph sit ON the blur rather than in it.
+
+   The fallback matters more than usual here: with no backdrop-filter this is
+   the only thing separating a photograph from the photographs behind it, so
+   the flat colour is nearly opaque and the filtered version can afford to be
+   much lighter. */
+.lw-lb-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 6, 6, .92);
+  cursor: zoom-out;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lw-lb-scrim {
+    background: rgba(6, 6, 6, .62);
+    -webkit-backdrop-filter: blur(22px) saturate(.9) brightness(.55);
+            backdrop-filter: blur(22px) saturate(.9) brightness(.55);
+  }
+}
+
+.lw-lb-frame {
+  position: relative;
+  margin: 0;
+  /* Height-led, not width-led. These are 1080x1600 portrait cards, so on any
+     ordinary window it is the viewport's HEIGHT that runs out first — sizing
+     off width would push the bottom of the polaroid off the screen. */
+  max-height: 86vh;
+  max-width: min(92vw, 620px);
+  display: flex;
+}
+.lw-lb-img,
+.lw-lb-video {
+  display: block;
+  max-height: 86vh;
+  max-width: 100%;
+  width: auto; height: auto;
+  object-fit: contain;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .6);
+}
+/* [hidden] on a <video> loses to the display:block above — attribute selectors
+   and class selectors weigh the same, and this rule comes later. Which of the
+   two elements is showing is the one thing in here that must not be a
+   coin toss, so it is stated. */
+.lw-lb-img[hidden], .lw-lb-video[hidden] { display: none; }
+
+/* --- when it is a film ------------------------------------------------------
+   The frame above is sized for the galleries, and it is right for them: every
+   photograph and every meme is the same 1080x1600 polaroid, so a 620px cap is
+   the card at its natural size on any ordinary window.
+
+   The reel is not one shape. It holds 16:9 films, 9:16 screen recordings and a
+   20:9 chat prototype, and 620px of a 20:9 film is 279px tall — a letterbox
+   slot in the middle of a blurred screen. So the width cap goes up for video
+   and the HEIGHT cap keeps doing the work it already did: portrait films still
+   run out of viewport height first and are still bounded by 86vh, landscape
+   ones now get the width they need. Nothing else about the overlay changes. */
+/* A WIDTH, not a max-width, and that is the load-bearing difference. The
+   video below sizes itself with `width: min(100%, ...)`, and a max-width-only
+   frame is a flex box whose width comes from its content — so 100% resolved to
+   the poster's own 900px and the film sat at 900 however much room it had.
+   Stating the frame's width breaks the loop: the frame is the room available,
+   the film takes the smaller of that and what its ratio needs. */
+.lw-lb[data-kind="video"] .lw-lb-frame {
+  width: min(94vw, 1180px);
+  max-width: none;
+  justify-content: center;
+}
+/* Controls are the browser's here, and a rounded corner would clip the
+   scrubber's own rounding at the ends. Left square on purpose. */
+.lw-lb-video {
+  background: #000;
+
+  /* --- why this is sized from a number and not from the file ---
+     Left to itself a <video> takes its box from whatever it currently holds,
+     and what it holds changes twice: the poster paints first at 900px on its
+     long edge, then the film's own metadata arrives and it is 1280. Same
+     aspect, different size — so the box grew by a quarter about half a second
+     after opening, which is a jump in the middle of the one moment the reader
+     is looking straight at it.
+
+     The ratio is the thing that does NOT change between those two states, so
+     the ratio is what the box is built from. The script writes it as --lw-ar
+     when it opens a film, and the width is the smaller of the frame and what
+     that ratio needs at full height: portrait films end up height-bound at
+     86vh, landscape ones width-bound at the frame, and neither moves when the
+     first frame decodes.
+
+     The fallback is 16:9 for the same reason every fallback here exists —
+     something has to be right if the variable never arrives. */
+  aspect-ratio: var(--lw-ar, 1.7778);
+  width: min(100%, calc(86vh * var(--lw-ar, 1.7778)));
+  height: auto;
+}
+
+/* The chevrons are measured off the CARD in the galleries, which works because
+   every card there is the same width. A film's frame is a different width for
+   every aspect on the strip, so measuring off it would move the buttons every
+   time you paged — the exact thing the note above says not to do. For video
+   they go to the viewport edges instead, where they are the same two places on
+   every film. */
+.lw-lb[data-kind="video"] .lw-lb-nav[data-lb-prev] { left:  clamp(.6rem, 1.6vw, 1.6rem); }
+.lw-lb[data-kind="video"] .lw-lb-nav[data-lb-next] { right: clamp(.6rem, 1.6vw, 1.6rem); }
+
+/* --- the controls ---------------------------------------------------------
+   Circular chevrons flanking the card and a Close pill in the corner, as
+   drawn. All three are fixed to the VIEWPORT rather than to the frame: the
+   frame's width changes with every image's aspect, and buttons that shuffle
+   sideways as you page through are buttons you have to re-find each time. */
+.lw-lb-nav,
+.lw-lb-close {
+  position: absolute;
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(120, 120, 120, .52);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  transition: background .25s var(--sx-ease, ease), transform .25s var(--sx-ease, ease);
+}
+.lw-lb-nav {
+  top: 50%;
+  width: clamp(44px, 4.8vw, 92px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+}
+.lw-lb-nav svg {
+  width: 42%; height: 42%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Flanking the CARD, not pinned to the screen edges — the frame puts them just
+   outside the polaroid, and on a 2560 display an edge-anchored chevron ends up
+   most of a metre from the thing it pages.
+
+   Measuring off the centre is safe here in a way it would not be in a general
+   lightbox: every card in both galleries is the same 1080x1600, so the frame is
+   the same width on every image and the buttons do not move as you page. 440 is
+   the frame's own half-width (310) plus the button and a little air.
+
+   max() keeps them on screen when the window is narrower than that reach —
+   below about 1000px the term goes negative and they fall back to the edge
+   inset, which is the same behaviour they had before. */
+.lw-lb-nav[data-lb-prev] { left:  max(.75rem, calc(50% - 440px)); }
+.lw-lb-nav[data-lb-next] { right: max(.75rem, calc(50% - 440px)); }
+.lw-lb-nav:hover { background: rgba(150, 150, 150, .72); }
+.lw-lb-nav[data-lb-prev]:hover { transform: translateY(-50%) translateX(-3px); }
+.lw-lb-nav[data-lb-next]:hover { transform: translateY(-50%) translateX(3px); }
+
+.lw-lb-close {
+  top: clamp(1rem, 3.4vh, 2.3rem);
+  right: clamp(1rem, 3vw, 3.2rem);
+  padding: .85em 1.6em;
+  border-radius: 999px;
+  background: rgba(40, 40, 40, .78);
+  font-family: var(--sx-sans);
+  font-size: clamp(.85rem, 1.05vw, 1.1rem);
+  line-height: 1;
+  letter-spacing: .01em;
+}
+.lw-lb-close:hover { background: rgba(64, 64, 64, .88); transform: translateY(-1px); }
+
+.lw-lb-nav:focus-visible,
+.lw-lb-close:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Spoken, never seen — the visible design has no counter and this does not add
+   one. Not display:none, which would take it out of the accessibility tree and
+   silence the live region along with it. */
+.lw-lb-live {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One image at a time, and only one dialog, so the page behind must not
+   scroll under it. Set by the script while the overlay is open. */
+html.lw-lb-open, body.lw-lb-open { overflow: hidden; }
+
+/* And the strips stop while it is open. They are behind a 22px blur where
+   nobody can read them, and a paused animation is one fewer layer the
+   compositor has to keep repainting under a backdrop-filter — which is the
+   most expensive thing on the page at that moment.
+
+   The motion reel in Things That Move is stopped too, but not from here: it is
+   a rAF writing transforms rather than a CSS animation, so there is no play
+   state to pause. sections.js listens for the overlay's own open and close
+   events and parks its loop, which also stops the frames being COMPUTED and
+   not merely composited. */
+html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
+
+/* --- PHONE -----------------------------------------------------------------
+   Copy moves ABOVE the block rather than beside it — at this width a two
+   column split gives the headline about twelve characters and it wraps to
+   four lines. The world scales to .62, the fg tier goes entirely (it is
+   punctuation, and punctuation that covers the copy on a phone is just
+   an obstruction), and station spacing tightens so the gaps stay under half
+   a viewport. Those three are set in JS, from one breakpoint constant that
+   this media query agrees with. */
+/* --- THE CLOCK ON THE TITLE BLOCK -------------------------------------------
+   An isometric puck standing on the block's top face, flat-shaded like the
+   blocks: cream top, a side in two flat tones lit from the left, a flat
+   contact shadow. The SVG is built by outside.js in screen space; this only
+   places it. A 300-unit plan circle (the face is 458 x 368, so it leaves a
+   margin all round) projects to 366.5 art px across, 51.25% of the block, and
+   the BASE ellipse's centre — 97.26 of the SVG's 168.52 height — lands on the
+   top-face centre at (357.5, 205.9) of the 715x509 art.
+
+   Flat tones only, no gradients or rims: the earlier dial with a dark bezel,
+   minute ticks and a ring read as a pressure gauge. At 5 (data-out) the whole
+   puck turns vermilion. */
+.lw-dial {
+  position: absolute;
+  left: 50%;
+  top: 40.46%;
+  width: 51.25%;
+  transform: translate(-50%, -57.71%);
+  pointer-events: none;
+}
+.lw-dial-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.lw-dial-shadow { fill: rgba(4, 56, 33, .55); }
+.lw-dial-sideL  { stop-color: #D8D0C2; transition: stop-color .45s ease; }
+.lw-dial-sideR  { stop-color: #9B9284; transition: stop-color .45s ease; }
+.lw-dial-top    { fill: #F7F3EC; transition: fill .45s ease; }
+.lw-dial-wedge  { fill: #E0542A; opacity: .16; transition: opacity .45s ease; }
+.lw-dial-bar {
+  stroke: #26241F;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke .45s ease;
+}
+.lw-dial-num {
+  font-family: var(--sx-sans, system-ui, sans-serif);
+  font-weight: 900;
+  font-size: 36px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #E0542A;
+  transition: fill .45s ease;
+}
+.lw-dial-h, .lw-dial-m, .lw-dial-hs, .lw-dial-ms { stroke-linecap: round; }
+.lw-dial-h  { stroke: #26241F; stroke-width: 11; transition: stroke .45s ease; }
+.lw-dial-m  { stroke: #26241F; stroke-width: 7;  transition: stroke .45s ease; }
+.lw-dial-hs { stroke: rgba(38,36,31,.18); stroke-width: 11; }
+.lw-dial-ms { stroke: rgba(38,36,31,.18); stroke-width: 7; }
+.lw-dial-cap { fill: #E0542A; transition: fill .45s ease; }
+
+/* Five o'clock: the puck goes vermilion, everything on it cream. */
+.lw-dial-svg { transition: filter .5s ease; }
+.lw-dial[data-out] .lw-dial-svg { filter: drop-shadow(0 0 20px rgba(224,84,42,.5)); }
+.lw-dial[data-out] .lw-dial-top   { fill: #E8582C; }
+.lw-dial[data-out] .lw-dial-sideL { stop-color: #C7461F; }
+.lw-dial[data-out] .lw-dial-sideR { stop-color: #8C2C11; }
+.lw-dial[data-out] .lw-dial-wedge { opacity: 0; }
+.lw-dial[data-out] .lw-dial-bar,
+.lw-dial[data-out] .lw-dial-h,
+.lw-dial[data-out] .lw-dial-m { stroke: #FBF7F1; }
+.lw-dial[data-out] .lw-dial-cap,
+.lw-dial[data-out] .lw-dial-num { fill: #FBF7F1; }
+
+@media (max-width: 720px) {
+  .lw-copy {
+    left: 50%;
+    top: 13%;
+    width: min(92vw, 46ch);
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  .lw-copy p { max-width: none; }
+
+  /* The figure stands BELOW the copy here, not behind it, so the column has
+     to be short enough to leave it a floor: outside.js reads the tallest of
+     the three and sets the block under that. The shelf and the reel are what
+     make the column tall, so they are what give way. */
+  .lw-shelf { width: min(64%, 270px); margin: 1.2rem auto 0; }
+  .lw-reel { margin-top: calc(1.2rem - 14px); }
+  .lw-reel-track { padding-bottom: 12px; }
+  .lw-reel-i { width: clamp(64px, 17.5vw, 96px); }
+
+  /* The closing card, tightened for the same reason: the figure, its ledge
+     and what it says all sit under the links, and at desktop spacing the card
+     alone ran to three quarters of a phone. */
+  .lw-copy-end { top: 12%; width: 92vw; }
+  .lw-copy-end .lw-sign { margin-bottom: 1rem; }
+  .lw-copy-end h2 { margin-bottom: .7rem; font-size: clamp(1.75rem, 8vw, 2.4rem); line-height: 1.18; }
+  .lw-copy-end .lw-end-lede { margin-bottom: 1.3rem; }
+  .lw-copy-end .lw-end-rule { margin-bottom: 1.4rem; }
+  .lw-copy-end .lw-end-mail { margin-bottom: 1.3rem; font-size: clamp(1.15rem, 5.6vw, 1.5rem); }
+  /* Marks only. Five labelled links do not fit one row of a phone, and four
+     and an orphan is worse than no labels: the marks are the brands' own and
+     every link carries its name in aria-label. Padding makes each a 44px
+     target. */
+  .lw-copy-end .lw-end-social { justify-content: center; gap: 0 .5rem; }
+  .lw-copy-end .lw-end-social a { padding: 9px; }
+  .lw-copy-end .lw-end-social a span { display: none; }
+  .lw-copy-end .lw-end-social img { width: 26px; height: 26px; }
+
+  /* What the figure says, at three quarters and BESIDE the figure: the tail
+     is on the pill's right edge and points at the head. Above the figure, as
+     the desktop has it, everything under the links piled into one corner. */
+  .lw-bubble[data-lw-ridden] {
+    right: calc(100% + 4px);
+    bottom: auto;
+    top: 8%;
+    width: 216px; height: 58px;
+    padding: 10px 20px;
+    font-size: 13.2px; line-height: 18px;
+  }
+  .lw-bubble[data-lw-ridden]::after {
+    right: -8px; bottom: auto; top: 21px;
+    width: 15px; height: 15px;
+    transform: rotate(-45deg);
+  }
+
+  /* The last line stays FIXED here. A phone runs the live stage like a desktop
+     does — the stack below is the reduced-motion layout, not the phone one —
+     so this line is still pinned to the window and still faded in by the
+     camera. It goes static in the reduced-motion block instead. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sticky stage, no traversal, no camera. The section becomes its own
+     height and the stack does the reading. */
+  .lw { height: auto; }
+  .lw-stage { display: none; }
+  .lw-stack { display: block; }
+
+  /* The reels are inside the stage and go with it, so this is belt and
+     braces rather than the working rule — but a reel is the one thing here
+     that moves on its own clock instead of on the scroll's, and it must not
+     be one stylesheet edit away from running for a reader who asked for
+     stillness. The overlay's own transitions go too; paging through it stays
+     available, it simply arrives rather than slides. */
+  .lw-reel[data-playing] .lw-reel-track { animation: none; }
+  .lw-reel-i,
+  .lw-lb-nav,
+  .lw-lb-close { transition: none; }
+  .lw-reel-i:hover,
+  .lw-reel-i:focus-visible { transform: none; }
+
+  /* The closing stop's links fade on hover like everything else here; a reader
+     who asked for stillness gets the colour, just not the travel to it. */
+  .lw-end-mail,
+  .lw-end-social a,
+  .lw-end-social img { transition: none; }
+  /* The reveal is a scrub, so there is no timeline to shorten — but nothing
+     should be sitting below its own place either, and JS never runs here to
+     put it back. */
+  .lw-sign, .lw-copy-end h2, .lw-end-lede,
+  .lw-end-rule, .lw-end-mail, .lw-end-social { transform: none; opacity: 1; }
+
+  /* THIS is where the last line stops being pinned. The stage is display:none
+     above, outside.js returned before it wrote a single style, and the section
+     is height:auto — so the line is simply the last thing in the document,
+     under the stack. No !important needed: nothing is competing for it. */
+  .lw-made {
+    position: static;
+    opacity: 1;
+    margin: 3rem 0 0;
+    padding-bottom: 1rem;
+  }
+}
+
+/* On a phone the resume button (sections.css, .sx-resume) holds the bottom
+   right corner, which is where the middle of this line used to end. The line
+   moves to the left edge and onto the button's own centre line, so the two
+   share the bottom of the screen as one row. */
+@media (max-width: 560px) {
+  .lw-made {
+    left: 16px; right: auto;
+    bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 13px);
+    text-align: left;
+  }
+}
+@media (max-width: 380px) { .lw-made { left: 12px; font-size: .68rem; } }
+
+/* ==========================================================================
+   THE SORTING
+   --------------------------------------------------------------------------
+   Position and timing are assets/js/sorting.js; this is only what things look
+   like. Everything is keyed off two attributes it writes on .lw:
+
+     data-lw-sort="live"   the scene is running. Without it this block shows the
+                           finished sentence and the still, and nothing else
+     data-lw-house="…"     what the hat is currently thinking
+   ========================================================================== */
+.lw-gl {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  /* over the world, under the copy (3) */
+  z-index: 2;
+}
+.lw[data-lw-sort="live"] .lw-node[data-still] { display: none; }
+
+.lw-copy-sort h3 { font-size: clamp(2rem, 2.917vw, 3.5rem); }
+.lw-ima { display: block; }
+/* The house, set the way the hero sets the word that carries its claim: Black
+   Italic, with the light painted through the letters. */
+.lw-house {
+  display: grid;
+  margin-top: .12em;
+  font-size: 1.72em;
+  font-style: italic;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+.lw-house-w {
+  grid-area: 1 / 1;
+  /* The italic leans out of its own box and the gradient is clipped to it. */
+  padding: 0 .14em .06em 0;
+  width: max-content;
+  background: linear-gradient(96deg, var(--h1), var(--h2) 88%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.lw-house-w[data-house="none"]       { --h1: rgba(244,241,236,.34); --h2: rgba(244,241,236,.34); }
+.lw-house-w[data-house="gryffindor"] { --h1: #FF6A4A; --h2: #F2B544; }
+.lw-house-w[data-house="hufflepuff"] { --h1: #FFD36A; --h2: #E79A1F; }
+.lw-house-w[data-house="slytherin"]  { --h1: #6FE3A0; --h2: #C6D6CF; }
+.lw-house-w[data-house="ravenclaw"]  { --h1: #6E9BFF; --h2: #F0B27A; }
+.lw-house-w:not([data-house="ravenclaw"]) { visibility: hidden; opacity: 0; }
+
+.lw[data-lw-sort="live"] .lw-house-w {
+  visibility: hidden; opacity: 0;
+  transform: translateY(.34em) rotate(2deg);
+  filter: blur(8px);
+  transition: opacity .22s ease, transform .4s cubic-bezier(.22,1,.36,1), filter .3s ease, visibility 0s .3s;
+}
+.lw[data-lw-sort="live"][data-lw-house="none"]       .lw-house-w[data-house="none"],
+.lw[data-lw-sort="live"][data-lw-house="gryffindor"] .lw-house-w[data-house="gryffindor"],
+.lw[data-lw-sort="live"][data-lw-house="hufflepuff"] .lw-house-w[data-house="hufflepuff"],
+.lw[data-lw-sort="live"][data-lw-house="slytherin"]  .lw-house-w[data-house="slytherin"],
+.lw[data-lw-sort="live"][data-lw-house="ravenclaw"]  .lw-house-w[data-house="ravenclaw"] {
+  visibility: visible; opacity: 1; transform: none; filter: none;
+  transition: opacity .3s ease .08s, transform .55s cubic-bezier(.34,1.56,.64,1) .08s, filter .35s ease .08s, visibility 0s;
+}
+/* The answer's letters are moved one by one from sorting.js, with Motion. */
+.lw-letters { display: inline-block; position: relative; white-space: nowrap; }
+.lw-letters i {
+  display: inline-block; font-style: inherit; will-change: transform;
+  padding: 0 .14em .06em 0; margin-right: -.14em;
+  background: linear-gradient(96deg, var(--h1), var(--h2) 88%) no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+}
+.lw-house-w:has(.lw-letters) { background: none; padding: 0; }
+
+.lw-copy-sort .lw-why { margin-top: 1.5rem; }
+.lw[data-lw-sort="live"] .lw-why {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity .25s ease, transform .4s ease;
+}
+.lw[data-lw-sort="live"][data-lw-house="ravenclaw"] .lw-why {
+  opacity: 1; transform: none;
+  transition: opacity .6s ease 1.15s, transform .8s cubic-bezier(.22,1,.36,1) 1.15s;
+}
+
+/* What the hat says. The closing figure's bubble, in its colours and with its
+   tail, because it is the same thing: a character on this stage talking. */
+.lw-says, .lw-hat-btn, .lw-knot { display: none; }
+.lw[data-lw-sort="live"] .lw-says {
+  display: grid; position: absolute; left: 0; top: 0; z-index: 3;
+  pointer-events: none; will-change: transform;
+}
+.lw-says p {
+  position: absolute; right: 0; bottom: 0;
+  margin: 0; box-sizing: border-box; width: max-content; max-width: 15.5em;
+  padding: .72em 1.35em;
+  background: #3A3A3A; border: 1.14px solid #747474; border-radius: 1.75em;
+  font-family: var(--sx-sans); font-size: clamp(.9rem, .97vw, 1.15rem); line-height: 1.35; color: #DEDEDE;
+  box-shadow: 0 1rem 2.4rem rgba(0,0,0,.45);
+  transform-origin: 100% 100%;
+  opacity: 0; transform: scale(.7) rotate(4deg);
+  transition: opacity .14s ease, transform .2s ease;
+}
+.lw-says p::after {
+  content: ""; position: absolute; right: 1.5em; bottom: -.5em;
+  width: 1em; height: 1em; background: inherit;
+  border: 0 solid #747474; border-width: 0 1.14px 1.14px 0; border-bottom-right-radius: 3px;
+  transform: skewX(24deg) rotate(45deg);
+}
+.lw-says p[data-on] {
+  opacity: 1; transform: none;
+  transition: opacity .16s ease .05s, transform .5s cubic-bezier(.34,1.7,.6,1) .05s;
+}
+.lw-says p[data-say="ravenclaw"] {
+  background: #4470F2; border-color: #A9C2FF; color: #fff;
+  font-weight: 900; font-size: clamp(1.15rem, 1.5vw, 1.75rem); letter-spacing: .02em;
+}
+.lw-says p[data-say="ravenclaw"]::after { border-color: #A9C2FF; }
+
+.lw[data-lw-sort="live"] .lw-hat-btn {
+  display: block; position: absolute; left: 0; top: 0; z-index: 3;
+  padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lw-hat-btn[hidden] { display: none !important; }
+.lw-hat-btn:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 4px; }
+
+/* The name of each knot, riding beside it. */
+.lw[data-lw-sort="live"] .lw-knot {
+  display: block; position: absolute; left: 0; top: 0; z-index: 3;
+  pointer-events: none; white-space: nowrap;
+  font-family: var(--sx-sans); font-weight: 700; font-size: clamp(.95rem, 1.15vw, 1.375rem); letter-spacing: -.01em;
+  color: #FFE3C8; text-shadow: 0 0 1.1em rgba(255,150,80,.55), 0 1px 10px rgba(0,0,0,.7);
+  opacity: 0;
+}
+
+/* The two models' authors. Small, and on the page's own last line. */
+.lw-credit { display: block; margin-top: .55em; font-size: .82em; }
+.lw-credit a { color: inherit; text-underline-offset: .2em; }
+/* The line is fixed to the window for the whole page and only faded, which was
+   fine while it was words. A link that cannot be seen must not be pressed or
+   tabbed to either. outside.js writes `data-on` with the line's opacity. */
+@media (prefers-reduced-motion: no-preference) {
+  .lw-made:not([data-on]) .lw-credit,
+  .lw[data-lw-away] .lw-credit { visibility: hidden; }
+}
+.lw-credit a:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .lw-house { justify-items: center; font-size: 1.5em; }
+  .lw-house-w { padding: 0 .1em .06em .08em; }
+  .lw-copy-sort .lw-why { margin-top: .8rem; }
+  /* The résumé pill has this corner. */
+  .lw-credit { max-width: 13.5rem; }
+  .lw-says p { font-size: .84rem; max-width: 11.5em; padding: .6em 1.1em; }
+}

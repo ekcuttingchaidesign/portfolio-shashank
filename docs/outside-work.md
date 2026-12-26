@@ -482,37 +482,59 @@ the block sits under the title (`pox/poy`) instead of off the right edge.
 
 ## The sorting
 
-The fourth stop, between I meme and Contact. `assets/js/sorting.js` draws it on
-one transparent WebGL canvas over `.lw-world`; the words are in `index.html`.
+The first stop, straight after the clock. `assets/js/sorting.js` draws it on one
+transparent WebGL canvas over `.lw-world`; the words are in `index.html`.
 
 **Why it is here.** The page opens on a man at a desk, from behind. When the
-film pulls back out his chair is empty. This is where he went. And the three
-stops before it are the evidence: a thread leaves the clock at five, goes round
-each figure and ties a knot (curiosity, a picky eye, wit), and the hat eats the
-knots before it answers. The eagle is made of the same thread.
+film pulls back out his chair is empty. This is where he went. A thread leaves
+the clock at five, winds up round him, and the hat eats it: that is how it finds
+out what he does after work. It answers, and the three stops after it are the
+evidence.
 
-**The person is a silhouette.** Near-black materials, a cool light behind one
-shoulder and a warm one behind the other, and a hat brim over the eyes. The
-robots stay on the three stops that are about hobbies.
+**He is in the middle, and the answer is behind him.** The house names are HTML
+type (`.lw-name`), set to the width of the window and placed under the blocks in
+the stage, so the block, the man and the hat all cover them. The three guesses
+are outlines. RAVENCLAW is filled, lit from where he sits, and thrown out of the
+hat a letter at a time. On a phone each name breaks into two lines.
+
+**The person is a silhouette.** Near-black materials with a light at the edges
+only: warm from one side, the house's colour from the other and from above, and
+the brim's shade over his face. The house lights are down: the block is darkened
+except for the pool he sits in, and his shadow lies on it.
+
+**The wing is the cut.** Wings open at his shoulders, the eagle lifts off, and
+one wing sweeps the whole window (`WING_FRAG`). The camera does nearly all of
+its travelling while the window is covered, so I play is simply there when the
+wing has passed. It leaves blue and arrives silver, because by then it is a
+Patronus.
+
+**The Patronus reveals the rest.** It flies ahead with the thread for a tail and
+climbs round each figure. The figure is drawn in light first, and its picture is
+masked in from the feet as the bird passes (`out.reveal`, read in `outside.js`).
+A word hangs from its tail at each stop: curious, picky, witty.
 
 **One world, two renderers.** The blocks are SVG in the page and he is WebGL on
-top. `outside.js` hands `frame()` the screen position of the block's ridge, and
-the camera's projection is shifted so the foot of the stool lands on it. The
-thread is laid in the same design pixels as the blocks. The robots are drawn a
-second time into depth only, so the thread can go behind them. If the camera or
-the block offsets change, nothing in `sorting.js` needs to.
+top. `outside.js` hands `frame()` where the foot of the stool is on the page and
+how many pixels make a metre, and the camera slides, never turns, until they
+agree. The thread is laid in the same design pixels as the blocks. The robots are
+drawn a second time into depth only, so the thread can go behind them. If the
+camera or the block offsets change, nothing in `sorting.js` needs to.
 
 **Scrubbed until the verdict, played after it.** Everything up to the shout
-follows the scrollbar and runs backwards. The shout and the eagle take 2.3
-seconds on their own clock, and are taken back if you scroll up past them.
+follows the scrollbar and runs backwards. The shout plays on its own clock, and
+is taken back if you scroll up past it. The wings and the sweep are scrubbed.
 
 **The blocks change colour** through `--blk-top/left/right`, which the exports
 already read. Slytherin leaves them green, because they were green.
 
 **Timing.** The section is 1100vh, so travel is an even 1000vh and every key in
-`KEYS` is its depth in vh over a thousand. The sorting holds for 270 of them.
-`END_PLAY_AT`, `END_RESET_AT`, `DISSOLVE_*`, the clock's window and
-`.lw-zone`'s `top` were all re-derived for it; change one and check the rest.
+`KEYS` is its depth in vh over a thousand. The sorting holds for 262 of them and
+the wing takes 72. `SORT_P`, `WING_P`, `CLOCK_P` and `OUT_P` in `outside.js`
+repeat those keys; `END_PLAY_AT`, `END_RESET_AT`, `DISSOLVE_*`, the clock's
+window and `.lw-zone`'s `top` follow from them. Change one and check the rest.
 
-Tested in headless Chromium with software WebGL, at 1440x810, 1440x900,
-1920x1080 and 390x844. Frame rate on real phones has not been measured.
+**Version one**, with the sorting last and beside its copy, still runs at
+`outside-work-v1.html`.
+
+Tested in headless Chromium with software WebGL, at 1440x810, 1920x1080 and
+390x844. Frame rate on real phones has not been measured.
