@@ -1704,7 +1704,7 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
   opacity: 0;
 }
 
-/* --- THE OTHER TWO OPENINGS (?cut=, see the head) --------------------------
+/* --- THE OPENINGS WITH A CLOCK (data-lw-cut, see the head) -----------------
    120vh shorter: one house instead of four. .lw-zone is END_PLAY_AT again, by the
    formula beside it in the markup: 883 of 1000vh. */
 [data-lw-cut] .lw { height: 1100vh; }

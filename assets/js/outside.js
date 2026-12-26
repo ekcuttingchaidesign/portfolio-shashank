@@ -428,7 +428,7 @@
      ====================================================================== */
   /* The travel, in vh: the section's height less the one window of it that is on
      screen. The CSS has the height, and the two have to agree. */
-  /* Two other cuts of the opening, ?cut=window and ?cut=hat, set on <html> in the
+  /* The openings with a clock, hat (the page) and ?cut=window, set on <html> in the
      head. There is no title card out in the blocks in either: the page is in the
      tower from the start, with a clock there, and the first green thing in the
      section is what the Patronus lets in. The hat makes its mind up in one go too,

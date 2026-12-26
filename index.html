@@ -69,17 +69,19 @@
   })();
 </script>
 
-<!-- Two other openings for Outside Work, to be looked at beside the one that
-     ships: ?cut=window (the clock is the tower's window) and ?cut=hat (the clock
-     is the hat, from above). Here for the same reason as the switch above: the
-     section is a different height in them.
+<!-- How Outside Work opens. The clock that is the hat, from above, unless the URL
+     says otherwise: ?cut=window is the clock that is the tower's window, and
+     ?cut=0 (or off) is the opening before either, which is also the rollback.
+     Here for the same reason as the switch above: the section is a different
+     height in each.
 
-     Both are nothing but the scene, so where there will not be one, the page is
-     left as it ships and its own still does the job. -->
+     The two clocks are nothing but the scene, so where there will not be one,
+     neither is set, and the opening before them does the job with its own still. -->
 <script>
   (function () {
     var c = new URLSearchParams(location.search).get('cut'), n = navigator.connection;
-    if (c !== 'window' && c !== 'hat') return;
+    if (c === '0' || c === 'off') return;
+    if (c !== 'window') c = 'hat';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || (n && n.saveData)) return;
     try { if (!document.createElement('canvas').getContext('webgl2')) return; } catch (e) { return; }
     document.documentElement.setAttribute('data-lw-cut', c);

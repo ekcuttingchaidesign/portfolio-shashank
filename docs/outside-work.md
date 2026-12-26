@@ -260,8 +260,8 @@ by `TITLE_DELAY` — driven straight off the reveal the type raced the rotation
 instead of landing into the space it opens. Only the exit belongs to the
 camera, once that has pushed past the title stop toward `I play`.
 
-With `?cut=` it does neither: it stands round the clock and the wall uncovers it.
-See [Two other openings](#two-other-openings).
+With a clock it does neither: it stands round the clock and the wall uncovers it.
+See [The opening](#the-opening-and-the-two-others).
 
 ### It rides a real spring
 
@@ -595,15 +595,16 @@ not the drawing that was slow.
 render it again; `MASCOTS` in `outside.js` says where his foot is in it and how
 many metres tall it is.
 
-### Two other openings
+### The opening, and the two others
 
-`index.html?cut=window` and `index.html?cut=hat` run the same section with a
-different way in. The page without `?cut=` is unchanged by either. The switch is a
-few lines in the head that set `data-lw-cut` on `<html>`; it does nothing where
-the scene would not run anyway (no WebGL 2, reduced motion, data saver), so those
-readers get the page as it ships.
+The page opens the section on **`hat`**. `index.html?cut=window` runs it with a
+different way in, and `index.html?cut=0` with the one from before there was a clock.
+The switch is a few lines in the head that set `data-lw-cut` on `<html>`. It sets
+nothing where the scene would not run anyway (no WebGL 2, reduced motion, data
+saver), so those readers get the opening of `?cut=0` with its still. To go back to
+that opening for everybody, make it the default there.
 
-What the two share:
+What the two with a clock share:
 
 - The desk film does not cross-fade into the section. The wall behind the desk
   swings out of the way and the clock is what was behind it. `EDGE` in
@@ -627,7 +628,7 @@ What the two share:
 - The hat is smaller (`HAT_SCALE` 1.20, not 1.40).
 - One house. The hat speaks in large plain type with the thread under it, and there
   is no bubble. How it gets to RAVENCLAW is different in each, below. It is less
-  scroll than the page without a cut: 120vh in both (`SKIP` in `outside.js`, `.lw`'s
+  scroll than `?cut=0`: 120vh in both (`SKIP` in `outside.js`, `.lw`'s
   height and `.lw-zone` in the CSS, `last` in `CUTS`).
 - The moon in the window is a moon, with seas and craters (`REAL` in the window's
   shader).
@@ -704,15 +705,15 @@ shadow from (`heights()`, which has to be called before the scene is drawn). The
 lamp is the day: it goes from the right, where the desk lamp was, over the top, to
 low and orange on the left at five.
 
-If one of these is chosen, make it the page: drop the switch, put its numbers in
-`KEYS` and the CSS, and delete the other.
+`hat` was chosen on 26 December 2026. The others are kept to look back at. If they
+are ever deleted, `?cut=0` cannot simply go: it is what readers without the scene get.
 
 **Version one**, with the sorting last and beside its copy, still runs at
 `outside-work-v1.html`.
 
 **Version two**, on a block with line-drawn wings, is commit `b33e6b7`.
 
-**Version three** is the page without `?cut=`, and commit `74068cc`.
+**Version three** is the page with `?cut=0`, and commit `74068cc`.
 
 Tested in headless Chromium with software WebGL, at 1920x1080, 1440x810,
 1366x768, 1024x768, 1000x820, 430x932, 390x844 and 360x640. Frame rate on real
