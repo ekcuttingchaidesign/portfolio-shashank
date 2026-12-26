@@ -5,12 +5,13 @@
    out, his chair is empty. This is where he went.
 
    A thread leaves the clock at five: the part of the day that is his. It winds
-   up round him and the hat eats it, which is how the hat finds out. It says the
-   house, the house stands up behind him in letters the width of the window, and
-   wings open at his back. One of them sweeps the frame and the next stop is
-   behind it. From there on it is a Patronus: it flies ahead of the reader with
-   the thread for a tail, climbs round each figure, and the figure is there when
-   it has passed.
+   up round him and the hat eats it, which is how the hat finds out. The room has
+   one tall window in it and he has been in front of it all along. The hat tries
+   three names round that window and none of them fits; the fourth has an N in the
+   middle, and the window is the N. Then wings open at his back, close round him,
+   and what opens on the other side is a Patronus. It flies ahead of the reader
+   with the thread for a tail, climbs round each figure, and the figure is there
+   when it has passed.
 
    What this file owns: one transparent WebGL canvas over .lw-world, and the few
    words that have to stick to things inside it. What it does not own: the
@@ -18,67 +19,66 @@
    per frame with where everything is, so the 3D can never disagree with the
    world it stands in.
 
+     sorting-room.js    the window, the names and the floor
+     sorting-wings.js   the feathers, his and the Patronus's
+     sorting-kit.js     what the three of them share
+
    Loaded by outside.js with import() when the section comes near. If it never
    arrives (no WebGL, blocked, slow) every stop still stands: the markup already
-   reads "I'm a Ravenclaw" and outside.js leaves a still picture on the block.
+   reads "I'm a Ravenclaw" and outside.js leaves a still picture there.
 
-   The version before this one, with the sorting as the last stop and beside its
+   The first version of this, with the sorting as the last stop and beside its
    copy, is sorting.v1.js, and outside-work-v1.html still runs it.
    ========================================================================== */
 
-import * as T from '../vendor/three-sorting.js';
+import { T, clamp01, lerp, ramp, ss, follow, GLOW, OVER } from './sorting-kit.js';
+import { buildRoom, onWall, DAIS } from './sorting-room.js';
+import { buildWings, buildDust } from './sorting-wings.js';
 
 const V3 = T.Vector3;
-const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 const clamp = (v, m) => (v < -m ? -m : v > m ? m : v);
-const lerp = (a, b, k) => a + (b - a) * k;
-const ramp = (v, a, b) => clamp01((v - a) / (b - a));
-const smooth = k => k * k * (3 - 2 * k);
-const ss = (v, a, b) => smooth(ramp(v, a, b));
-/* Frame-rate independent follow: the same feel at 60 and at 120. */
-const follow = (cur, to, rate, dt) => lerp(to, cur, Math.exp(-rate * dt));
 
 /* ==========================================================================
    1 · THE SCRIPT
    --------------------------------------------------------------------------
-   `q` is the stop's own dwell, 0 to 1, over about 260vh. `w` is the way out of
-   it, 0 to 1, over the 72vh that follow. Everything is placed on those two
-   here, so re-timing the scene is editing this block.
+   `q` is the stop's own dwell, 0 to 1, over 280vh. `w` is the way out of it, 0
+   to 1, over the 174vh that follow. Everything is placed on those two here, so
+   re-timing the scene is editing this block.
    ====================================================================== */
 const Q = {
   drop:  [.02, .15],          // the hat comes down
   gryffindor: [.17, .30],
   hufflepuff: [.30, .43],
   slytherin:  [.43, .56],
-  weigh: [.56, .77],          // it asks about after five
-  eat:   [.62, .755],         // and finds out
-  shout: .77,                 // and says it. Played from here, not scrubbed
-  wings: [.87, .985]          // they open behind him
+  weigh: [.56, .76],          // it asks about after five
+  eat:   [.61, .745],         // and finds out
+  shout: .76,                 // and says it. Played from here, not scrubbed
+  wings: [.85, .99]           // they open behind him
 };
 /* Three swallows, as fractions of `eat`: games, photos, memes. */
 const BITE = [.24, .52, .80];
+/* Nothing in the way out starts or stops on a line. Each of these is under way
+   before the one above it has finished. */
 const W = {
-  lift:  [0, .42],            // the eagle comes up over him, and over us
-  sweep: [.19, .86],          // its wing crosses the window
-  swap:  .525,                 // full cover: one world goes, the next is there
-  back:  .54                  // and it is already flying on ahead
+  close: [.02, .49],          // the wings come round him, and we go in with them
+  dark:  [.34, .52],          // and the light goes with them, from the edges in
+  swap:  .52,                 // full cover: one world goes, the next is there
+  open:  [.54, .97],          // it clears, outward from where the bird is
+  clear: .93                  // and past here the words are on top again
 };
+/* outside.js moves its own things on these two. */
+export const SWAP = W.swap;
 
-/* light: the colour behind him on the left. warm: the one on the right. name:
-   the light in the letters. top/left/right: the three faces of every block in
-   frame. `none` is the site's own green, lit by the blue that was behind the
-   monitor in the first frame of the page. Slytherin keeps the green too. That
-   is the joke. */
+/* light: the colour of the window, and of him along his left edge. warm: the
+   one on his right. `none` is the blue that was behind the monitor in the first
+   frame of the page. */
 const HOUSE = {
-  none:       { light: [.34, .50, 1.0],  warm: [1.0, .46, .22], top: '#57C74B', left: '#12784C', right: '#043821' },
-  gryffindor: { light: [1.0, .17, .10],  warm: [1.0, .62, .18], top: '#D2402C', left: '#841A18', right: '#3A090D' },
-  hufflepuff: { light: [1.0, .66, .12],  warm: [1.0, .84, .40], top: '#EDB52F', left: '#99690F', right: '#3D2A06' },
-  slytherin:  { light: [.12, .88, .40],  warm: [.70, .95, .80], top: '#57C74B', left: '#12784C', right: '#043821' },
-  ravenclaw:  { light: [.20, .42, 1.0],  warm: [1.0, .60, .28], top: '#4470F2', left: '#1C3CA8', right: '#0A1950' }
+  none:       { light: [.34, .50, 1.0],  warm: [1.0, .46, .22] },
+  gryffindor: { light: [1.0, .17, .10],  warm: [1.0, .62, .18] },
+  hufflepuff: { light: [1.0, .66, .12],  warm: [1.0, .84, .40] },
+  slytherin:  { light: [.12, .88, .40],  warm: [.70, .95, .80] },
+  ravenclaw:  { light: [.20, .42, 1.0],  warm: [1.0, .60, .28] }
 };
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-for (const k in HOUSE) for (const f of ['top', 'left', 'right']) HOUSE[k][f] = hex(HOUSE[k][f]);
-
 const houseAt = q =>
   q < Q.gryffindor[0] ? 'none' : q < Q.gryffindor[1] ? 'gryffindor' :
   q < Q.hufflepuff[1] ? 'hufflepuff' : q < Q.slytherin[1] ? 'slytherin' :
@@ -88,18 +88,9 @@ const houseAt = q =>
    2 · SHADERS
    ====================================================================== */
 
-/* Light adds itself to whatever is behind it, including the page: rgb goes in,
-   alpha is left alone, and a premultiplied canvas over the DOM does the rest. */
-const GLOW = {
-  transparent: true, depthWrite: false,
-  blending: T.CustomBlending, blendEquation: T.AddEquation,
-  blendSrc: T.OneFactor, blendDst: T.OneFactor,
-  blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor
-};
-
-/* Every line here, the thread and each barb of the eagle, is the same ribbon:
-   expanded in screen space so it is N pixels wide at any depth, with a hot core
-   and a soft skirt. That skirt is the bloom. There is no post-processing pass. */
+/* The thread is a ribbon, expanded in screen space so it is N pixels wide at any
+   depth, with a hot core and a soft skirt. That skirt is the bloom. There is no
+   post-processing pass. */
 const RIBBON_VERT = `
   attribute vec3 aPrev; attribute vec3 aNext;
   attribute float aSide; attribute float aU; attribute float aW;
@@ -120,60 +111,6 @@ const RIBBON_VERT = `
     c.xy += vec2(-d.y, d.x) * aSide * aW * uPx / uRes * 2. * c.w;
     gl_Position = c;
     vSide = aSide; vU = aU; vTint = aMeta.z; vSeed = aMeta.x;
-  }`;
-
-const FORM = `
-  uniform float uForm, uFlap, uLag, uFade, uSoar; uniform vec3 uSrc;
-  /* One wing beat: the arm turns at the shoulder, the hand follows late. Held
-     up like a crest it beats in its own plane; flying (uSoar) it beats up and
-     down through the air. */
-  vec3 wing(vec3 p, float isWing) {
-    float up = 1. - uSoar;
-    if (isWing < .5) return p + vec3(0., uFlap * .035 * up, 0.);
-    float s = p.x < 0. ? -1. : 1.; vec2 o = vec2(.12, .14), q = vec2(abs(p.x), p.y) - o;
-    float a = uFlap * .30 * up; q = mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
-    float w = smoothstep(.62, 1.7, abs(p.x)); vec2 o2 = vec2(.7, .45), r = q - o2;
-    a = uLag * .42 * w * up; r = mat2(cos(a), sin(a), -sin(a), cos(a)) * r; q = r + o2;
-    float X = q.x + o.x, z = p.z + uLag * .22 * w * up;
-    a = (uFlap * .62 + .16 + uLag * .40 * smoothstep(.5, 1.6, X)) * uSoar;
-    return vec3(s * X * cos(a), q.y + o.y, z + X * sin(a));
-  }
-  /* Out of the hat's mouth, round once, and into place. */
-  vec3 form(vec3 t, float u, vec4 meta) {
-    float e = clamp((uForm - meta.y * .46 - (1. - u) * .10) / .44, 0., 1.);
-    e = 1. - pow(1. - e, 3.);
-    vec3 p = mix(uSrc, wing(t, meta.w), e);
-    float a = (1. - e) * (5. + meta.x * 5.) + meta.x * 6.283, r = sin(3.1416 * e) * (.22 + .55 * meta.x);
-    p += vec3(cos(a) * r, sin(a * .7) * r * .5, sin(a) * r);
-    vA = smoothstep(0., .45, e) * uFade;
-    return p;
-  }`;
-
-const EAGLE_VERT = RIBBON_VERT.replace(/UEPS/g, '.06').replace('PLACE', FORM + `
-  vec3 place(vec3 t, float u) {
-    vec3 p = form(t, u, aMeta);
-    p.xy += vec2(sin(uTime * 1.3 + aMeta.x * 40.), cos(uTime * 1.1 + aMeta.x * 31.)) * .010 * u * aMeta.w;
-    return p;
-  }`);
-
-/* Blue and bronze while it is the house's eagle. uGhost turns it to the silver
-   of a Patronus, which is the same bird with the heraldry let go. */
-const EAGLE_FRAG = `
-  uniform float uTime, uForm, uGhost;
-  varying float vSide; varying float vU; varying float vA; varying float vTint; varying float vSeed;
-  void main() {
-    float v = abs(vSide);
-    float core = smoothstep(.46, .06, v), skirt = pow(1. - v, 2.6);
-    vec3 blue = mix(vec3(.10, .24, .95), vec3(.50, .74, 1.), vU), bronze = vec3(1., .50, .14);
-    blue = mix(blue, mix(vec3(.24, .46, .96), vec3(.74, .90, 1.), vU), uGhost);
-    float tint = vTint * (1. - uGhost * .92);
-    vec3 c = mix(blue, bronze, tint);
-    /* A shine that runs root to tip, each barb on its own clock. */
-    float run = fract(uTime * .22 + vSeed * 3.) * 2.2 - .6;
-    float shine = exp(-pow((vU - run) * 5., 2.));
-    c = c * skirt * (.26 + .10 * uGhost) + mix(c, vec3(1.), (.22 + .5 * shine) * (1. - .75 * tint)) * core * (.44 + shine * .8);
-    float ends = smoothstep(0., .06, vU) * smoothstep(1., .80, vU);
-    gl_FragColor = vec4(c * vA * ends, 0.);
   }`;
 
 const THREAD_VERT = RIBBON_VERT.replace(/UEPS/g, '0.').replace('PLACE', `
@@ -219,160 +156,35 @@ const SPARK_FRAG = `
     gl_FragColor = vec4(vC * g, 0.);
   }`;
 
-/* Motes. Half are the eagle's: they fly the same path as its barbs and then
-   drift off them. */
-const DUST_VERT = `
-  attribute vec4 aMeta; attribute float aU; uniform float uTime, uPx; varying float vA; varying float vTint;
-  ${FORM}
-  void main() {
-    vA = 1.; vec3 p = form(position, aU, aMeta);
-    float life = fract(uTime * (.05 + .07 * aMeta.x) + aMeta.x * 17.);
-    vec3 dir = vec3(sin(aMeta.x * 91.), .55 + .5 * cos(aMeta.x * 57.), cos(aMeta.x * 73.));
-    p += dir * life * .34 * smoothstep(.55, 1., uForm);
-    vA *= sin(3.1416 * life) * (.45 + .55 * sin(uTime * 3. + aMeta.x * 200.));
-    vTint = aMeta.z;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
-    gl_PointSize = (1.6 + 4.2 * fract(aMeta.x * 13.7)) * uPx;
-  }`;
-const DUST_FRAG = `
-  varying float vA; varying float vTint;
-  void main() {
-    float r = length(gl_PointCoord * 2. - 1.); if (r > 1.) discard;
-    vec3 c = mix(vec3(.55, .74, 1.), vec3(1., .68, .36), vTint);
-    gl_FragColor = vec4(c * pow(1. - r, 2.) * max(vA, 0.) * 1.3, 0.);
-  }`;
-
-
-/* The same motes, a hundred times the size and a hundredth the light: the mist
-   a Patronus is made of. */
-const MIST_VERT = DUST_VERT.replace(/gl_PointSize = .*;/, 'gl_PointSize = (46. + 90. * fract(aMeta.x * 13.7)) * uPx * uMist;').replace('varying float vA;', 'uniform float uMist; varying float vA;');
-const MIST_FRAG = `
-  varying float vA; varying float vTint;
-  void main() {
-    float r = length(gl_PointCoord * 2. - 1.); if (r > 1.) discard;
-    gl_FragColor = vec4(vec3(.18, .32, .80) * pow(1. - r, 2.2) * max(vA, 0.) * .13, 0.);
-  }`;
-
-const NOISE = `
-  float h1(float n) { return fract(sin(n) * 43758.5453); }
-  float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
+/* Between the two worlds. The dark comes in from the edges and closes on him;
+   what is left in the middle is the light the Patronus is made of; and it clears
+   outward from wherever the bird has got to. There is no edge in it anywhere:
+   both ways it is smoke, and more than half a window deep. */
+const VEIL_FRAG = `
+  uniform float uShut, uOpen, uTime, uAsp, uGlow; uniform vec2 uAt; varying vec2 vP;
   float h2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-  float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-    return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }`;
-
-/* What he is a silhouette AGAINST. A light directly behind his shoulders, a
-   shaft from above that lands on the hat, and for the verdict, rays. He is
-   near-black, so his edge is only ever as good as what is behind it. */
-const BACK_VERT = `varying vec2 vM; void main() { vM = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
-const BACK_FRAG = `
-  uniform vec3 uCol, uWarm; uniform float uAmt, uBeam, uRays, uTime, uFlash; varying vec2 vM;
-  ${NOISE}
+  float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+    return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
+  float smoke(vec2 p) { return n2(p) * .56 + n2(mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3) * .29 + n2(mat2(1.12, 3.84, -3.84, 1.12) * p + 3.1) * .15; }
   void main() {
-    vec2 p = vM; float r = length(p * vec2(1., .94)), a = atan(p.x, p.y);
-    float g = exp(-r * r * 2.3) * .60 + exp(-r * r * .62) * .24 + exp(-r * r * .20) * .07;
-    /* the shaft: narrow at the top, soft-edged, with dust turning in it */
-    float w = .20 + (3.0 - p.y) * .20, x = p.x / w;
-    float dust = .72 + .5 * n2(vec2(p.x * 5. + uTime * .10, p.y * 2.2 - uTime * .16)) * n2(vec2(p.x * 11., p.y * 5. + uTime * .22));
-    float beam = exp(-x * x * 2.1) * smoothstep(-1.5, 2.1, p.y) * (.55 + .45 * n1(x * 3.4 + 7. + uTime * .05)) * dust;
-    float ray = n1(a * 5. + uTime * .16 + 40.) * n1(a * 11. - uTime * .11 + 90.);
-    float rays = ray * uRays * exp(-r * .62) * smoothstep(.02, .7, r) * .95;
-    vec3 c = uCol * (g + rays + uFlash * exp(-r * r * .55) * .9) * uAmt;
-    c += mix(uCol, vec3(1.), .38) * beam * uBeam * .30;
-    c += uWarm * exp(-pow(length(p - vec2(1.15, -.55)) * 1.05, 2.)) * .085 * uAmt;
-    c *= smoothstep(6.6, 3.4, abs(p.x)) * smoothstep(-3.2, -1.2, p.y);
-    /* A dither the width of one 8-bit step: this is a very dark gradient over
-       a very large area, and it bands without it. */
-    gl_FragColor = vec4(c + (h2(gl_FragCoord.xy) - .5) / 255., 0.);
+    vec2 p = vec2(vP.x * uAsp, vP.y), d = p - uAt; float r = length(d), far = length(vec2(uAsp, 1.)) + .4;
+    /* smoke, folded once by itself, turning slowly round the light */
+    float s1 = smoke(p * 1.05 + vec2(uTime * .05, -uTime * .07)), f = smoke(p * 1.35 + 1.5 * vec2(s1, s1 * .6 + .3) - vec2(uTime * .03, uTime * .05));
+    float w = 1.7, R = mix(far + .3, -w - .4, uShut);
+    float a = smoothstep(R, R + w, r + (f - .5) * .75);
+    float w2 = 1.55, R2 = mix(-w2 - .35, far + .3, uOpen), keep = smoothstep(R2, R2 + w2, r + (f - .5) * .62);
+    float A = a * keep;
+    vec3 c = vec3(.010, .016, .046) + vec3(.030, .058, .170) * f * f * 1.7;
+    float g = exp(-r * r * 1.5) * .55 + exp(-r * r * 9.) * .75;
+    c += (vec3(.13, .24, .62) * (.35 + 1.1 * f) + vec3(.24, .30, .34) * exp(-r * r * 14.)) * g * uGlow;
+    /* lit where it is thin */
+    vec3 rim = vec3(.10, .19, .50) * keep * (1. - keep) * 4. * (.25 + f) * .55 * smoothstep(0., .12, uOpen);
+    gl_FragColor = vec4(c * A + rim * a + (h2(gl_FragCoord.xy) - .5) / 255. * A, A);
   }`;
-
-/* The top face of his block, in the sheet's units, for anything that lies on
-   it. Two things do: the light at his feet, and his shadow, which falls toward
-   us because everything that lights him is behind him. */
-const FACE_CLIP = `
-  uniform vec4 uTopA, uTopB; varying vec2 vS;
-  float side(vec2 a, vec2 b) { return (b.x - a.x) * (vS.y - a.y) - (b.y - a.y) * (vS.x - a.x); }
-  void clipFace() { if (side(uTopA.xy, uTopA.zw) < 0. || side(uTopA.zw, uTopB.xy) < 0. || side(uTopB.xy, uTopB.zw) < 0. || side(uTopB.zw, uTopA.xy) < 0.) discard; }`;
-const POOL_VERT = `varying vec2 vS; void main() { vS = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
-const POOL_FRAG = `
-  uniform vec3 uCol; uniform float uAmt, uR; ${FACE_CLIP}
-  void main() { clipFace(); float r = length(vS * vec2(1., 1.72) - vec2(0., -.10 * uR)) / uR; gl_FragColor = vec4(uCol * (exp(-r * r * 2.4) * .50 + exp(-r * r * .8) * .10) * uAmt, 0.); }`;
-
-const DIM_FRAG = `
-  uniform float uAmt, uR; ${FACE_CLIP}
-  bool onTop() { return side(uTopA.xy, uTopA.zw) >= 0. && side(uTopA.zw, uTopB.xy) >= 0. && side(uTopB.xy, uTopB.zw) >= 0. && side(uTopB.zw, uTopA.xy) >= 0.; }
-  void main() { float r = length(vS * vec2(1., 1.72)) / uR; gl_FragColor = vec4(0., 0., 0., uAmt * (onTop() ? mix(.06, .66, smoothstep(.18, 1.02, r)) : .46)); }`;
-
-/* The wing that changes the scene. Not the eagle's own wing scaled up: that is
-   a drawing in line, and a line drawing cannot hide a page. This is a fan of
-   feathers hinged off the bottom right corner, three rows deep, wide enough to
-   fill the window at the middle of its beat. In front of it the old world; in
-   the gaps between its last feathers, the new one. */
-const WING_FRAG = `
-  uniform float uW, uTime, uAsp; varying vec2 vP;
-  ${NOISE}
-  /* one row of feathers: across is -1..1 over a feather, id is which */
-  void row(float phi, float n, out float across, out float id) { float x = phi * n; id = floor(x); across = fract(x) * 2. - 1.; }
-  void main() {
-    vec2 hinge = vec2(uAsp + .18, -.34), d = vec2(vP.x * uAsp, vP.y) - hinge;
-    float r = length(d), th = degrees(atan(d.y, d.x)); if (th < 0.) th += 360.;
-    float SPAN = 132.;
-    /* The beat eases at both ends and is fastest across the middle. */
-    float lead = mix(82., 318., uW);
-    float bow = 9. * (r - 1.) - 4. * sin(r * 2.2);                 // feathers are not spokes
-    float phi = 1. - (lead - th + bow) / SPAN;                     // 0 at the last feather, 1 at the leading edge
-    vec3 col = vec3(0.); float a = 0.;
-
-    float ahead = phi - 1.;
-    if (ahead > 0.) {
-      /* light thrown in front of the leading edge */
-      col += vec3(.22, .42, 1.) * exp(-ahead * 26.) * .85 + vec3(.6, .8, 1.) * exp(-ahead * 120.);
-    } else if (phi > -.02) {
-      float ac, id;
-      /* primaries */
-      row(phi, 17., ac, id);
-      float open = smoothstep(.24, .0, phi), rnd = h1(id * 3.1 + 2.);
-      float half_ = mix(1.04, .50 - .22 * rnd, open);
-      float aa = fwidth(phi) * 17. * 2.5, in1 = 1. - smoothstep(half_ - max(.05, aa), half_, abs(ac));
-      float fa = ac / max(half_, .2);
-      float shaft = exp(-pow((fa + .22) * 26., 2.));
-      float barb = .5 + .5 * sin((r * 150. - abs(fa + .22) * 26.) + rnd * 6.);
-      float edge = smoothstep(.80, .99, abs(fa));
-      float glint = exp(-pow((r - fract(uTime * .10 + rnd) * 3.4 + .3) * 2.6, 2.));
-      float lit = .35 + .65 * smoothstep(-1., 1., fa);
-      vec3 deep = mix(vec3(.010, .022, .085), vec3(.045, .110, .42), lit * (.55 + .45 * barb));
-      vec3 c = deep + vec3(.30, .52, 1.) * (edge * .34 + shaft * .75) + vec3(.55, .78, 1.) * barb * lit * (.05 + .34 * glint);
-      a = in1; col = c * in1;
-      /* the gap's own light, so a feather's edge is not cut out with scissors */
-      col += vec3(.20, .40, 1.) * (1. - in1) * exp(-(abs(ac) - half_) * 9.) * .5;
-      /* two rows of coverts over their roots */
-      for (int k = 0; k < 2; k++) {
-        float fk = float(k), n = 25. + fk * 11., R = .98 - fk * .42;
-        row(phi + .013 * fk, n, ac, id); rnd = h1(id * 5.7 + fk * 17.);
-        float tip = R * (1. + .10 * rnd) - ac * ac * .085, on = (1. - smoothstep(tip - .014, tip, r)) * smoothstep(-.01, .05, phi - .10 - .05 * rnd);
-        float e2 = exp(-pow((r - tip) * 30., 2.)), sh = exp(-pow((ac + .15) * 16., 2.));
-        lit = .4 + .6 * smoothstep(-1., 1., ac); barb = .5 + .5 * sin(r * 190. - abs(ac + .15) * 22.);
-        c = mix(vec3(.016, .034, .125), vec3(.070, .150, .52), lit * (.6 + .4 * barb)) + vec3(.40, .62, 1.) * (e2 * .55 + sh * .42) + vec3(1., .55, .20) * e2 * .16 * (1. - fk);
-        /* the row above drops a shadow on the row below */
-        col *= 1. - .55 * exp(-max(r - tip, 0.) * 16.) * smoothstep(0., .1, phi) * (1. - on);
-        col = mix(col, c, on); a = max(a, on);
-      }
-      /* the arm, all light */
-      float arm = smoothstep(.90, 1., phi);
-      col += vec3(.45, .68, 1.) * pow(arm, 3.) * .9; a = max(a, arm);
-      float mist = n2(vec2(th * .09, r * 2.4 - uTime * .4)) * n2(vec2(th * .21 + 9., r * 5.));
-      col += vec3(.20, .36, .95) * mist * .34 * a;
-    } else {
-      col += vec3(.16, .32, .9) * exp((phi + .02) * 30.) * .5;
-    }
-    /* It leaves him blue. It is a Patronus, and silver, by the time it has gone. */
-    float sil = smoothstep(.30, .78, uW), L = dot(col, vec3(.24, .46, .30));
-    col = mix(col, L * vec3(1.02, 1.42, 1.86) + vec3(.02, .035, .06) * a, sil * .82);
-    gl_FragColor = vec4(col, a);
-  }`;
-const WING_VERT = `varying vec2 vP; void main() { vP = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
+const VEIL_VERT = `varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }`;
 
 /* A figure before it is there: its outline and its brightest lines in the
-   eagle's light, given up from the feet as the eagle climbs. outside.js masks
+   Patronus's light, given up from the feet as it climbs. outside.js masks
    the real picture in from below by the same number. */
 const GHOST_FRAG = `
   uniform sampler2D map; uniform float uRev, uAmt, uTime; uniform vec2 uTexel; varying vec2 vUv;
@@ -416,78 +228,8 @@ function ribbons(strands) {
   return g;
 }
 
-/* A small seeded generator, so the eagle has the same feathers on every load. */
-function seeded(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-
 /* ==========================================================================
-   4 · THE EAGLE
-   --------------------------------------------------------------------------
-   Drawn, not modelled: an arm curve per wing, feathers hung along it from the
-   tertials by the body to the primaries at the tip, two rows of coverts over
-   their roots, a fanned tail, scales down the chest and a head in profile. A
-   feather is three threads: the shaft and its two edges. `lite` is the same bird
-   for when it is a hand high: shafts only, and fewer of them.
-   ====================================================================== */
-function buildEagle(lite) {
-  const rnd = seeded(7), out = [];
-  const add = (pts, tint, order, wing, w = 2.4) => out.push({ pts, w, meta: [rnd(), order, tint, wing] });
-  const feather = (root, ang, len, wid, bend, tint, order, wing, s, z0) => {
-    const N = 20, mid = [], l = [], r = [];
-    for (let i = 0; i < N; i++) {
-      const u = i / (N - 1), a = ang + bend * u * u;
-      const x = root.x + Math.cos(a) * len * u, y = root.y + Math.sin(a) * len * u;
-      const h = wid * Math.pow(Math.sin(Math.PI * Math.pow(u, .72)), .8), nx = -Math.sin(a), ny = Math.cos(a);
-      const z = z0 + root.z + (wing ? .10 * x * x : 0) - .05 * u;
-      mid.push(new V3(s * x, y, z)); l.push(new V3(s * (x + nx * h), y + ny * h, z)); r.push(new V3(s * (x - nx * h), y - ny * h, z));
-    }
-    if (lite) { add(mid, tint * .5, order, wing, 2.6); return; }
-    add(mid, tint * .5, order, wing, 2.1); add(l, tint, order, wing, 2.7); add(r, tint, order, wing, 2.7);
-  };
-  const D = Math.PI / 180;
-  for (const s of [-1, 1]) {
-    const arm = new T.CatmullRomCurve3([new V3(.10, .12, 0), new V3(.40, .40, 0), new V3(.78, .60, 0), new V3(1.04, .60, 0)]);
-    const F = lite ? 13 : 23;
-    for (let i = 0; i < F; i++) {
-      const t = i / (F - 1), root = arm.getPoint(t);
-      const ang = (t < .5 ? lerp(-100, -74, t / .5) : lerp(-74, 58, Math.pow((t - .5) / .5, 1.12))) * D;
-      const len = t < .5 ? lerp(.40, .60, t / .5) : lerp(.60, .92, Math.sin(Math.PI * .5 * Math.min(1, (t - .5) / .34))) - .16 * ramp(t, .86, 1);
-      feather(root, ang, len, .034 + .010 * t, (t < .5 ? .10 : -.22) , 0, .18 + t * .62, 1, s, 0);
-    }
-    for (const [n, k, off, tint, z] of lite ? [[10, .42, .03, .4, .015]] : [[17, .50, .02, .25, .015], [20, .27, .05, 1, .03]]) {
-      for (let i = 0; i < n; i++) {
-        const t = i / (n - 1) * .97, root = arm.getPoint(t).add(new V3(0, off, 0));
-        const ang = (t < .5 ? lerp(-98, -72, t / .5) : lerp(-72, 50, Math.pow((t - .5) / .5, 1.12))) * D;
-        feather(root, ang, k * (.62 + .45 * t), .028, .05, tint, .12 + t * .55, 1, s, z);
-      }
-    }
-    const lead = []; for (let i = 0; i <= 26; i++) lead.push(arm.getPoint(i / 26).multiply(new V3(s, 1, 1)).add(new V3(0, .075, .04)));
-    add(lead, 1, .10, 1, 3.2);
-  }
-  /* tail */
-  for (let i = -4; i <= 4; i += lite ? 2 : 1) feather(new V3(i * .018, -.40, 0), (-90 + i * 7.5) * D, .60 - Math.abs(i) * .022, .040, 0, i % 2 ? .0 : .35, .05 + Math.abs(i) * .03, 0, 1, -.02);
-  /* body: two flanks and the scales between them */
-  const half = y => .165 * Math.sqrt(clamp01(1 - Math.pow((y + .06) / .42, 2))) + .012;
-  for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= 22; i++) { const y = lerp(.34, -.46, i / 22); p.push(new V3(s * half(y), y, .05)); } add(p, .15, .05, 0, 2.6); }
-  for (let row = 0; row < (lite ? 0 : 11); row++) {
-    const y = lerp(.24, -.36, row / 10), w = half(y), n = Math.max(2, Math.round(w / .042));
-    for (let i = 0; i < n; i++) {
-      const cx = lerp(-w, w, (i + .5 + (row % 2 ? .5 : 0)) / (n + (row % 2 ? 1 : 0)) ), p = [];
-      for (let j = 0; j <= 7; j++) { const a = Math.PI + Math.PI * j / 7; p.push(new V3(cx + Math.cos(a) * .028, y + Math.sin(a) * .044, .09)); }
-      add(p, row < 3 ? 1 : .1, .04 + row * .02, 0, 2.2);
-    }
-  }
-  /* head, looking to its right: crown, beak, throat */
-  const BIG = 1.28, curve = pts => new T.CatmullRomCurve3(pts.map(p => new V3(p[0] * BIG, .24 + (p[1] - .24) * BIG, .07))).getPoints(26);
-  add(curve([[.10, .26], [.115, .40], [.085, .505], [.005, .545], [-.075, .515], [-.125, .468], [-.185, .435], [-.205, .385]]), .1, .02, 0, 3);
-  add(curve([[-.205, .385], [-.165, .405], [-.115, .405], [-.085, .385], [-.075, .33], [-.10, .24]]), .1, .02, 0, 2.6);
-  add(curve([[-.118, .462], [-.112, .432], [-.120, .405]]), 1, .02, 0, 2.4);
-  add(curve([[-.10, .478], [-.055, .470], [-.02, .448]]), 1, .02, 0, 3);
-  for (let i = 0; i < 6; i++) add(curve([[.07 - i * .026, .44 - i * .012], [.085 - i * .03, .36 - i * .014], [.09 - i * .036, .27 - i * .01]]), .6, .03, 0, 1.6);
-  return out;
-}
-
-/* ==========================================================================
-   5 · THE FIGURE
+   4 · THE FIGURE
    ====================================================================== */
 const SEAT = .425;
 
@@ -575,7 +317,7 @@ function buildMan(gltf, uni, shade) {
 }
 
 /* ==========================================================================
-   6 · THE HAT
+   5 · THE HAT
    --------------------------------------------------------------------------
    The model has a face sculpted into it and no way to move it, so the vertex
    shader moves it: everything above the mouth hinges back like a hand puppet,
@@ -635,12 +377,11 @@ function buildHat(gltf, uni, rim) {
 }
 
 /* ==========================================================================
-   7 · MOUNT
+   6 · MOUNT
    ====================================================================== */
-const FOV = 24, DIST = 9, PITCH = 12 * Math.PI / 180;
+const FOV = 24, DIST = 9, PITCH = 13 * Math.PI / 180;
 const HAT_SCALE = 1.40;
-/* The corners of the master block's top face, from its file, 715 by 509. */
-const TOP = [[0, 228.2], [397.6, 0], [714.2, 182.4], [318.2, 413.1]], FOOT = [[714.2, 182.4], [715, 275.7], [317.4, 508], [0, 321.5], [0, 228.2]];
+const CHEST = 1.12;
 
 export async function mount({ sec, stage, base, stations, light, wake }) {
   const canvas = document.createElement('canvas');
@@ -651,9 +392,16 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   const loader = new T.GLTFLoader();
   const [manG, hatG] = await Promise.all([loader.loadAsync(base + 'models/wizard.glb'), loader.loadAsync(base + 'models/hat.glb')]);
 
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, .3, 40);
-  cam.rotation.set(-PITCH, 0, 0); cam.updateMatrixWorld(true);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, .3, 40), rest = cam.clone();
+  cam.rotation.set(-PITCH, 0, 0); cam.updateMatrixWorld(true); rest.rotation.set(-PITCH, 0, 0);
   const camUp = new V3(0, Math.cos(PITCH), -Math.sin(PITCH)), camBack = new V3(0, Math.sin(PITCH), Math.cos(PITCH));
+  /* Slid, never turned, until the foot of the stool is at (ax, ay) on the page
+     and a metre there is ppm pixels. */
+  function aim(c, ax, ay, ppm) {
+    c.aspect = VW / VH; c.zoom = ppm / (VH / (2 * Math.tan(FOV * Math.PI / 360) * DIST)); c.updateProjectionMatrix();
+    c.position.copy(camBack).multiplyScalar(DIST).addScaledVector(camUp, (ay - VH / 2) / ppm); c.position.x = (VW / 2 - ax) / ppm;
+    c.updateMatrixWorld(true);
+  }
 
   /* --- light. The hat and the stool take real ones; he takes his edges ------ */
   const rim = { uRimL: { value: new T.Color() }, uRimR: { value: new T.Color() }, uTopL: { value: new T.Color() }, uRim: { value: 1 } };
@@ -667,33 +415,36 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
      with the page is placed on it. --- */
   const sheet = new T.Group(); sheet.quaternion.copy(cam.quaternion); scene.add(sheet);
   const common = { uRes: { value: new T.Vector2(1, 1) }, uPx: { value: 1 }, uTime: { value: 0 } };
-  const tops = { uTopA: { value: new T.Vector4() }, uTopB: { value: new T.Vector4() } };
 
-  /* --- what lies on his block: his shadow, and the light he sits in ---
+  /* --- the room, and his shadow on the floor of it ---
      All of it is marked solid, though it blends: three draws what is marked
      transparent after everything that is not, whatever its order says, and these
      have to be down before he is. --- */
-  const flat = { ...tops, uM: { value: 1 }, uDark: { value: 0 } };
+  const room = buildRoom(light); scene.add(room.g);
+  const flat = { uDark: { value: 0 } };
   const shade = (geo, skin) => {
     const m = new T.MeshBasicMaterial({ color: 0, transparent: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthFunc: T.LessDepth });
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, flat, { uSheet: { value: sheet.matrixWorld } });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uM; uniform mat4 uSheet; varying vec2 vS;')
+      Object.assign(sh.uniforms, flat);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vS;')
         .replace('#include <project_vertex>', `
           vec4 wp = modelMatrix * vec4(transformed, 1.);
-          /* Laid on the block's own ground plane, 35 degrees up, not the
-             camera's, and thrown toward the reader. */
-          vS = vec2(wp.x + wp.y * .34, wp.z * .577 + wp.y * .60) * uM;
-          vec4 mvPosition = viewMatrix * uSheet * vec4(vS, 0., 1.);
+          /* The window is behind him, so it falls toward the reader. */
+          vS = vec2(wp.x * (1. + .10 * wp.y) + .05 * wp.y, wp.z + wp.y * .74);
+          vec4 mvPosition = viewMatrix * vec4(vS.x, .002, vS.y, 1.);
           gl_Position = projectionMatrix * mvPosition; gl_Position.z = 0.;`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDark;' + FACE_CLIP.replace('varying vec2 vS;', 'varying vec2 vS;'))
-        .replace('#include <opaque_fragment>', 'clipFace(); gl_FragColor = vec4(0., 0., 0., uDark * smoothstep(290., 40., length(vS)));');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDark; varying vec2 vS;')
+        .replace('#include <opaque_fragment>', `if (length(vS) > ${(DAIS - .012).toFixed(3)}) discard; gl_FragColor = vec4(0., 0., 0., uDark * smoothstep(1.42, .10, vS.y));`);
     };
     let s;
     if (skin) { s = new T.SkinnedMesh(geo, m); s.bind(skin.skeleton, skin.bindMatrix); s.position.copy(skin.position); s.quaternion.copy(skin.quaternion); s.scale.copy(skin.scale); skin.parent.add(s); }
     else s = new T.Mesh(geo, m);
     s.frustumCulled = false; s.renderOrder = -7; return s;
   };
+  /* The shadow uses the depth buffer to lie down only once, however many parts
+     of him are over a spot. After it, the buffer is his. */
+  const wipe = new T.Mesh(new T.PlaneGeometry(.01, .01), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }));
+  wipe.frustumCulled = false; wipe.renderOrder = -6; wipe.onAfterRender = () => renderer.clearDepth(); scene.add(wipe);
 
   /* --- him, his stool, the hat --- */
   const turn = new T.Group(); scene.add(turn);
@@ -702,8 +453,8 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   const man = buildMan(manG, { ...rim, ...wear }, shade); turn.add(man.g);
   const hatU = { uJaw: { value: 0 }, uBrow: { value: 0 }, uFlop: { value: 0 }, uSquash: { value: 0 }, uGlow: { value: 0 }, uTip: { value: new T.Vector2() } };
   const hat = buildHat(hatG, hatU, rim); scene.add(hat);
-  for (const o of [...hat.children]) { const s = shade(o.geometry); hat.add(s); man.shadow.push(s); }
-  for (const o of [...st.g.children]) { const s = shade(o.geometry); s.position.copy(o.position); s.quaternion.copy(o.quaternion); st.g.add(s); man.shadow.push(s); }
+  for (const o of [...hat.children]) hat.add(shade(o.geometry));
+  for (const o of [...st.g.children]) { const s = shade(o.geometry); s.position.copy(o.position); s.quaternion.copy(o.quaternion); st.g.add(s); }
   /* Where it sits, held against the head bone so it goes where the head goes. */
   const head = man.bones.Head, B = man.bones, posed = [B.Spine1, B.Spine2, B.Neck, B.Head, B.LeftShoulder, B.RightShoulder];
   man.g.updateMatrixWorld(true);
@@ -712,60 +463,28 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   /* The hat's mouth as he sits facing us: where the thread's path ends. */
   const LIP = new V3(.004, .082, .150).multiplyScalar(HAT_SCALE).add(new V3(.012, 1.252, .052));
 
-  /* --- behind him --- */
-  const halo = new T.Mesh(new T.PlaneGeometry(14, 8.4), new T.ShaderMaterial({ vertexShader: BACK_VERT, fragmentShader: BACK_FRAG, ...GLOW,
-    uniforms: { uCol: { value: new T.Color() }, uWarm: { value: new T.Color() }, uAmt: { value: 1 }, uBeam: { value: 0 }, uRays: { value: 0 }, uFlash: { value: 0 }, uTime: common.uTime } }));
-  halo.quaternion.copy(cam.quaternion); halo.position.set(0, 1.12, -1.4); halo.renderOrder = -5; scene.add(halo);
-  /* The block he sits on is in the page, under this canvas, and light added
-     over it would wash its colour out. So its outline is cut from the halo:
-     drawn into depth first, then depth is cleared for everything after. */
-  halo.material.transparent = false;
-  halo.onAfterRender = () => renderer.clearDepth();
-  const plinth = (() => {
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(18), 3)); g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]);
-    const m = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })); m.frustumCulled = false; m.renderOrder = -6; sheet.add(m); return m;
-  })();
-  /* The house lights are down: his block is dark but for the pool he sits in. */
-  const dim = new T.Mesh(plinth.geometry, new T.ShaderMaterial({ vertexShader: POOL_VERT, fragmentShader: DIM_FRAG, uniforms: { ...tops, uAmt: { value: 0 }, uR: { value: 1 } }, side: T.DoubleSide,
-    transparent: false, depthWrite: false, depthTest: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }));
-  dim.frustumCulled = false; dim.renderOrder = -9; sheet.add(dim);
-  const pool = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ vertexShader: POOL_VERT, fragmentShader: POOL_FRAG, uniforms: { ...tops, uCol: { value: new T.Color() }, uAmt: { value: 0 }, uR: { value: 1 } }, side: T.DoubleSide, ...GLOW, transparent: false }));
-  pool.frustumCulled = false; pool.renderOrder = -8; sheet.add(pool);
+  /* --- the wings at his back, and the bird that leads --- */
+  const wings = buildWings({ lite: light }), bird = buildWings({ lite: light, ghost: true });
+  wings.back.renderOrder = -2; wings.front.renderOrder = 5; bird.back.renderOrder = 6; bird.body.renderOrder = 7;
+  const onWing = r => { const s = r() < .5 ? -1 : 1, a = r(); return [s * (.15 + 1.7 * a), .10 + .5 * a + (r() - .75) * (.5 + .6 * a), (r() - .3) * .5]; };
+  const motes = buildDust(light ? 160 : 420, false, onWing), birdMotes = buildDust(light ? 120 : 260, false, onWing), fog = buildDust(light ? 40 : 80, true, onWing);
+  /* and in the light of the window, before there are any wings */
+  const air = buildDust(light ? 60 : 150, false, r => [(r() - .5) * 3.4, r() * 2.2, -1.8 + r() * 2.6]);
+  wings.g.add(motes.m); bird.g.add(birdMotes.m, fog.m); scene.add(air.m);
+  motes.m.renderOrder = 6; birdMotes.m.renderOrder = 7; fog.m.renderOrder = 5; air.m.renderOrder = -4;
+  motes.u.uDrift.value.set(0, .45, .2); birdMotes.u.uDrift.value.set(0, -.9, 0); fog.u.uDrift.value.set(0, -1.1, 0); air.u.uDrift.value.set(.1, .25, .1);
+  wings.g.visible = bird.g.visible = false; scene.add(wings.g, bird.g);
 
-  /* --- the eagle at his back, and the smaller one that leads --- */
-  function bird(lite, motes, fog) {
-    const strands = buildEagle(lite), rnd = seeded(3), g = new T.Group();
-    const u = { ...common, uPx: { value: 1 }, uForm: { value: 0 }, uFlap: { value: 0 }, uLag: { value: 0 }, uFade: { value: 1 }, uSoar: { value: 0 }, uGhost: { value: 0 }, uMist: { value: 1 }, uSrc: { value: new V3() } };
-    const lines = new T.Mesh(ribbons(strands), new T.ShaderMaterial({ vertexShader: EAGLE_VERT, fragmentShader: EAGLE_FRAG, uniforms: u, side: T.DoubleSide, ...GLOW }));
-    lines.renderOrder = -2; g.add(lines);
-    const pu = { ...u, uPx: { value: 1 } };
-    for (const [n, vs, fs, ord] of [[motes, DUST_VERT, DUST_FRAG, -2], [fog, MIST_VERT, MIST_FRAG, -3]]) {
-      const P = new Float32Array(n * 3), M = new Float32Array(n * 4), U = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        const s = strands[(rnd() * strands.length) | 0], j = (rnd() * s.pts.length) | 0, p = s.pts[j];
-        P.set([p.x, p.y, p.z], i * 3); M.set([rnd(), s.meta[1], rnd() < .3 ? 1 : 0, s.meta[3]], i * 4); U[i] = j / (s.pts.length - 1);
-      }
-      const geo = new T.BufferGeometry();
-      geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('aMeta', new T.BufferAttribute(M, 4)); geo.setAttribute('aU', new T.BufferAttribute(U, 1));
-      const m = new T.Points(geo, new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: pu, ...GLOW })); m.renderOrder = ord; g.add(m);
-    }
-    g.children.forEach(c => { c.frustumCulled = false; }); g.visible = false; scene.add(g);
-    return { g, u, pu };
-  }
-  const crest = bird(false, light ? 800 : 2000, light ? 120 : 220), guide = bird(true, light ? 220 : 420, light ? 90 : 170);
-  guide.g.children.forEach(c => { c.renderOrder = 3; });
+  /* --- what is between the two worlds --- */
+  const veil = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: VEIL_VERT, fragmentShader: VEIL_FRAG, uniforms: { uShut: { value: 0 }, uOpen: { value: 0 }, uGlow: { value: 0 }, uTime: common.uTime, uAsp: { value: 1.6 }, uAt: { value: new T.Vector2() } }, ...OVER, depthTest: false }));
+  veil.frustumCulled = false; veil.renderOrder = 5.5; veil.visible = false; scene.add(veil);
 
-  /* --- the wing across the window --- */
-  const wing = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: WING_VERT, fragmentShader: WING_FRAG, uniforms: { uW: { value: 0 }, uTime: common.uTime, uAsp: { value: 1.6 } },
-    transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }));
-  wing.frustumCulled = false; wing.renderOrder = 20; wing.visible = false; scene.add(wing);
-
-  /* --- sparks: head of the thread, three knots, the hat's mouth, the eagle --- */
+  /* --- sparks: head of the thread, three knots, the hat's mouth, the bird --- */
   const SP = 6, spG = new T.BufferGeometry();
   const spP = new Float32Array(SP * 3), spS = new Float32Array(SP), spC = new Float32Array(SP * 3);
   spG.setAttribute('position', new T.BufferAttribute(spP, 3)); spG.setAttribute('aSize', new T.BufferAttribute(spS, 1)); spG.setAttribute('aCol', new T.BufferAttribute(spC, 3));
   const sparks = new T.Points(spG, new T.ShaderMaterial({ vertexShader: SPARK_VERT, fragmentShader: SPARK_FRAG, uniforms: { uPx: { value: 1 } }, ...GLOW }));
-  sparks.frustumCulled = false; sparks.renderOrder = 4; sheet.add(sparks);
+  sparks.frustumCulled = false; sparks.renderOrder = 5.7; sheet.add(sparks);
   const spark = (i, p, size, r, g, b) => { spP[i * 3] = p.x; spP[i * 3 + 1] = p.y; spP[i * 3 + 2] = p.z; spS[i] = size; spC[i * 3] = r; spC[i * 3 + 1] = g; spC[i * 3 + 2] = b; };
 
   /* --- the three figures ---
@@ -785,7 +504,7 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   /* ------------------------------------------------------------------------
      THE THREAD
      Two lengths of it. The first runs from the clock to the hat's mouth. The
-     second comes back out with the eagle and goes on to the end. Both are laid
+     second comes out with the Patronus and goes on to the end. Both are laid
      once, in sheet units from the foot of his stool, and only rebuilt when the
      layout changes. The world slides past; a path does not move within it.
      --------------------------------------------------------------------- */
@@ -812,6 +531,7 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     return o;
   }
   const inn = strand(7, .62, [1, .62, .30]), outT = strand(7, .34, [.70, .88, 1]);
+  outT.m.renderOrder = 5.6;
   let key = '', coil = [0, 1], mark = {};
 
   function lay(s, M) {
@@ -819,7 +539,7 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     if (k === key) return; key = k;
     const P = (x, y, z) => new V3(x, y, z);
 
-    /* In. It starts lying on the clock, at five, runs up onto his block, and
+    /* In. It starts lying on the clock, at five, runs down to the floor, and
        goes nearly three times round him from the boots to the collar, the way it
        was already going. */
     const cx = s.clock.x, cy = s.clock.y;
@@ -827,7 +547,7 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     const c0 = pts.length, N = 44;
     for (let i = 0; i <= N; i++) {
       const u = i / N, a = .7 - u * 2.81 * Math.PI * 2, r = lerp(.60, .40, u) * M;
-      pts.push(P(Math.cos(a + Math.PI / 2) * r, -(.06 + 1.02 * u) * M + Math.sin(a + Math.PI / 2) * r * .22, Math.sin(a + Math.PI / 2) * r + .16 * M * (1 - u)));
+      pts.push(P(Math.cos(a + Math.PI / 2) * r, -(.06 + 1.02 * u) * M + Math.sin(a + Math.PI / 2) * r * .23, Math.sin(a + Math.PI / 2) * r + .16 * M * (1 - u)));
     }
     const c1 = pts.length - 1;
     const lip = P(LIP.x * M, -(LIP.y * Math.cos(PITCH) - LIP.z * Math.sin(PITCH)) * M, (LIP.y * Math.sin(PITCH) + LIP.z * Math.cos(PITCH)) * M);
@@ -835,14 +555,15 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     pts.push(P(-.52 * M, lip.y + .16 * M, .34 * M), P(-.24 * M, lip.y + .06 * M, lip.z + .22 * M), lip);
     inn.lay(pts, s.phone ? 600 : 900); coil = [inn.at(c0), inn.at(c1)];
 
-    /* On. From over the reader's shoulder, and small by the time it matters.
-       The stops are closer together on a phone, so it swings out less between
-       them; at the desktop's reach it would have to double back. */
+    /* On. From the middle of the window and right up against it, where the wings
+       closed, away into the picture and round the first figure. The stops are
+       closer together on a phone, so it swings out less between them; at the
+       desktop's reach it would have to double back. */
     const wide = s.phone ? .55 : 1; pts = []; mark = {};
     stations.forEach((S, i) => {
       const x = (S.t - s.sortT) * s.spacing * s.AX + s.off.x + S.dx, y = (S.t - s.sortT) * s.spacing * s.AY + s.off.y;
-      const H = S.h, R = S.r, turns = 1.62, n = 26;
-      if (!i) pts.push(P(x - (s.phone ? 150 : 700), y + (s.phone ? 260 : 330), 1900), P(x - (s.phone ? 230 : 640), y + 150, 900), P(x - R * lerp(1.1, 1.9, (wide - .55) / .45), y + 70, 200));
+      const H = S.h, R = S.r, turns = 1.62, n = 26, x0 = x - R * lerp(1.1, 1.9, (wide - .55) / .45), y0 = y + 70;
+      if (!i) pts.push(P(s.mid.x, s.mid.y, 7.35 * M), P(lerp(s.mid.x, x0, .10), lerp(s.mid.y, y0, .06), 5.6 * M), P(lerp(s.mid.x, x0, .52), lerp(s.mid.y, y0, .42), 2.9 * M), P(x0, y0, 200));
       else pts.push(P(x - R * lerp(1.0, 2.1, (wide - .55) / .45), y + 60, -10));
       const a0 = pts.length;
       for (let k = 0; k <= n; k++) {
@@ -858,18 +579,22 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     for (const id in mark) mark[id] = mark[id].map(outT.at);
   }
 
-  /* Scroll to thread, as keys of [progress, how far along]. */
-  const keyed = (K, p) => {
-    if (p <= K[0][0]) return K[0][1];
-    for (let i = 1; i < K.length; i++) if (p <= K[i][0]) return lerp(K[i - 1][1], K[i][1], smooth(ramp(p, K[i - 1][0], K[i][0])));
-    return K[K.length - 1][1];
-  };
+  /* Scroll to thread, as keys of [progress, how far along]. A curve through them
+     that never doubles back and never stops at one just because it is a key. */
+  function keyed(K, p) {
+    const n = K.length - 1; if (p <= K[0][0]) return K[0][1]; if (p >= K[n][0]) return K[n][1];
+    let i = 0; while (p > K[i + 1][0]) i++;
+    const m = j => (K[j + 1][1] - K[j][1]) / (K[j + 1][0] - K[j][0]);
+    const tan = j => { if (!j || j === n) return 0; const a = m(j - 1), b = m(j); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
+    const h = K[i + 1][0] - K[i][0], t = (p - K[i][0]) / h, t2 = t * t, t3 = t2 * t;
+    return K[i][1] * (2 * t3 - 3 * t2 + 1) + tan(i) * h * (t3 - 2 * t2 + t) + K[i + 1][1] * (3 * t2 - 2 * t3) + tan(i + 1) * h * (t3 - t2);
+  }
   const headIn = s => { const at = k => lerp(s.sortP[0], s.sortP[1], k); return keyed([[s.clockP, 0], [s.sortP[0] - .004, coil[0]], [at(.15), lerp(coil[0], coil[1], .34)], [at(Q.weigh[0] - .01), coil[1]], [at(Q.eat[0] - .005), 1]], s.p); };
   function headOut(s) {
-    const K = [[lerp(s.sortP[1], stations[0].p[0], W.back), 0]];
+    const K = [[lerp(s.sortP[1], stations[0].p[0], W.swap - .02), 0]];
     stations.forEach((S, i) => {
       const [a, b] = mark[S.id], [p0, p1] = S.p;
-      K.push([p0 - (i ? .012 : .002), a], [p0 + .014, lerp(a, b, .62)], [lerp(p0, p1, .66), b], [p1 - .002, b + .001]);
+      K.push([p0 - (i ? .011 : .006), a], [p0 + .013, lerp(a, b, .62)], [lerp(p0, p1, .66), b], [p1 - .002, b + .001]);
     });
     K.push([s.endP, 1]); return keyed(K, s.p);
   }
@@ -877,63 +602,72 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   /* ------------------------------------------------------------------------
      STATE
      --------------------------------------------------------------------- */
-  let dpr = 1, VW = 0, VH = 0, last = 0, M = 1, U = 1;
-  const cur = { q: 0, head: 0, out: 0, light: [...HOUSE.none.light], warm: [...HOUSE.none.warm], blk: { top: [...HOUSE.none.top], left: [...HOUSE.none.left], right: [...HOUSE.none.right] },
-    cast: 0, jaw: 0, brow: 0, tipX: 0, tipVX: 0, tipZ: 0, tipVZ: 0, yaw: Math.PI, lean: 0, land: 0, clip: 0, hov: 0, beat: 0, away: false };
+  let dpr = 1, VW = 0, VH = 0, last = 0, M = 1, U = 1, fitted = null;
+  const cur = { q: 0, head: 0, out: 0, light: [...HOUSE.none.light], warm: [...HOUSE.none.warm], push: 1, px: 0,
+    cast: 0, jaw: 0, brow: 0, tipX: 0, tipVX: 0, tipZ: 0, tipVZ: 0, yaw: Math.PI, lean: 0, land: 0, clip: 0, hov: 0, beat: 0, turn: 0 };
   let talkT = -10, talkFor = 0, shoutT = -1, lastHouse = 'none', verdict = 0;
   let mx = 0, my = 0;
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   const prevYaw = { v: Math.PI, y: 0 };
   const hoverP = new V3(), hoverQ = new T.Quaternion(), landP = new V3(), landQ = new T.Quaternion(), _m = new T.Matrix4(), _s = new V3(), _e = new T.Euler(), _p = new V3();
-  const mouth = new V3(), out = { hat: { x: 0, y: 0, r: 0 }, knots: [], reveal: {}, tint: null, front: false };
+  const mouth = new V3(), out = { hat: { x: 0, y: 0, r: 0 }, foot: 0, knots: [], reveal: {}, front: false };
 
   function size() {
     VW = innerWidth; VH = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, light ? 1.6 : 1.75);
     renderer.setPixelRatio(dpr); renderer.setSize(VW, VH, false);
-    common.uRes.value.set(VW, VH); wing.material.uniforms.uAsp.value = VW / VH;
+    common.uRes.value.set(VW, VH); veil.material.uniforms.uAsp.value = VW / VH;
   }
   size();
 
-  const toScreen = v => { _p.copy(v).project(cam); return { x: (_p.x + 1) / 2 * VW, y: (1 - _p.y) / 2 * VH }; };
+  const toScreen = (v, c = cam) => { _p.copy(v).project(c); return { x: (_p.x + 1) / 2 * VW, y: (1 - _p.y) / 2 * VH }; };
   const toSheet = v => sheet.worldToLocal(v.clone());
 
-  /* Everything is drawn once, off the page, before any of it is needed. The
-     eagle is six hundred strands and the wing is a page of shader, and the
-     frames they would otherwise be compiled on are the ones that matter. */
-  const all = [crest.g, guide.g, wing, inn.m, outT.m];
-  all.forEach(o => { o.visible = true; });
-  await renderer.compileAsync(scene, cam);
-  renderer.render(scene, cam); renderer.clear();
-  all.forEach(o => { o.visible = false; });
-  stage.querySelector('.lw-world').after(canvas);
+  /* The names are laid to the window: as far along the wall as it can see and as
+     far up. Measuring that many letters takes a moment, so it is done when the
+     window changes, and not when a phone's address bar comes and goes. */
+  function fit(s) {
+    if (fitted && fitted.w === VW && (s.phone ? Math.abs(fitted.h - VH) < 170 : fitted.h === VH)) return;
+    fitted = { w: VW, h: VH }; aim(rest, VW / 2, s.foot, s.ppm);
+    const stack = VW / VH < 1.2, at = (a, y) => toScreen(onWall(a, y), rest);
+    const most = (ok, lo, hi) => { for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; } return lo; };
+    const edge = VW - (s.phone ? 12 : VW * .032);
+    room.lay({ stack, half: most(a => Math.max(at(a, 0).x, at(a, 1.9).x) < edge, .5, 5.5),
+      arch: most(h => at(0, h).y > VH * (stack ? .285 : .112), .5, 4), top: most(h => at(0, h).y > (stack ? Math.max(VH * .125, 104) : VH * .178), .5, 4) });
+    const l = toScreen(room.at.left, rest); ima.style.left = l.x.toFixed(1) + 'px'; ima.style.top = l.y.toFixed(1) + 'px';
+  }
 
   /* ------------------------------------------------------------------------
      FRAME
-     s: { now, still, phone, ws, spacing, AX, AY, p, q, near, w, ax, ay, ppm, k,
-          sortT, sortP, clockP, endP, clock, off, figures }
-     ppm: page pixels to a metre at the stool. k: his block's scale.
+     s: { now, still, phone, ws, spacing, AX, AY, p, q, near, w, ax, ay, foot,
+          ppm, sortT, sortP, clockP, endP, clock, off, mid, figures }
+     ppm: page pixels to a metre at the stool. foot: where that is, down the
+     window, when he is in the middle of it.
      --------------------------------------------------------------------- */
   function frame(s) {
     const t = s.still ? 4 : s.now / 1000, dt = s.still ? 1 : Math.min(.05, Math.max(.001, t - last)); last = t;
+    const here = s.near > -.50 && s.w < W.swap, shut = here ? ss(s.w, W.close[0], W.close[1]) : 0, idle = s.still ? 0 : 1;
 
-    /* --- the camera: slid sideways, never turned, until the foot of the stool
-       is on its spot on the block. So it travels with the page's own camera,
-       and near things pass faster than far ones without being told to. --- */
+    /* --- the camera. It travels with the page's own, and near things pass
+       faster than far ones without being told to. As the wings close it goes in
+       with them, and what it goes in on ends up in the middle of the window,
+       which is where the bird will be. --- */
     M = s.ppm / s.ws; U = 1 / M;
-    cam.aspect = VW / VH; cam.zoom = s.ppm / (VH / (2 * Math.tan(FOV * Math.PI / 360) * DIST)); cam.updateProjectionMatrix();
-    cam.position.copy(camBack).multiplyScalar(DIST).addScaledVector(camUp, (s.ay - VH / 2) / s.ppm); cam.position.x = (VW / 2 - s.ax) / s.ppm;
-    cam.updateMatrixWorld(true);
+    const push = 1 + 1.25 * Math.pow(shut, 1.35), chest = s.ay - CHEST * Math.cos(PITCH) * s.ppm;
+    aim(cam, s.ax, lerp(chest, VH / 2, shut) + (s.ay - chest) * push, s.ppm * push);
+    /* And it leans, a hand's breadth, with the pointer. The lens shifts the other
+       way, so he stays where he is and it is the room behind him that moves. */
+    cur.px = s.still ? 0 : follow(cur.px, here ? mx * .16 * ss(s.near, -.2, 0) * (1 - shut) : 0, 3, dt);
+    cam.position.x += cur.px; cam.projectionMatrix.elements[8] -= cam.projectionMatrix.elements[0] * cur.px / DIST; cam.updateMatrixWorld(true);
     sheet.scale.set(U, -U, U); sheet.updateMatrixWorld(true);
-    lay(s, M);
-    const px = Math.max(.62, s.ws), hero = s.ppm / 270;
+    lay(s, M); if (s.near > -1.2) fit(s);
     common.uTime.value = t; common.uPx.value = Math.max(.8, s.ws * 1.3);
-    sparks.material.uniforms.uPx.value = dpr * px;
+    sparks.material.uniforms.uPx.value = dpr * px(s);
 
     /* --- progress --- */
-    cur.q = follow(cur.q, s.q, 9, dt);
-    const q = cur.q, here = s.near > -.50 && s.w < W.swap;
-    turn.visible = hat.visible = halo.visible = plinth.visible = dim.visible = pool.visible = here;
+    cur.q = s.still ? s.q : follow(cur.q, s.q, 9, dt);
+    const q = cur.q;
+    turn.visible = hat.visible = room.g.visible = wipe.visible = air.m.visible = here;
 
     /* The verdict plays on its own clock once the scroll has reached it: a
        shout that waits for the scrollbar is not a shout. Scrolling back past
@@ -941,19 +675,13 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     const said = s.q >= Q.shout || s.w > 0;
     if (said && shoutT < 0) shoutT = t;
     if (!said) shoutT = -1;
-    verdict = s.still ? (said ? 1 : 0) : said ? Math.min(1, verdict + dt / 1.6) : Math.max(0, verdict - dt / .5);
+    verdict = s.still ? (said ? 1 : 0) : said ? Math.min(1, verdict + dt / 1.25) : Math.max(0, verdict - dt / .4);
     const since = shoutT < 0 ? 99 : s.still ? 5 : t - shoutT;
 
     const house = houseAt(said ? 1 : s.near < -.35 ? 0 : s.q);
     if (house !== lastHouse) { lastHouse = house; talkT = t; talkFor = house === 'ravenclaw' ? .9 : house === 'none' ? 1.2 : 1.5; }
-
-    /* The blocks behind the wing are the next world's, and that one is green. */
-    const away = s.w >= W.swap, G = HOUSE[house], F = away ? HOUSE.none : G, rate = house === 'ravenclaw' ? 7 : 4.5;
-    for (let i = 0; i < 3; i++) {
-      cur.light[i] = follow(cur.light[i], G.light[i], rate, dt); cur.warm[i] = follow(cur.warm[i], G.warm[i], rate, dt);
-      for (const f of ['top', 'left', 'right']) cur.blk[f][i] = away !== cur.away ? F[f][i] : follow(cur.blk[f][i], F[f][i], rate, dt);
-    }
-    cur.away = away;
+    const G = HOUSE[house], rate = house === 'ravenclaw' ? 7 : 4.5;
+    for (let i = 0; i < 3; i++) { cur.light[i] = follow(cur.light[i], G.light[i], rate, dt); cur.warm[i] = follow(cur.warm[i], G.warm[i], rate, dt); }
     cur.cast = follow(cur.cast, house === 'none' ? 0 : 1, 5, dt);
 
     /* --- the thread, in --- */
@@ -963,45 +691,43 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     inn.u.uHead.value = cur.head; inn.u.uTail.value = lerp(cur.head > .97 ? .38 : -1, 1, pull);
     inn.m.visible = cur.head > .0005 && pull < 1 && !said && s.near > -1.6;
 
-    if (here) actors(s, q, t, dt, since, pull, slurp, said); else crest.g.visible = false;
+    if (here) actors(s, q, t, dt, since, pull, slurp, said, shut, house); else wings.g.visible = false;
 
     /* --- sparks --- */
-    const alive = inn.m.visible ? 1 : 0, hp = inn.on(cur.head, t);
+    const alive = inn.m.visible ? 1 : 0, hp = inn.on(cur.head, t), hero = s.ppm / 270;
     spark(0, hp, 120 * alive * (1 - pull), 1, .74, .48);
-    const glow = here ? Math.max(hatU.uJaw.value * .5 * slurp, Math.exp(-Math.pow((since - .28) * 3.2, 2)) * 1.6, .9 * Math.sin(Math.PI * ramp(q, Q.wings[0] - .02, Q.wings[1] - .03)) * (said ? 1 : 0)) : 0;
-    if (here) spark(4, toSheet(mouth), 420 * hero / px * s.ws * Math.min(1, glow), .34 * glow, .50 * glow, .85 * glow); else spS[4] = 0;
+    const glow = here ? Math.max(hatU.uJaw.value * .5 * slurp, Math.exp(-Math.pow((since - .28) * 3.2, 2)) * 1.6) : 0;
+    if (here) spark(4, toSheet(mouth), 420 * hero / px(s) * s.ws * Math.min(1, glow), .34 * glow, .50 * glow, .85 * glow); else spS[4] = 0;
     hatU.uGlow.value = glow * .9;
 
     fly(s, t, dt);
     spG.attributes.position.needsUpdate = spG.attributes.aSize.needsUpdate = spG.attributes.aCol.needsUpdate = true;
 
-    /* --- the wing across the window --- */
-    const sweep = ramp(s.w, W.sweep[0], W.sweep[1]);
-    wing.visible = sweep > 0 && sweep < 1; wing.material.uniforms.uW.value = smooth(sweep) * .35 + sweep * .65;
-    /* While it is crossing it is over everything, the words included. */
-    out.front = wing.visible;
+    /* --- between the two worlds --- */
+    const v = veil.material.uniforms, on = s.w > W.dark[0] && s.w < W.open[1];
+    veil.visible = on;
+    if (on) {
+      v.uShut.value = ramp(s.w, W.dark[0], W.dark[1]); v.uOpen.value = Math.pow(ramp(s.w, W.open[0], W.open[1]), 1.25);
+      v.uGlow.value = ss(s.w, .34, .54) * (1 - .55 * ss(s.w, .60, .90));
+      /* It closes on the middle of him and opens round the bird. */
+      const c = bird.g.visible ? toScreen(bird.g.position) : null, k = c ? ss(s.w, W.swap, W.swap + .16) : 0;
+      const x = c ? lerp(VW / 2, c.x, k) : s.ax, y = c ? lerp(VH / 2, c.y, k) : lerp(chest, VH / 2, shut);
+      v.uAt.value.set((x / VW * 2 - 1) * VW / VH, 1 - y / VH * 2);
+    }
+    /* While it is up, it is over everything, the words included. */
+    out.front = s.w > W.close[0] + .03 && s.w < W.clear;
 
-    const any = here || inn.m.visible || outT.m.visible || guide.g.visible || wing.visible;
+    const any = here || inn.m.visible || outT.m.visible || bird.g.visible || on;
     if (any) renderer.render(scene, cam); else if (cur.any) renderer.clear();
-    cur.any = any;
-    out.tint = tint(s.near);
-    words(s, house, here, t, said);
+    cur.any = any; out.foot = s.ay;
+    words(s, house, here, t, dt, said);
     return out;
   }
+  const px = s => Math.max(.62, s.ws);
 
-  function actors(s, q, t, dt, since, pull, slurp, said) {
+  function actors(s, q, t, dt, since, pull, slurp, said, shut, house) {
     const idle = s.still ? 0 : 1, boom = said ? Math.exp(-since * 2.6) : 0;      // the kick, gone in a second
     const open = ss(q, Q.wings[0], Q.wings[1]);
-
-    /* --- his block, in the sheet's units --- */
-    const c = TOP.map(([x, y]) => [(x - s.at.x) * s.k, (y - s.at.y) * s.k]);
-    tops.uTopA.value.set(...c[0], ...c[1]); tops.uTopB.value.set(...c[2], ...c[3]);
-    if (cur.k !== s.k) {
-      cur.k = s.k; const a = plinth.geometry.attributes.position;
-      [TOP[0], TOP[1], ...FOOT.slice(0, 4)].forEach(([x, y], i) => a.setXYZ(i, ((x - 357) * .995 + 357 - s.at.x) * s.k, ((y - 254) * .994 + 254 - s.at.y) * s.k, 0)); a.needsUpdate = true;
-      const R = 1.15 * M; pool.geometry.dispose(); pool.geometry = new T.PlaneGeometry(R * 3, R * 2.2); pool.material.uniforms.uR.value = dim.material.uniforms.uR.value = R;
-    }
-    flat.uM.value = M;
 
     /* --- he turns to face us --- */
     const arrive = ss(s.near, -.62, 0) * .45 + ss(q, 0, Q.gryffindor[0]) * .55;
@@ -1054,7 +780,7 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     const talk = t - talkT, talking = talk > 0 && talk < talkFor && weight > .5 && !said ? 1 : 0;
     const flap = Math.abs(Math.sin(t * 10.5)) * (.55 + .45 * Math.sin(t * 4.3 + 1)) * Math.min(1, (talkFor - talk) * 5);
     let jaw = talking * flap * .34 + slurp * (.17 + .05 * Math.sin(t * 17));
-    if (said) jaw = Math.max(since < 1.5 ? .62 * ss(since, 0, .12) * (1 - ss(since, .95, 1.45)) : 0, .05, .34 * Math.sin(Math.PI * open));
+    if (said) jaw = Math.max(since < 1.5 ? .62 * ss(since, 0, .12) * (1 - ss(since, .95, 1.45)) : 0, .05);
     cur.jaw = s.still ? jaw : follow(cur.jaw, jaw, 26, dt);
     hatU.uJaw.value = cur.jaw;
     const brow = said ? 1 : H === 'slytherin' ? -.9 : talking ? .7 : H === 'none' && q > .6 ? -.8 : .1 + .3 * Math.sin(t * .9);
@@ -1083,50 +809,62 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
 
     /* --- light. Down to almost nothing while the hat eats, so that there is
        somewhere for the answer to come up from. --- */
-    const L = cur.light, Wm = cur.warm, inL = ss(s.near, -.50, -.10), cast = cur.cast;
-    const hush = 1 - .62 * ss(q, Q.weigh[0], Q.weigh[0] + .05) * (said ? 1 - ss(since, 0, .10) : 1);
+    const L = cur.light, Wm = cur.warm, inL = ss(s.near, -.46, -.08), cast = cur.cast;
+    const hush = 1 - .60 * ss(q, Q.weigh[0], Q.weigh[0] + .05) * (said ? 1 - ss(since, 0, .10) : 1);
     const lum = inL * hush, tl = (a, b) => lerp(a, 1, b);
     rim.uRimL.value.setRGB(L[0], L[1], L[2]); rim.uRimR.value.setRGB(Wm[0], Wm[1], Wm[2]); rim.uTopL.value.setRGB(tl(L[0], .35), tl(L[1], .35), tl(L[2], .35));
-    rim.uRim.value = (1.15 + .35 * cast + boom * 2.2 + .5 * open) * lum;
+    rim.uRim.value = (1.15 + .35 * cast + boom * 2.2 + .35 * open) * lum;
     back.color.setRGB(L[0], L[1], L[2]); back.intensity = (3.4 + 2.0 * cast + 7 * boom) * lum;
     side.color.setRGB(Wm[0], Wm[1], Wm[2]); side.intensity = (2.4 + 1.0 * cast) * lum;
     face.color.setRGB(lerp(1, L[0], cast * .35), lerp(.90, L[1], cast * .35), lerp(.80, L[2], cast * .35));
     face.intensity = (1.7 + .4 * cast) * lum; sky.intensity = (.7 + .3 * cast) * lum;
-    const hu = halo.material.uniforms;
-    hu.uCol.value.setRGB(L[0], L[1], L[2]); hu.uWarm.value.setRGB(Wm[0], Wm[1], Wm[2]);
-    hu.uAmt.value = (.92 + .16 * cast) * lum; hu.uBeam.value = (1.25 + .15 * cast - .7 * open) * lum;
-    hu.uRays.value = said ? ss(since, .10, 1.1) * (.85 - .5 * open) : 0; hu.uFlash.value = boom * ss(since, 0, .07) * 1.1;
-    pool.material.uniforms.uCol.value.setRGB(tl(L[0], .3), tl(L[1], .3), tl(L[2], .3)); pool.material.uniforms.uAmt.value = (.42 + .35 * cast + boom + .3 * open) * lum;
-    dim.material.uniforms.uAmt.value = inL * (1 - .30 * cast) * (said ? 1 - .25 * ss(since, 0, .6) : 1);
-    flat.uDark.value = .70 * inL;
+    flat.uDark.value = .78 * inL;
 
-    /* --- the wings --- */
-    crest.g.visible = said && open > .001;
-    if (crest.g.visible) {
-      const lift = ss(s.w, W.lift[0], W.lift[1]), form = s.still ? open : clamp01(open * 1.02), wide = s.phone ? .66 : 1;
-      const beat = 1.7 + lift * 3, ph = t * beat, amp = (.34 + .7 * (1 - ss(form, .55, 1))) * (1 - lift) + lift * 1.3;
-      const cu = crest.u;
-      cu.uForm.value = form; cu.uFlap.value = Math.sin(ph) * amp * idle - .42 * (1 - lift); cu.uLag.value = Math.sin(ph - 1.15) * amp * idle; cu.uGhost.value = ss(s.w, 0, .25);
-      cu.uPx.value = Math.max(.8, s.ws * 1.3) * (1 + lift * 1.6); crest.pu.uPx.value = dpr * px(s) * (1 + lift * 2); crest.pu.uMist.value = s.ppm / 280;
-      /* Up off his shoulders, over his head, and over ours. */
-      const rise = ss(lift, 0, .62), near = Math.pow(ramp(lift, .42, 1), 2);
-      crest.g.position.set(mx * -.04 * idle + near * .3, 1.06 + Math.sin(ph + 1.4) * .02 * idle + rise * 1.05 + near * .7, -.46 + near * 6);
-      crest.g.rotation.set(-.04 + near * .7, .02 + mx * .05 * idle, -lift * .16);
-      crest.g.scale.setScalar(1.06 * wide * (1 + .1 * lift));
-      cu.uFade.value = (1 - ss(s.w, .26, W.lift[1])) * (.92 + .08 * lift);
-      crest.g.updateMatrixWorld(true);
-      cu.uSrc.value.copy(mouth); crest.g.worldToLocal(cu.uSrc.value);
+    /* --- the room. Focus goes from the wall to the wings as they open: what is
+       behind a thing with that many edges has to stop having any. --- */
+    const lit = said ? verdict : 0, soft = open * .016 + shut * .12, flash = boom * ss(since, 0, .07);
+    room.clock.value = t; room.col.value.setRGB(L[0], L[1], L[2]); room.warm.value.setRGB(Wm[0], Wm[1], Wm[2]);
+    const goal = house === 'gryffindor' ? 1 : house === 'hufflepuff' ? 2 : house === 'slytherin' ? 3 : q > .5 ? 4 : 0;
+    cur.turn = s.still ? goal : follow(cur.turn, goal, 3.2, dt);
+    for (const m of room.slabs) { const u = m.material.uniforms; u.uAmt.value = (.92 + .22 * cast) * hush * (1 - .25 * open); u.uShow.value = inL; u.uTurn.value = cur.turn * Math.PI / 2; u.uFlash.value = flash; }
+    const wu = room.win.material.uniforms;
+    wu.uAmt.value = lum * (1 - .22 * open); wu.uCast.value = inL; wu.uFlash.value = flash; wu.uRays.value = said ? ss(since, .10, 1.1) * (.9 - .45 * open) : 0;
+    wu.uSoft.value = soft * .8; wu.uFrame.value = room.at.stack ? 1 : 1 - ss(lit, 0, .25); wu.uTurn.value = -cur.turn * Math.PI / 6;
+    for (const id in room.words) {
+      const w = room.words[id], on = id === house; w.fill = s.still ? +on : follow(w.fill, on ? 1 : 0, on ? 9 : 13, dt);
+      const show = w.fill > .01 && inL > .01; for (const m of [w.face, w.floor, w.shaft]) if (m) m.visible = show;
+      if (!show) continue;
+      const c = HOUSE[id].light; w.u.uInk.value.setRGB(tl(c[0], .12), tl(c[1], .12), tl(c[2], .12));
+      w.u.uAmt.value = w.fill * inL * (1 - .52 * open); w.u.uSink.value = (1 - w.fill) * .10 * (id === 'ravenclaw' ? 0 : 1);
+      if (id === 'ravenclaw') { w.u.uOn.value = Math.max(.0001, lit); w.u.uSoft.value = soft; w.u.uFlash.value = flash; }
+    }
+    air.u.uTime.value = t; air.u.uPx.value = dpr * px(s) * .8; air.u.uFade.value = lum * .55 * (1 - shut);
+
+    /* --- the wings. They come off his shoulders folded, open, and hold. On the
+       way out they lift, once, and close round him. --- */
+    wings.g.visible = said && open > .001;
+    if (wings.g.visible) {
+      const u = wings.u, wide = s.phone ? .60 : Math.min(.92, .92 * VW / VH / 1.72), bre = Math.sin(t * 1.15) * idle, gather = Math.sin(Math.PI * ramp(shut, 0, .55));
+      wings.pose({ open, raise: .06 * bre - .10 * (1 - open) + .42 * gather, wrap: ss(shut, .10, .85), long: s.phone ? .75 : 0, dt, still: s.still });
+      u.uCurl.value = lerp(.22 + .05 * bre + .5 * (1 - open), 1.36, lerp(shut, ss(shut, 0, .92), .5));
+      u.uFlex.value = -.10 * bre * open + .30 * gather; u.uTime.value = t;
+      u.uCol.value.setRGB(L[0], L[1], L[2]); u.uWarm.value.setRGB(Wm[0], Wm[1], Wm[2]);
+      u.uLight.value = 1.25 + .5 * (1 - open) * open * 4; u.uShine.value = 1 - .8 * ss(shut, .2, .7); u.uFade.value = ss(open, 0, .12); u.uSoft.value = .20 * ss(shut, .35, 1);
+      u.uCut.value = lerp(1.6, .12, ss(shut, 0, .3)); wings.front.visible = shut > .01;
+      wings.g.position.set(mx * -.03 * idle, 1.03 + .012 * bre + .10 * gather + .82 * ss(shut, .2, 1), -.30 - .10 * shut);
+      wings.g.rotation.set(.02, mx * .05 * idle * (1 - shut), 0);
+      wings.g.scale.setScalar(wide * lerp(.62, 1, ss(open, 0, .8)) * (1 + Math.max(.75, .66 * VW / VH) * ss(shut, 0, .9)));
+      motes.u.uTime.value = t; motes.u.uPx.value = dpr * px(s); motes.u.uFade.value = ss(open, .3, 1);
     }
 
     /* --- where the words go --- */
-    const top = toScreen(_s.copy(mouth));
+    const top = toScreen(mouth);
     out.hat.x = top.x; out.hat.y = top.y; out.hat.r = .36 * s.ppm;
   }
-  const px = s => Math.max(.62, s.ws);
 
   /* ------------------------------------------------------------------------
      THE PATRONUS
-     One bird, at the head of the thread, from the wing to the way out. Where it
+     One bird, at the head of the thread, from the dark to the way out. Where it
      is comes from the scroll; how it holds itself comes from how fast that is
      going. Moving, it lies along the path and beats. Stopped, it hangs upright
      over the figure it has just drawn, facing the words.
@@ -1135,8 +873,8 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   function fly(s, t, dt) {
     const idle = s.still ? 0 : 1, to = headOut(s), was = cur.out;
     cur.out = s.still || Math.abs(to - cur.out) > .5 ? to : follow(cur.out, to, 6.5, dt);
-    const h = cur.out, gone = ss(h, .93, .995), on = s.w > W.back - .04 && gone < 1;
-    guide.g.visible = outT.m.visible = on;
+    const h = cur.out, gone = ss(h, .93, .995), born = ss(s.w, W.swap, W.swap + .13), on = s.w >= W.swap && gone < 1;
+    bird.g.visible = outT.m.visible = on;
     out.knots.length = 0;
 
     /* What it has uncovered so far. */
@@ -1149,35 +887,43 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
       const gu = c.g.material.uniforms; gu.uRev.value = rev; gu.uAmt.value = ss(h, a - .06, a - .005) * (1 - ss(rev, .90, 1)); c.g.visible = gu.uAmt.value > .002;
     }
     spS[1] = spS[2] = spS[3] = spS[5] = 0;
-    if (!on) return;
+    if (!on) { cur.flew = false; return; }
 
     /* --- where, and which way --- */
     const at = outT.on(h, t, true).clone(), speed = Math.abs(cur.out - was) / dt * outT.total;
+    const near = clamp01(at.z / (7.35 * M));                                 // 1 against the glass, 0 in the picture
+    /* The camera is already moving when it appears, and anything that close to
+       the glass would be swept off by that. So it starts out going with it. */
+    const held = ss(near, .30, 1), hx = ((VW / 2 - s.ax) / s.ws - s.mid.x) * held, hy = ((VH / 2 - s.ay) / s.ws - s.mid.y) * held;
     const bob = Math.sin(t * 2.2) * 7 * idle, sway = Math.sin(t * 1.1) * 5 * idle;
-    cur.hov = s.still ? 1 : follow(cur.hov, 1 - ss(speed, 90, 620), speed > 300 ? 7 : 2.6, dt);
-    outT.u.uEnd.value.set(sway, bob, 0); outT.u.uPin.value.set(h - .03, h);
-    outT.u.uHead.value = h; outT.u.uTail.value = -1; outT.u.uFade.value = 1 - gone;
-    Pw.set(at.x + sway, at.y + bob, at.z); spark(5, Pw, 110 + 40 * (1 - cur.hov), .26 * (1 - gone), .44 * (1 - gone), .90 * (1 - gone));
+    at.x += hx; at.y += hy;
+    cur.hov = s.still ? 1 : follow(cur.hov, Math.max(1 - ss(speed, 90, 620), ss(near, .45, .95)), speed > 300 ? 7 : 2.6, dt);
+    if (!cur.flew) cur.hov = 1;
+    outT.u.uEnd.value.set(sway + hx, bob + hy, 0); outT.u.uPin.value.set(h - .03, h);
+    outT.u.uHead.value = h; outT.u.uTail.value = -1; outT.u.uFade.value = (1 - gone) * (1 - ss(near, .25, .8));
+    const k0 = (1 - gone) * born * (1 - .7 * near);
+    Pw.set(at.x + sway, at.y + bob, at.z); spark(5, Pw, 110 + 40 * (1 - cur.hov), .26 * k0, .44 * k0, .90 * k0);
     sheet.localToWorld(Pw);
 
     _s.copy(outT.on(Math.min(1, h + .006), t, true)).sub(outT.on(Math.max(0, h - .006), t, true).clone());
     Y.set(_s.x, -_s.y, _s.z).applyQuaternion(cam.quaternion).normalize();
     Z.copy(camBack).multiplyScalar(.62).addScaledVector(camUp, .78); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); X.crossVectors(Y, Z);
     flyQ.setFromRotationMatrix(_m.makeBasis(X, Y, Z));
-    Z.copy(camBack).addScaledVector(camUp, .10).normalize(); Y.copy(camUp).applyAxisAngle(Z, -.10 + Math.sin(t * .9) * .05 * idle); X.crossVectors(Y, Z).normalize(); Y.crossVectors(Z, X);
+    Z.copy(camBack).addScaledVector(camUp, .10).normalize(); Y.copy(camUp).applyAxisAngle(Z, (-.10 + Math.sin(t * .9) * .05 * idle) * (1 - near)); X.crossVectors(Y, Z).normalize(); Y.crossVectors(Z, X);
     hangQ.setFromRotationMatrix(_m.makeBasis(X, Y, Z));
     flyQ.slerp(hangQ, cur.hov);
-    if (s.still || !cur.flew) guide.g.quaternion.copy(flyQ); else guide.g.quaternion.slerp(flyQ, 1 - Math.exp(-9 * dt));
+    if (s.still || !cur.flew) bird.g.quaternion.copy(flyQ); else bird.g.quaternion.slerp(flyQ, 1 - Math.exp(-6.5 * dt));
     cur.flew = true;
 
-    const span = (s.phone ? 260 : 350) * U / 3.6, gu = guide.u;
-    cur.beat += dt * lerp(7.5, 3.4, cur.hov);
-    gu.uForm.value = 1; gu.uGhost.value = 1; gu.uSoar.value = 1 - cur.hov;
-    gu.uFlap.value = Math.sin(cur.beat) * lerp(.95, .55, cur.hov) * idle; gu.uLag.value = Math.sin(cur.beat - 1.15) * lerp(.9, .6, cur.hov) * idle;
-    gu.uPx.value = Math.max(.9, s.ws * 1.4); guide.pu.uPx.value = dpr * Math.max(.5, s.ws * .72); guide.pu.uMist.value = 1;
-    gu.uFade.value = (1 - gone) * 1.35;
-    guide.g.position.copy(Pw).addScaledVector(Y.set(0, 1, 0).applyQuaternion(guide.g.quaternion), span * .55); guide.g.scale.setScalar(span);
-    guide.g.updateMatrixWorld(true);
+    const span = (s.phone ? 250 : 340) * U / 3.7, u = bird.u;
+    cur.beat += dt * lerp(lerp(7.5, 3.2, cur.hov), 2.2, near);
+    const f1 = Math.sin(cur.beat) * idle, f2 = Math.sin(cur.beat - 1.15) * idle, air_ = 1 - cur.hov;
+    bird.pose({ open: lerp(1, .80 + .20 * born, near), raise: lerp(.55 * f1 - .10, .22 * f1, air_), fan: lerp(1.1, .55, air_), dt, still: s.still });
+    u.uCurl.value = lerp(.16 + .22 * f2, .10 + .62 * f1, air_); u.uFlex.value = -.22 * f2; u.uTime.value = t;
+    u.uLight.value = 1.5; u.uShine.value = 1; u.uSoft.value = .55 * ss(near, .25, 1); u.uFade.value = (1 - gone) * born * lerp(1.25, .85, near);
+    for (const d of [birdMotes, fog]) { d.u.uTime.value = t; d.u.uPx.value = dpr * Math.max(.5, s.ws * .72) * (1 + 1.6 * near); d.u.uFade.value = (1 - gone) * born; }
+    bird.g.position.copy(Pw).addScaledVector(Y.set(0, 1, 0).applyQuaternion(bird.g.quaternion), span * .74 * (1 - near)); bird.g.scale.setScalar(span);
+    bird.g.updateMatrixWorld(true);
 
     /* --- a knot for each thing it has shown. Tied at its tail, where the name
        of it hangs while the bird does; then it falls behind along the thread,
@@ -1191,52 +937,83 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     });
   }
 
-  /* The house's colour, spreading over the blocks from where he sits. Returns
-     null while there is nothing to say, so the caller writes nothing. */
-  const hold = [HOUSE.none.top, HOUSE.none.left, HOUSE.none.right];
-  function tint(near) {
-    const c = cur.blk, d = Math.abs(c.top[0] - hold[0][0]) + Math.abs(c.top[1] - hold[0][1]) + Math.abs(c.top[2] - hold[0][2]);
-    if (d < 1.5 || near < -.6) return null;
-    const css = a => `rgb(${a[0] | 0},${a[1] | 0},${a[2] | 0})`;
-    return [css(c.top), css(c.left), css(c.right)];
-  }
-
   /* ------------------------------------------------------------------------
      WORDS
-     The lines are in the markup. This says which one is up, and keeps the
-     hat's beside the hat.
+     The lines are in the markup. This says which one is up, and draws what it
+     is written in: the same thread, out of the hat's mouth and once round the
+     words, never quite still.
      --------------------------------------------------------------------- */
-  const says = sec.querySelector('.lw-says'), btn = sec.querySelector('.lw-hat-btn'), name = sec.querySelector('.lw-name');
+  const says = sec.querySelector('.lw-says'), btn = sec.querySelector('.lw-hat-btn'), ima = sec.querySelector('.lw-ima');
   const lines = Object.fromEntries([...says.querySelectorAll('[data-say]')].map(e => [e.dataset.say, e]));
   const knotEl = Object.fromEntries([...sec.querySelectorAll('[data-knot]')].map(e => [e.dataset.knot, e]));
-  let sayW = 0, line = null, shown = '', winged = null, pokes = 0, pokeT = -10;
+  let shown = '', pokes = 0, pokeT = -10;
 
-  /* The answer, a letter at a time, out of the hat. Each word is already set to
-     the width of the window by outside.css; this only throws the letters. */
-  const letters = [...name.querySelectorAll('[data-house="ravenclaw"] i')];
-  function cutLetters() {
-    /* One light across the word; one a line where it breaks. */
-    const [a, b] = letters[0].parentNode.parentNode.children, one = a.offsetTop === b.offsetTop, w1 = a.offsetWidth + b.offsetWidth;
-    for (const el of letters) {
-      const p = el.parentNode, x = el.offsetLeft - p.offsetLeft + (one && p === b ? a.offsetWidth : 0);
-      el.style.setProperty('--w', (one ? w1 : p.offsetWidth) + 'px'); el.style.setProperty('--x', -x + 'px');
+  /* A word at a time, at about the speed the jaw goes. */
+  for (const p of Object.values(lines)) {
+    let i = 0;
+    const walk = n => {
+      if (n.nodeType === 1) return [...n.childNodes].forEach(walk);
+      const f = document.createDocumentFragment();
+      n.data.split(/(\s+)/).forEach(w => { if (!w.trim()) return f.append(w); const e = document.createElement('i'); e.textContent = w; e.style.setProperty('--i', i++); f.append(e); });
+      n.replaceWith(f);
+    };
+    [...p.childNodes].forEach(walk);
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), part = (n, c) => { const e = document.createElementNS(svg.namespaceURI, n); e.setAttribute('class', c); svg.append(e); return e; };
+  const pane = part('path', 'lw-say-pane'), haze = part('path', 'lw-say-haze'), string = part('path', 'lw-say-string'), tip = part('circle', 'lw-say-tip');
+  tip.setAttribute('r', 2.6); says.prepend(svg);
+
+  const say = { id: null, k: 0, w: 0, h: 0, on: false };
+  const N = 96, XS = new Float32Array(N + 1), YS = new Float32Array(N + 1), LS = new Float32Array(N + 1), TAIL = 22;
+  const power = v => Math.sign(v) * Math.sqrt(Math.abs(v));
+  /* A box that has wrapped is as wide as it is allowed to be, not as wide as what
+     is in it, and a string drawn round it would be round nothing on one side. */
+  function measure(p) {
+    p.style.width = ''; let r = 0; const at = p.getBoundingClientRect(), st = getComputedStyle(p);
+    for (const w of p.querySelectorAll('i')) r = Math.max(r, w.offsetLeft + w.offsetWidth);
+    p.style.width = Math.min(at.width, Math.ceil(r + parseFloat(st.paddingRight) + 2)) + 'px';
+    say.w = p.offsetWidth; say.h = p.offsetHeight;
+  }
+  function speak(s, want, t, dt) {
+    if (want !== say.id) {
+      if (say.id && say.on) { lines[say.id].removeAttribute('data-on'); say.on = false; }
+      say.k = s.still || !say.id ? 0 : Math.max(0, say.k - dt / .20);
+      if (!say.k) { say.id = want; if (want) measure(lines[want]); }
+    } else if (want) say.k = s.still ? 1 : Math.min(1, say.k + dt / .66);
+    svg.style.opacity = say.id && say.k ? 1 : 0;
+    if (!say.id || !say.k) return;
+    const p = lines[say.id];
+    if (want === say.id && !say.on && say.k > .30) { say.on = true; p.setAttribute('data-on', ''); }
+
+    /* Beside the hat where there is room for that; on a phone there is only room
+       under his feet, and the string goes down past him to it. */
+    const a = say.w / 2, b = say.h / 2, r = out.hat.r, mxX = out.hat.x, myY = out.hat.y;
+    const cx = s.phone ? VW / 2 : Math.min(mxX + r * 1.70 + a, VW - 16 - a), cy = s.phone ? Math.min(out.foot + .24 * s.ppm + b, VH - b - 82) : Math.min(myY + r * .18, VH - b - 20);
+    /* Joins the outline going its way, from the left, or from above on a phone. */
+    const th0 = s.phone ? -.62 : Math.PI + .10, turns = Math.PI * 2 + .34, wob = v => (Math.sin(v * 3 + t * 1.3) * 1.9 + Math.sin(v * 5 - t * .9) * 1.2);
+    const rim_ = (th, out_) => { const c = Math.cos(th), n = Math.sin(th), g = wob(th) + out_; return [cx + power(c) * a + c * g, cy + power(n) * b + n * g]; };
+    const [ex, ey] = rim_(th0, 0), [ex2, ey2] = rim_(th0 + .02, 0), el = Math.hypot(ex2 - ex, ey2 - ey) || 1, reachK = Math.hypot(ex - mxX, ey - myY) * .46;
+    const c1x = mxX + (s.phone ? r * .95 : r * .34), c1y = myY + (s.phone ? r * .10 : r * .30), c2x = ex - (ex2 - ex) / el * reachK, c2y = ey - (ey2 - ey) / el * reachK;
+    for (let i = 0; i <= N; i++) {
+      if (i <= TAIL) {
+        const u = i / TAIL, v = 1 - u, A = v * v * v, B_ = 3 * v * v * u, C = 3 * v * u * u, D = u * u * u;
+        XS[i] = A * mxX + B_ * c1x + C * c2x + D * ex; YS[i] = A * myY + B_ * c1y + C * c2y + D * ey;
+      } else { const u = (i - TAIL) / (N - TAIL), q = rim_(th0 + u * turns, Math.max(0, u - .93) * 90); XS[i] = q[0]; YS[i] = q[1]; }
+      LS[i] = i ? LS[i - 1] + Math.hypot(XS[i] - XS[i - 1], YS[i] - YS[i - 1]) : 0;
     }
-    name.dataset.cut = '';
-  }
-  cutLetters(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cutLetters);
-  let running = [];
-  function spell() {
-    const Mo = window.Motion; running.forEach(a => a.stop()); running = [];
-    if (!Mo || !Mo.animate) return;
-    const at = letters.map(el => { const r = el.getBoundingClientRect(); return [out.hat.x - (r.left + r.width / 2), out.hat.y - (r.top + r.height / 2)]; });
-    running = letters.map((el, i) => Mo.animate(el, { x: [at[i][0] * .86, 0], y: [at[i][1] * .8, 0], scale: [.12, 1], rotate: [(i - 4) * 7, 0], opacity: [0, 1] },
-      { type: 'spring', visualDuration: .46, bounce: .32, delay: .10 + Math.abs(at[i][0]) / VW * .22 }));
+    const e = say.k * say.k * (3 - 2 * say.k), len = LS[N] * e; let d = `M${XS[0].toFixed(1)} ${YS[0].toFixed(1)}`, hx = XS[0], hy = YS[0];
+    for (let i = 1; i <= N && LS[i - 1] < len; i++) {
+      const f = Math.min(1, (len - LS[i - 1]) / (LS[i] - LS[i - 1] || 1)); hx = lerp(XS[i - 1], XS[i], f); hy = lerp(YS[i - 1], YS[i], f); d += `L${hx.toFixed(1)} ${hy.toFixed(1)}`;
+    }
+    string.setAttribute('d', d); haze.setAttribute('d', d); tip.setAttribute('cx', hx.toFixed(1)); tip.setAttribute('cy', hy.toFixed(1));
+    let g = ''; for (let i = TAIL; i <= N - 5; i++) g += (g ? 'L' : 'M') + XS[i].toFixed(1) + ' ' + YS[i].toFixed(1);
+    pane.setAttribute('d', g + 'Z'); pane.style.opacity = ss(say.k, .22, .75).toFixed(2);
+    p.style.transform = `translate3d(${(cx - a).toFixed(1)}px,${(cy - b).toFixed(1)}px,0)`;
   }
 
-  function words(s, house, here, t, said) {
+  function words(s, house, here, t, dt, said) {
     const q = s.q;
-    if (house !== shown) { if (house === 'ravenclaw' && here) { letters.forEach(el => { el.style.transform = ''; }); spell(); } shown = house; sec.dataset.lwHouse = house; }
-    const wg = said && (q > Q.wings[0] + .03 || s.w > 0); if (wg !== winged) { winged = wg; sec.toggleAttribute('data-lw-wings', wg); }
+    if (house !== shown) { shown = house; sec.dataset.lwHouse = house; }
 
     let want = null;
     if (here && s.near > -.3 && s.w < .02) {
@@ -1246,10 +1023,9 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
       else if (q >= Q.weigh[0]) want = q < Q.eat[0] + .012 ? 'weigh' : ramp(q, Q.eat[0], Q.eat[1]) < BITE[2] + .06 ? 'eat' : 'settles';
       if (t - pokeT < 1.9) want = 'poke' + (1 + pokes % 3);
     }
-    if (want !== line) { if (line) lines[line].removeAttribute('data-on'); if (want) lines[want].setAttribute('data-on', ''); line = want; }
-    /* Clear of his shoulder where there is room for that, and never past the edge. */
-    if (here && line) sayW = lines[line].offsetWidth;
-    if (here) says.style.transform = `translate3d(${Math.min(out.hat.x + out.hat.r * (s.phone ? .62 : 1.36), VW - 12 - sayW).toFixed(1)}px,${(out.hat.y + out.hat.r * (s.phone ? .62 : .40)).toFixed(1)}px,0)`;
+    speak(s, want, t, dt);
+    /* It hears itself, and crosses it out. */
+    for (const id of ['gryffindor', 'hufflepuff', 'slytherin']) { const no = q > Q[id][1] - .034; if (lines[id]._no !== no) { lines[id]._no = no; lines[id].toggleAttribute('data-no', no); } }
 
     const can = here && s.near > -.2 && s.w < .05 && cur.land > .95;
     if (btn.hidden === can) btn.hidden = !can;
@@ -1268,5 +1044,15 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     cur.tipVX += pokes % 2 ? 1.8 : -1.8; cur.tipVZ -= .9; wake();
   });
 
-  return { frame, size() { size(); cutLetters(); } };
+  /* Everything is drawn once, off the page, before any of it is needed: the
+     frames it would otherwise be compiled on are the ones that matter. */
+  const all = [wings.g, wings.front, bird.g, veil, inn.m, outT.m, ...Object.values(room.words).flatMap(w => [w.face, w.floor, w.shaft].filter(Boolean))];
+  all.forEach(o => { o.visible = true; });
+  aim(cam, VW / 2, VH * .8, VH * .3);
+  await renderer.compileAsync(scene, cam);
+  renderer.render(scene, cam); renderer.clear();
+  all.forEach(o => { o.visible = false; });
+  stage.querySelector('.lw-world').after(canvas);
+
+  return { frame, size() { size(); if (say.id) { say.w = lines[say.id].offsetWidth; say.h = lines[say.id].offsetHeight; } } };
 }

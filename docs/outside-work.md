@@ -473,7 +473,7 @@ ellipse (`1.2215 x 0.7126` per unit). A 300-unit circle, so it clears all four
 edges of the 458 x 368 top face, with its base centred on `(357.5, 205.9)` of
 the 715x509 art.
 
-As the section runs from `p .024` to `.095` (the title's arrival and dwell) the
+As the section runs from 24vh to 95vh (the title's arrival and dwell) the
 hands go from 9 to 5 and the wedge fills; at 5 the dial gets `data-out` and the
 whole puck turns vermilion. All from scroll position, so it winds back on the
 way up. An earlier version with a dark bezel, minute ticks and a ring read as a
@@ -482,8 +482,15 @@ the block sits under the title (`pox/poy`) instead of off the right edge.
 
 ## The sorting
 
-The first stop, straight after the clock. `assets/js/sorting.js` draws it on one
-transparent WebGL canvas over `.lw-world`; the words are in `index.html`.
+The first stop, straight after the clock. It is three.js on one transparent
+canvas over `.lw-world`; the words are in `index.html`.
+
+| File | Has |
+| --- | --- |
+| `assets/js/sorting.js` | the script, the man, the hat, the thread, the smoke, the Patronus's flight, the speech |
+| `assets/js/sorting-room.js` | the window, the four names and the floor |
+| `assets/js/sorting-wings.js` | the feathers, his and the Patronus's |
+| `assets/js/sorting-kit.js` | what those three share |
 
 **Why it is here.** The page opens on a man at a desk, from behind. When the
 film pulls back out his chair is empty. This is where he went. A thread leaves
@@ -491,22 +498,53 @@ the clock at five, winds up round him, and the hat eats it: that is how it finds
 out what he does after work. It answers, and the three stops after it are the
 evidence.
 
-**He is in the middle, and the answer is behind him.** The house names are HTML
-type (`.lw-name`), set to the width of the window and placed under the blocks in
-the stage, so the block, the man and the hat all cover them. The three guesses
-are outlines. RAVENCLAW is filled, lit from where he sits, and thrown out of the
-hat a letter at a time. On a phone each name breaks into two lines.
+**It is a room, not a block.** He sits on a round stone floor, two steps up,
+inlaid with a star chart, in front of one tall moonlit window. The iso blocks
+belong to the stops after this one, so they go down as he comes up and are not
+there again until the wings are shut (`outdoors` in the render loop).
+
+**The answer was behind him all along.** The four names are written round that
+window along a curved wall, in letters drawn for it (`glyph()`), as if each were
+a window too. The three guesses are thin flickering outlines. In RAVENCLAW the
+middle letter is the N, the N is a pointed arch, and the arch is the window he
+has been sitting in front of: it lights from there outwards, and throws itself
+across the floor. The letters are measured once into a distance field (`lay()`,
+about 200ms, on load and on resize) and sized by asking the camera how much wall
+it can see. Narrower than 6:5 there is no room either side of him, so the name
+goes over the arch.
 
 **The person is a silhouette.** Near-black materials with a light at the edges
 only: warm from one side, the house's colour from the other and from above, and
-the brim's shade over his face. The house lights are down: the block is darkened
-except for the pool he sits in, and his shadow lies on it.
+the brim's shade over his face.
 
-**The wing is the cut.** Wings open at his shoulders, the eagle lifts off, and
-one wing sweeps the whole window (`WING_FRAG`). The camera does nearly all of
-its travelling while the window is covered, so I play is simply there when the
-wing has passed. It leaves blue and arrives silver, because by then it is a
-Patronus.
+**The hat talks in the thread.** The string that runs through the section comes
+out of its mouth, goes once round the words and does not quite sit still
+(`speak()`, an SVG path). A guess is crossed out with the same string when the
+hat hears how it sounds. On a phone it runs down past him to under his feet.
+
+**The wings are feathers.** About a hundred a side, instanced, each a solid vane
+that covers what is behind it, so only the edges you can see are drawn
+(`plumage()`, `FRAG`). They hang off an arm of three bones; the whole wing lives
+in a plane, and that plane is rolled round a cylinder to cup it.
+
+**The way out is one movement.** `w` runs 0 to 1 over the 174vh after the
+dwell, and `W` at the top of `sorting.js` places everything on it. The camera
+goes in as the wings hang and close in front of him; smoke comes in behind them
+from the edges; a light starts where he was. At `SWAP` nothing but that light is
+on screen, and there the page's camera is put down 300 units short of I play.
+The same feathers open again round the light with the blue gone out of them, and
+the smoke clears from the bird outwards. Three things keep it smooth:
+
+- The light does not move across the cut. The Patronus starts out travelling
+  with the camera (`held` in `fly()`), or being so close to the glass it would be
+  swept off by it.
+- No part of it starts or stops where another does.
+- Between the sorting and I play the section follows the scrollbar about a tenth
+  of a second behind (`held` in `render()`), because a mouse wheel is a
+  staircase. A jump is still a jump.
+
+To check it, step through 441vh to 630vh three at a time and compare each frame
+with the last. There should be no spike.
 
 **The Patronus reveals the rest.** It flies ahead with the thread for a tail and
 climbs round each figure. The figure is drawn in light first, and its picture is
@@ -514,27 +552,32 @@ masked in from the feet as the bird passes (`out.reveal`, read in `outside.js`).
 A word hangs from its tail at each stop: curious, picky, witty.
 
 **One world, two renderers.** The blocks are SVG in the page and he is WebGL on
-top. `outside.js` hands `frame()` where the foot of the stool is on the page and
-how many pixels make a metre, and the camera slides, never turns, until they
-agree. The thread is laid in the same design pixels as the blocks. The robots are
-drawn a second time into depth only, so the thread can go behind them. If the
-camera or the block offsets change, nothing in `sorting.js` needs to.
+top. `outside.js` hands `frame()` where his foot is on the page and how many
+pixels make a metre, and the camera slides, never turns, until they agree. The
+thread is laid in the same design pixels as the blocks. The robots are drawn a
+second time into depth only, so the thread can go behind them. If the camera or
+the block offsets change, nothing in `sorting.js` needs to.
 
 **Scrubbed until the verdict, played after it.** Everything up to the shout
 follows the scrollbar and runs backwards. The shout plays on its own clock, and
-is taken back if you scroll up past it. The wings and the sweep are scrubbed.
+is taken back if you scroll up past it. The wings and the way out are scrubbed.
 
-**The blocks change colour** through `--blk-top/left/right`, which the exports
-already read. Slytherin leaves them green, because they were green.
+**Timing.** The section is 1220vh, so there are 1120vh of travel, and `KEYS`,
+`SORT_P`, `WING_P`, `CLOCK_P`, `OUT_P`, `THREAD_STOPS`, `END_PLAY_AT` and
+`END_RESET_AT` in `outside.js` are all written in vh of it through `at()`. The
+sorting holds for 280 and the way out takes 174. Three numbers have to agree:
+`.lw`'s height, `TRAVEL`, and `.lw-zone`'s `top`, which `index.html` derives.
 
-**Timing.** The section is 1100vh, so travel is an even 1000vh and every key in
-`KEYS` is its depth in vh over a thousand. The sorting holds for 262 of them and
-the wing takes 72. `SORT_P`, `WING_P`, `CLOCK_P` and `OUT_P` in `outside.js`
-repeat those keys; `END_PLAY_AT`, `END_RESET_AT`, `DISSOLVE_*`, the clock's
-window and `.lw-zone`'s `top` follow from them. Change one and check the rest.
+**Without it.** No WebGL, reduced motion or data saver gets
+`public/img/sorting-hero.webp`, a render of the whole room. If the room changes,
+render it again; `MASCOTS` in `outside.js` says where his foot is in it and how
+many metres tall it is.
 
 **Version one**, with the sorting last and beside its copy, still runs at
 `outside-work-v1.html`.
 
-Tested in headless Chromium with software WebGL, at 1440x810, 1920x1080 and
-390x844. Frame rate on real phones has not been measured.
+**Version two**, on a block with line-drawn wings, is commit `b33e6b7`.
+
+Tested in headless Chromium with software WebGL, at 1920x1080, 1440x810,
+1366x768, 1024x768, 1000x820, 430x932, 390x844 and 360x640. Frame rate on real
+machines and phones has not been measured.

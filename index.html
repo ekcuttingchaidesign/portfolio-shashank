@@ -1833,16 +1833,14 @@
     <div class="lw-stage">
       <div class="lw-ground"></div>
       <div class="lw-glow" aria-hidden="true"></div>
-      <!-- The house, the width of the window, behind the blocks and behind him.
-           It is a picture of a word: the sentence it belongs to is in the
-           sorting's own copy below, once, for anyone listening. The three the
-           hat gets wrong are outlines. The one it means is lit. -->
+      <!-- The house, the width of the window. It is a picture of a word: the
+           sentence it belongs to is in the sorting's own copy below, once, for
+           anyone listening. The scene writes it on its own wall, in windows,
+           and so does the still that stands in for it. The word here is for a
+           phone with neither the width for the still nor the scene. -->
       <div class="lw-name" data-station="sort" aria-hidden="true">
         <span class="lw-ima">I&rsquo;m a</span>
-        <span class="lw-name-w" data-house="gryffindor"><b>Gryffin</b><b>dor?</b></span>
-        <span class="lw-name-w" data-house="hufflepuff"><b>Huffle</b><b>puff?</b></span>
-        <span class="lw-name-w" data-house="slytherin"><b>Slyth</b><b>erin?</b></span>
-        <span class="lw-name-w" data-house="ravenclaw"><b><i>R</i><i>a</i><i>v</i><i>e</i><i>n</i></b><b><i>c</i><i>l</i><i>a</i><i>w</i></b></span>
+        <span class="lw-name-w">Ravenclaw</span>
       </div>
       <!-- Blocks, mascots and their shadows are injected here. They carry no
            meaning the copy does not already carry, so the whole layer is
@@ -1867,12 +1865,13 @@
         <p class="lw-why">Curious, picky and, allegedly, witty.<br>The evidence follows.</p>
       </div>
 
-      <!-- The hat, talking. Stuck to it by sorting.js, one line at a time. -->
+      <!-- The hat, talking, one line at a time. sorting.js puts each in a loop of
+           the thread and crosses out the three that are wrong. -->
       <div class="lw-says" aria-hidden="true">
         <p data-say="hello">Oh good. A designer.</p>
-        <p data-say="gryffindor">Quit engineering to&nbsp;draw. Brave.</p>
-        <p data-say="hufflepuff">Still supports United. Loyal.</p>
-        <p data-say="slytherin">Well, the floor&rsquo;s already&nbsp;green.</p>
+        <p data-say="gryffindor"><b>Gryffindor?</b>Quit engineering to draw. Brave.</p>
+        <p data-say="hufflepuff"><b>Hufflepuff?</b>Still supports United. Loyal.</p>
+        <p data-say="slytherin"><b>Slytherin?</b>Everything outside is green. Suspicious.</p>
         <p data-say="weigh">Hang on. What do you do after&nbsp;five?</p>
         <p data-say="eat">Mm. Games. Photos. Memes.</p>
         <p data-say="settles">Oh, that settles&nbsp;it.</p>
@@ -2043,8 +2042,8 @@
          still says "Outside work". That is the same stop disagreeing with
          itself in two places.
 
-         84.8% puts it in step: (0.848 x 1100vh - 50vh) / (1100vh - 100vh) =
-         0.883, which is END_PLAY_AT in outside.js. Stated in vh throughout, so
+         86.31% puts it in step: (0.8631 x 1220vh - 50vh) / (1220vh - 100vh) =
+         1003 / 1120, which is END_PLAY_AT in outside.js. Stated in vh throughout, so
          it holds at any viewport height rather than only at the one it was
          derived on.
 
@@ -2056,7 +2055,7 @@
 
     <!-- The page's last line, and deliberately NOT in the stage.
 
-         In the stage it would be pinned to the window for all 1100vh and need
+         In the stage it would be pinned to the window for all 1220vh and need
          JS to hold it back until the camera parked; out here it is absolute
          against the section, so the bottom of the section IS the bottom of the
          frame at the moment the camera stops, and it simply arrives. One
@@ -2073,7 +2072,7 @@
       <div class="lw-stack-item">
         <h3>I&rsquo;m a Ravenclaw</h3>
         <p>Curious, picky and, allegedly, witty. The evidence follows.</p>
-        <img class="lw-stack-art" data-src="public/img/sorting-hero.webp" alt="A man in silhouette on a stool, facing us from under the Sorting Hat, with an eagle's wings drawn in blue light and open wide behind him." width="1280" height="800" loading="lazy" decoding="async">
+        <img class="lw-stack-art" data-src="public/img/sorting-hero.webp" alt="A man in silhouette on a stool in a dark round tower, facing us from under the Sorting Hat with a raven's wings open wide behind him. A moonlit arched window at his back is the N in RAVENCLAW, which runs along the wall in tall lit windows." width="1280" height="800" loading="lazy" decoding="async">
       </div>
       <div class="lw-stack-item">
         <h3>I play <span class="lw-emoji" aria-hidden="true">&#127918;</span></h3>

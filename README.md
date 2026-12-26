@@ -252,11 +252,13 @@ With scripting off those images do not load.
 
 **The sorting is three.js, and loads later still.** The first stop in Outside
 Work, and the Patronus that leaves it, are `assets/js/sorting.js`, a module that
-`outside.js` imports once the section is near. It brings
+`outside.js` imports once the section is near. It brings `sorting-room.js`,
+`sorting-wings.js`, `sorting-kit.js`,
 `assets/vendor/three-sorting.js` (165KB gzipped, only the parts of three.js it
 uses) and two models from `public/models/`: `hat.glb` and `wizard.glb`. It is not fetched under
 reduced motion or data saver. If it fails, the copy already reads "I'm a
-Ravenclaw" and `public/img/sorting-hero.webp` stands on the block. To rebuild:
+Ravenclaw" and `public/img/sorting-hero.webp`, a render of the same room, stands
+in for it. To rebuild:
 
 ```sh
 npm install
