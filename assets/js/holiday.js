@@ -740,6 +740,8 @@
   function hat(left, top, width, turn) {
     const img = new Image(360, 291);
     img.alt = ''; img.decoding = 'async';
+    /* Its pixels are read below, and a preview host may send it from elsewhere. */
+    img.crossOrigin = 'anonymous';
     img.src = 'public/img/beanie.webp';
     const d = div('hs-hat', img);
     d.style.cssText = `left:${left}%;top:${top}%;width:${width}%;rotate:${turn}deg`;
