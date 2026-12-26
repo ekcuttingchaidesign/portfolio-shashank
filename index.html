@@ -2182,6 +2182,21 @@
   (function () {
     var sec = document.getElementById('outside-work');
     if (!sec) return;
+    /* A reel thumbnail that fails is asked for once more, and its card says so
+       until the picture is there (data-lw-lost, in outside.css). Listened for
+       on the section because neither event bubbles and gallery.js clones the
+       cards. The flag is a property and not an attribute so that a clone does
+       not inherit it and gets a second try of its own. */
+    function thumb(e) {
+      var im = e.target, card = im.closest('.lw-reel-i');
+      if (!card) return;
+      card.toggleAttribute('data-lw-lost', e.type === 'error');
+      if (e.type !== 'error' || im.lwRetried) return;
+      im.lwRetried = true;
+      setTimeout(function () { im.src = im.getAttribute('src'); }, 1500);
+    }
+    sec.addEventListener('error', thumb, true);
+    sec.addEventListener('load', thumb, true);
     function warm() {
       if (sec.dataset.lwWarm) return;
       sec.dataset.lwWarm = '1';

@@ -1104,6 +1104,15 @@
 .lw-reel-i {
   display: block;
   width: clamp(74px, 7.9vw, 152px);
+  /* The thumbnails' own shape, held by the card. An <img> that fails drops its
+     width/height attributes and becomes a run of alt text, as tall as the
+     sentence is long, and the strip grew with it. */
+  aspect-ratio: 400 / 593;
+  min-height: 0;
+  /* Only ever seen where a picture is not: its alt text, inside a link. */
+  color: var(--sx-ink-3, rgba(244,241,236,.54));
+  font: 400 .625rem/1.35 var(--sx-sans);
+  text-decoration: none;
   border-radius: 2px;
   /* The cards are light on a black field and would otherwise float with no
      contact. Kept soft and low — these are 150px tall, and a shadow with a
@@ -1114,9 +1123,20 @@
 .lw-reel-i img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  overflow: hidden;   /* the alt text again, cut to the card */
   border-radius: inherit;
 }
+/* A thumbnail that did not come: a print that has not developed. The same
+   frame the artwork has baked in (13 of 400 at the sides and top, 58 of 593
+   along the bottom) around a dark window, so the row still reads as a row of
+   prints. The inline script after the section sets and clears the attribute.
+
+   The <img> is faded rather than hidden: its alt text is the link's name. */
+.lw-reel-i[data-lw-lost] {
+  background: #FFFFFD linear-gradient(160deg, #2B2926, #121211 70%) 50% 18.3% / 93.5% 88% no-repeat;
+}
+.lw-reel-i[data-lw-lost] img { opacity: 0; }
 .lw-reel-i:hover,
 .lw-reel-i:focus-visible {
   transform: translateY(-4px) scale(1.03);

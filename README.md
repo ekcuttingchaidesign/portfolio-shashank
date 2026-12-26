@@ -250,6 +250,9 @@ screen of the viewport. `loading="lazy"` cannot do it: the stage is
 `position: fixed` over the whole window, so the browser treats everything in it
 as visible from scroll 0. New images in that section should use `data-src` too.
 With scripting off those images do not load.
+The same script asks once more for a photo or meme thumbnail that fails, and
+marks its card `data-lw-lost` until it arrives; `outside.css` draws that card as
+a blank print the size of its neighbours.
 
 **The sorting is three.js, and loads later still.** The first stop in Outside
 Work, and the Patronus that leaves it, are `assets/js/sorting.js`, a module that
