@@ -70,7 +70,8 @@
 </script>
 
 <!-- The holiday switch. 20 December to 5 January, every year, by the visitor's
-     own calendar. ?holiday=1 turns it on any day and ?holiday=0 turns it off.
+     own calendar. ?holiday=1 turns it on any day, ?holiday=eve makes that day
+     the 31st, and ?holiday=0 turns it off.
      The attribute is all this does: assets/js/holiday.js is asked for at the
      foot of the body, and only when it is set. See docs/holiday-snow.md. -->
 <script>
@@ -78,7 +79,7 @@
     var q = new URLSearchParams(location.search).get('holiday');
     var now = new Date(), m = now.getMonth(), d = now.getDate();
     var season = (m === 11 && d >= 20) || (m === 0 && d <= 5);
-    if (q === '1' || q === 'on') season = true;
+    if (q === '1' || q === 'on' || q === 'eve') season = true;
     if (q === '0' || q === 'off') season = false;
     if (season) document.documentElement.setAttribute('data-holiday', '');
   })();

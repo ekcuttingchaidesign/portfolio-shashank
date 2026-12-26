@@ -3,12 +3,15 @@
 
    Loaded only in season (the switch is in <head>, the dates are there too).
    The snow obeys the headline: the magnet pulls it, the thumbs-down pushes it
-   away, the camera stops it in mid-air. It also settles on the nav for as long
-   as somebody stays. The why of all of it is in docs/holiday-snow.md.
+   away, the camera stops it in mid-air. It also settles for as long as somebody
+   stays: on the nav, the green blocks and the robot, who has a hat for it. The
+   9 to 5 clock is buried by the hours it counts, and the closing line reads the
+   depth back. The why of all of it is in docs/holiday-snow.md.
 
-   It owns no part of the page. sections.js tells it two things, how far the
-   approach has run (SX.approach) and which sentence is up (SX.sentence), and
-   everything else is read off elements that are already there.
+   It owns no part of the page. sections.js tells it how far the approach has
+   run (SX.approach) and which sentence is up (SX.sentence), outside.js tells it
+   the hour on the clock (SX.hour), and everything else is read off elements
+   that are already there.
 
    Same loop discipline as the rest: one rAF, parked when nothing is moving.
    ========================================================================== */
@@ -415,17 +418,36 @@
   /* ==========================================================================
      2 · WHAT SETTLES
      ==========================================================================
-     A height for every two pixels along the top of a pill. Flakes land and
-     raise it, the pointer melts it, a hard scroll or a tap knocks it off.
+     A height for every couple of pixels along the top of a thing. Flakes land
+     and raise it, the pointer melts it, a hard scroll or a tap knocks it off.
+
+     `o.shape(w, h)` says where that top is: `base(x)` is how far down the box
+     the surface lies and `cap(x)` how much snow will stay on it there. With no
+     shape it is a pill. The rest of `o` is what the nav has and a block does
+     not: `glass` is snow you can see arriving, a pointer that melts it, and a
+     white section it has to stay legible over.
      ======================================================================== */
   const FILL = 60;              /* seconds from bare to full, if left alone */
-  const STEP = 2;
-  const SIDE = 46, BELOW = 90;  /* room round the pill for what falls off it */
+  const SIDE = 46, BELOW = 90;  /* room round it for what falls off */
   const HARD = 3.6;             /* px of scroll per ms that shakes it loose */
 
   const pointer = { x: -1e4, y: -1e4 };
 
-  function makeCap(el) {
+  function pill(w, h) {
+    const R = Math.min(h / 2, w / 2), seed = w * .013;
+    const full = Math.max(7, Math.min(h * .25, 14));
+    const in_ = x => Math.min(x, w - x);
+    return {
+      full,
+      base: x => { const e = in_(x); return e < R ? R - Math.sqrt(Math.max(0, R * R - (R - e) * (R - e))) : 0; },
+      /* None on the steep of the shoulder, all of it on the flat. */
+      cap: x => full * lumps(x, seed) * smooth(seg(in_(x), R * .2, R * 1.15))
+    };
+  }
+  const lumps = (x, seed) => .8 + .13 * Math.sin(x * .043 + seed) + .1 * Math.sin(x * .107 + seed * 3);
+
+  function makeCap(el, o) {
+    const { shape = pill, step: STEP = 2, drip = 1, glass = false, round = false, here = () => true } = o;
     const cv = document.createElement('canvas');
     cv.className = 'hs-cap';
     cv.setAttribute('aria-hidden', 'true');
@@ -443,26 +465,24 @@
       if (!W || !H || (W === w && H === h && n)) { place(); return; }
       const was = snow, wasN = n, wasCap = cap;
       w = W; h = H;
-      const R = Math.min(h / 2, w / 2);
-      full = Math.max(7, Math.min(h * .25, 14));
+      const top_ = shape(w, h), seed = w * .013;
+      full = top_.full;
       n = Math.ceil(w / STEP) + 1;
       base = new Float32Array(n); cap = new Float32Array(n); lip = new Float32Array(n);
       snow = new Float32Array(n); next = new Float32Array(n);
       area = 0;
-      const seed = w * .013;
       for (let i = 0; i < n; i++) {
-        const x = Math.min(i * STEP, w), e = Math.min(x, w - x);
-        base[i] = e < R ? R - Math.sqrt(Math.max(0, R * R - (R - e) * (R - e))) : 0;
-        /* None on the steep of the shoulder, all of it on the flat. */
-        const lumps = .8 + .13 * Math.sin(x * .043 + seed) + .1 * Math.sin(x * .107 + seed * 3);
-        cap[i] = full * lumps * smooth(seg(e, R * .2, R * 1.15));
-        lip[i] = 1.6 + .9 * Math.sin(x * .12 + seed) + .7 * Math.sin(x * .31 + seed * 2);
+        const x = Math.min(i * STEP, w);
+        base[i] = top_.base(x);
+        cap[i] = top_.cap(x);
+        lip[i] = drip * (1.6 + .9 * Math.sin(x * .12 + seed) + .7 * Math.sin(x * .31 + seed * 2));
         area += cap[i] * STEP;
         /* A dusting to begin with, or whatever share it had before a resize. */
         const j = wasN ? Math.min(wasN - 1, Math.round(i / n * wasN)) : 0;
         snow[i] = cap[i] * (was ? was[j] / Math.max(wasCap[j], .1) : reduced ? .6 : .16);
       }
-      const above = parseFloat(getComputedStyle(el).top) || 60;
+      /* What arrives on the nav is seen coming, from as high as there is room. */
+      const above = glass ? parseFloat(getComputedStyle(el).top) || 60 : 40;
       up = Math.round(Math.min(Math.max(above, 24), 64));
       const d = dprOf(), CW = w + SIDE * 2, CH = up + h + BELOW;
       cv.width = Math.round(CW * d); cv.height = Math.round(CH * d);
@@ -478,10 +498,6 @@
       const r = el.getBoundingClientRect();
       left = r.left; top = r.top;
     }
-
-    /* The pill arrives on the hero's clock, and there is nothing to settle on
-       until it has. Under reduced motion it is simply there. */
-    const here = () => reduced || parseFloat(el.style.getPropertyValue('--t')) > .6;
 
     const depthAt = x => { const i = Math.round(x / STEP); return i < 0 || i >= n ? 0 : snow[i]; };
     const baseAt  = x => { const i = Math.round(x / STEP); return i < 0 || i >= n ? h / 2 : base[i]; };
@@ -519,7 +535,7 @@
 
     function job(dt, now) {
       if (!n || !here()) return false;
-      const c = level && level.getBoundingClientRect();
+      const c = glass && level && level.getBoundingClientRect();
       const mid = top + h / 2;
       const onWhite = !!c && c.top < mid && c.bottom > mid;
       const shade = onWhite ? 1 : 0;
@@ -532,7 +548,7 @@
       /* --- the pointer's warmth --- */
       const px = pointer.x - left;
       const off = Math.max(top - pointer.y, pointer.y - (top + h), 0);
-      const warmth = px > -60 && px < w + 60 ? clamp01(1 - off / 70) : 0;
+      const warmth = glass && px > -60 && px < w + 60 ? clamp01(1 - off / 70) : 0;
       if (warmth > 0) {
         for (let i = 0; i < n; i++) {
           if (snow[i] <= .02) continue;
@@ -553,7 +569,15 @@
       for (let i = 0; i < n; i++) have += snow[i] * STEP;
       const room = 1 - have / area;
       const perSec = w / 34;
-      if (room > .03 && !onWhite) {
+      if (!glass) {
+        /* On a block there is a whole sky of it already: the pile just grows,
+           four times a second, because nobody can see it do so any finer. */
+        due += dt;
+        if (room > .03 && due > .25) {
+          for (let i = 0; i < n; i++) snow[i] = Math.min(cap[i], snow[i] + cap[i] * due / FILL * rnd(.4, 1.6));
+          due = 0; dirty = true;
+        }
+      } else if (room > .03 && !onWhite) {
         due += dt * perSec;
         while (due > 1) {
           due--;
@@ -637,11 +661,16 @@
       /* Its own shadow on the glass, so it lies on the pill and not over it. */
       path(1.6); g.fillStyle = 'rgba(8,14,26,.42)'; g.fill();
       path(0);
-      const s = g.createLinearGradient(0, -full, 0, 5);
-      s.addColorStop(0, '#ffffff');
-      s.addColorStop(.62, '#e6eef9');
-      s.addColorStop(1, '#b4c7df');
-      g.fillStyle = s; g.fill();
+      /* The shade is by height, which only means anything on something level. */
+      if (round) g.fillStyle = '#f1f6ff';
+      else {
+        const s = g.createLinearGradient(0, -full, 0, 5);
+        s.addColorStop(0, '#ffffff');
+        s.addColorStop(.62, '#e6eef9');
+        s.addColorStop(1, '#b4c7df');
+        g.fillStyle = s;
+      }
+      g.fill();
       /* On the white level white has no edge, so it is given one. */
       if (white > 0) {
         g.beginPath();
@@ -655,6 +684,7 @@
     if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); wake(); }).observe(el);
     addEventListener('resize', () => { measure(); wake(); }, { passive: true });
     jobs.push(job);
+    wake();
     return {
       shed,
       near: (x, y, by) => { place(); return x > left - by && x < left + w + by && y > top - by && y < top + h + by; },
@@ -662,7 +692,12 @@
     };
   }
 
-  const caps = [nav, resume].filter(Boolean).map(makeCap);
+  /* The pill arrives on the hero's clock, and there is nothing to settle on
+     until it has. Under reduced motion it is simply there. */
+  const caps = [nav, resume].filter(Boolean).map(el => makeCap(el, {
+    glass: true,
+    here: () => reduced || parseFloat(el.style.getPropertyValue('--t')) > .6
+  }));
 
   /* A mouse is warm. A finger is not there until it lands, so it knocks. */
   addEventListener('pointermove', e => {
@@ -687,6 +722,364 @@
     }
     wake();
   }, { passive: true });
+
+  /* ==========================================================================
+     3 · THE ROBOT AND WHAT IT SITS ON
+     ==========================================================================
+     The hat is one render (tools/render-beanie.py) worn by both stills of the
+     robot, so it is placed in fractions of each one's own box. `turn` is the
+     lean of the head it is on.
+     ======================================================================== */
+  const div = (cls, ...kids) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.setAttribute('aria-hidden', 'true');
+    d.append(...kids);
+    return d;
+  };
+  function hat(left, top, width, turn) {
+    const img = new Image(360, 291);
+    img.alt = ''; img.decoding = 'async';
+    img.src = 'public/img/beanie.webp';
+    const d = div('hs-hat', img);
+    d.style.cssText = `left:${left}%;top:${top}%;width:${width}%;rotate:${turn}deg`;
+    return { el: d, img };
+  }
+  const loaded = (img, then) => {
+    if (img.complete && img.naturalWidth) then();
+    else img.addEventListener('load', then, { once: true });
+  };
+
+  const mascot = document.getElementById('sx-mascot');
+  const bot = mascot && mascot.querySelector('.sx-mascot-bot');
+  const ledge = mascot && mascot.querySelector('.sx-mascot-ledge');
+  /* Only while the hero is on screen, and only once the robot has arrived. */
+  let heroSeen = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; wake(); }).observe(heroLayer);
+  }
+  const seated = () => reduced || (heroSeen && parseFloat(mascot.style.getPropertyValue('--t')) > .6);
+
+  if (bot) loaded(bot, () => {
+    const worn = hat(24.57, -14.67, 42.83, 9);
+    /* .hs-head shares the robot's own rule, hover and all, so the hat cannot
+       come off when it rocks. Inside it the mirroring is undone. */
+    bot.after(div('hs-head', div('hs-flip', worn.el)));
+
+    /* Along the ledge's top edge: flat for 167 of its 219, then round the
+       corner. Behind the robot, because it is sitting in it. */
+    const bed = div('hs-ledge');
+    ledge.after(bed);
+    const piles = [makeCap(bed, {
+      here: seated, drip: 2.2,
+      shape: w => {
+        const full = Math.max(4, w * .062), end = w * .766;
+        return { full, base: x => Math.max(0, (x - end) * 1.4), cap: x => full * lumps(x, 1) * smooth(seg(end + 3 - x, 0, 16)) };
+      }
+    })];
+
+    /* On the hat it settles wherever the hat is level enough to hold it. The
+       top of the thing is read off its own pixels. */
+    loaded(worn.img, () => {
+      const W = 90, H = Math.round(W * 291 / 360), c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(worn.img, 0, 0, W, H);
+      const px = g.getImageData(0, 0, W, H).data, edge = [];
+      for (let x = 0; x < W; x++) {
+        let y = 0;
+        while (y < H - 1 && px[(y * W + x) * 4 + 3] < 128) y++;
+        edge.push(y / H);
+      }
+      const at = u => edge[Math.max(0, Math.min(W - 1, Math.round(u * (W - 1))))];
+      piles.push(makeCap(worn.el, {
+        here: seated, step: 1, drip: .8, round: true,
+        shape: (w, h) => {
+          const full = Math.max(2.5, w * .07);
+          /* The gentler side of the two, so it banks up against the pompom. */
+          const steep = u => Math.min(Math.abs(at(u + .05) - at(u)), Math.abs(at(u) - at(u - .05))) * h / (w * .05);
+          return { full, base: x => at(x / w) * h + 1, cap: x => {
+            const u = x / w, side = seg(Math.min(u, 1 - u), .05, .16);
+            return full * lumps(x * 3, 2) * side * smooth(clamp01(2.1 - steep(u) * 1.5));
+          } };
+        }
+      }));
+    });
+
+    /* Being pointed at is being nudged, and all of it comes off. */
+    const nudge = () => { for (const p of piles) p.shed(0, 0, 0); };
+    const say = document.getElementById('sx-mascot-say');
+    const LINES = [
+      'Careful, that was my snow.',
+      'Yes, I wear it indoors.',
+      'Still shipping. Slower.',
+      'The office shuts at 5. Scroll down.',
+      'It took a minute to pile up.'
+    ];
+    let said = -1;
+    if (say) say.textContent = LINES[0];
+    mascot.addEventListener('pointerenter', () => {
+      nudge();
+      if (say) say.textContent = LINES[said = (said + 1) % LINES.length];
+    });
+    mascot.addEventListener('pointerdown', nudge);
+  });
+
+  /* --- the two blocks opposite ---------------------------------------------
+     Both are <img>, moved by three different hands at once (the arrival, the
+     departure and the drift), so nothing can be laid over them that would stay
+     put. The snow goes inside the picture instead: the same SVG with a frosting
+     over each face that looks up, re-issued a little deeper as time passes. */
+  const stay = (() => {         /* seconds this tab has actually been looked at */
+    let had = 0, from = document.hidden ? 0 : performance.now();
+    document.addEventListener('visibilitychange', () => {
+      const now = performance.now();
+      if (document.hidden) { if (from) had += now - from; from = 0; } else from = now;
+    });
+    return () => (had + (from ? performance.now() - from : 0)) / 1000;
+  })();
+
+  /* Each face as [back edge from, to, front edge to, from]. The snow bulges off
+     the back edge by a little and hangs over the front one by more. */
+  const FACES = {
+    '.sx-ushape': [
+      [18.07, 208.22, 225.5, 0, 249.4, 29.6, 55.54, 220.24],
+      [78.88, 295.9, 151.7, 223.07, 196.26, 228.02, 118.48, 305.8]
+    ],
+    '.sx-side-block': [[0, 31.5, 31, 0, 69, 14.5, 41.5, 43]]
+  };
+  function frosting(f, k, size) {
+    const [ax, ay, bx, by, cx, cy, dx, dy] = f;
+    const run = (x0, y0, x1, y1, nx, ny, amp, seed) => {
+      const L = Math.hypot(x1 - x0, y1 - y0), N = Math.max(4, Math.round(L / (size * 2.4)));
+      let out = '';
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, end = Math.min(1, Math.min(t, 1 - t) * 5);
+        const d = amp * end * (.62 + .38 * Math.sin(i * 1.7 + seed) + .22 * Math.sin(i * 3.1 + seed * 2));
+        out += `${(lerp(x0, x1, t) + nx * d).toFixed(1)} ${(lerp(y0, y1, t) + ny * d).toFixed(1)} `;
+      }
+      return out;
+    };
+    const back = run(ax, ay, bx, by, -.7, -.7, size * .5 * k, 1);
+    const front = (extra) => run(cx, cy, dx, dy, .35, .94, size * k * 1.5 + extra, 4);
+    return `<g opacity="${Math.min(1, .78 + k * .4).toFixed(2)}">` +
+      `<polygon fill="#A9C0DB" points="${back}${front(size * .34 * k)}"/>` +
+      `<polygon fill="#F4F8FF" points="${back}${front(0)}"/></g>`;
+  }
+  for (const [sel, faces] of Object.entries(FACES)) {
+    const img = document.querySelector(sel);
+    if (!img) continue;
+    fetch(img.getAttribute('src')).then(r => r.ok ? r.text() : Promise.reject()).then(svg => {
+      const size = sel === '.sx-ushape' ? 5.4 : 3.6;
+      const deep = reduced ? .7 : 0;
+      let at = -1;
+      const lay = () => {
+        /* Twelve depths over the same minute the nav takes. */
+        const k = deep || Math.min(1, .25 + Math.floor(stay() / FILL * 12) / 12);
+        if (k === at || !heroSeen) return;
+        at = k;
+        const next = new Image();
+        next.src = 'data:image/svg+xml,' + encodeURIComponent(
+          svg.replace('</svg>', faces.map(f => frosting(f, k, size)).join('') + '</svg>'));
+        /* Decoded before it is worn, so the change is never a blank frame. */
+        next.decode().then(() => { img.src = next.src; }, () => {});
+        if (k >= 1) clearInterval(timer);
+      };
+      const timer = deep ? 0 : setInterval(lay, 1000);
+      lay();
+    }).catch(() => {});         /* no frosting, then */
+  }
+
+  /* ==========================================================================
+     4 · THE OFFICE IS SHUT
+     ==========================================================================
+     The clock on the "9 to 5" card runs its day as the card is scrolled. Here
+     each hour is snowed under as the hand leaves it, so by 5 the working day is
+     gone and only the 9 and the 5 are still showing.
+
+     On the 31st the clock does not stop at 5. It runs on to the visitor's own
+     time and counts down to midnight on the side of the block.
+     ======================================================================== */
+  const face = document.querySelector('.lw-dial');
+  const under = face && face.querySelector('.lw-dial-hands-shadow');
+  if (under) {
+    face.classList.add('hs-shut');
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (name, attrs, parent) => {
+      const e = document.createElementNS(NS, name);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      parent.append(e);
+      return e;
+    };
+    /* The face is drawn in plan, 200 across, and flattened as a group, so a
+       heap is its outline again and again, each a little further up. */
+    const heap = document.createElementNS(NS, 'g');
+    under.before(heap);
+    const DEEP = 13, LAYERS = 6;
+    const shade = make('path', { fill: 'rgba(38,36,31,.2)', transform: 'translate(3 7)' }, heap);
+    const sides = Array.from({ length: LAYERS }, () => make('path', { fill: '#AFC4DE' }, heap));
+    const crown = make('path', { fill: '#F6F9FF' }, heap);
+    const FROM = 285;           /* degrees: just clear of the 9 */
+    const CLEAR = 15;           /* and this far behind the hand, clear of the 5 */
+
+    function bury(hours) {
+      const to = 270 + (hours - 9) * 30 - CLEAR, span = to - FROM;
+      heap.style.display = span < 3 ? 'none' : '';
+      if (span < 3) return;
+      const pt = (deg, r) => [100 + r * Math.sin(deg * Math.PI / 180), 100 - r * Math.cos(deg * Math.PI / 180)];
+      const wob = (v, s) => Math.sin(v * .13 + s) * .6 + Math.sin(v * .29 + s * 2) * .4;
+      const pts = [];
+      /* Out along the 9's side, round the rim, and back in behind the hand. */
+      const slack = Math.min(1, span / 40);
+      for (let r = 14; r < 92; r += 13) pts.push(pt(FROM + wob(r, 1) * 260 / r * slack * .5, r));
+      const N = Math.max(2, Math.round(span / 7));
+      for (let i = 0; i <= N; i++) { const a = FROM + span * i / N; pts.push(pt(a, 97 + wob(a, 3) * 4)); }
+      for (let r = 88; r > 10; r -= 13) pts.push(pt(to + wob(r, 5) * 260 / r * slack * .5, r));
+      /* Through the midpoints, so there is not a corner on it. */
+      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], xy = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+      let d = 'M' + xy(mid(pts[pts.length - 1], pts[0]));
+      pts.forEach((p, i) => { d += 'Q' + xy(p) + ' ' + xy(mid(p, pts[(i + 1) % pts.length])); });
+      d += 'Z';
+      const high = DEEP * smooth(clamp01(span / 90));
+      shade.setAttribute('d', d);
+      sides.forEach((s, i) => { s.setAttribute('d', d); s.setAttribute('transform', `translate(0 ${(-high * i / LAYERS).toFixed(2)})`); });
+      crown.setAttribute('d', d);
+      crown.setAttribute('transform', `translate(0 ${(-high).toFixed(2)})`);
+    }
+
+    /* --- the last night of the year --- */
+    const today = new Date();
+    /* ?holiday=eve is the 31st on any evening, to look at it before it is. */
+    const eve = (today.getMonth() === 11 && today.getDate() === 31) ||
+                new URLSearchParams(location.search).get('holiday') === 'eve';
+    const day1 = today.getMonth() === 0 && today.getDate() === 1;
+    const year = today.getFullYear() + (eve ? 1 : 0);
+    const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1).getTime();
+    let board = null, left = null, right = null, shut = false, tick = 0;
+    let turn = null;            /* the hands on their way to the real time */
+    if (eve || day1) {
+      board = make('svg', { class: 'hs-board', viewBox: '0 0 715 509', 'aria-hidden': 'true' }, face.parentElement);
+      /* The block's two walls, each its own plane: along the edge, then down. */
+      const wall = (m, x) => make('text', { transform: `matrix(${m})`, x, y: 68, 'text-anchor': 'middle' }, board);
+      left  = wall('.8648 .5024 0 1 0 228.25', 184);
+      right = wall('.8646 -.5037 0 1 318.23 413.14', 229);
+      left.textContent = 'Happy'; right.textContent = String(year);
+    }
+    const hands = { h: [...face.querySelectorAll('.lw-dial-hg')], m: [...face.querySelectorAll('.lw-dial-mg')] };
+    const point = hours => {
+      const a = (hours % 12) * 30, b = (hours % 1) * 360;
+      for (const g of hands.h) g.setAttribute('transform', `rotate(${a.toFixed(2)} 100 100)`);
+      for (const g of hands.m) g.setAttribute('transform', `rotate(${b.toFixed(2)} 100 100)`);
+    };
+    const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
+
+    function count() {
+      const ms = midnight - Date.now();
+      if (ms <= 0) {
+        left.textContent = 'Happy'; right.textContent = String(year);
+        clearInterval(tick); tick = 0;
+        if (ms > -5000) cheer();
+        return;
+      }
+      const s = Math.ceil(ms / 1000), two = v => String(v).padStart(2, '0');
+      left.textContent = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+      right.textContent = 'to ' + year;
+      if (!turn) point(clock());
+    }
+
+    jobs.push(() => {
+      if (!turn) return false;
+      const k = clamp01((performance.now() - turn.t) / 1600), e = 1 - Math.pow(1 - k, 3);
+      point(turn.a + (turn.b - turn.a) * e);
+      if (k >= 1) turn = null;
+      return !!turn;
+    });
+
+    /* Midnight, with somebody watching: the whole block goes up. */
+    function cheer() {
+      const r = face.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      const c = document.createElement('canvas'), d = dprOf();
+      c.className = 'hs-cheer';
+      c.setAttribute('aria-hidden', 'true');
+      c.width = innerWidth * d; c.height = innerHeight * d;
+      document.body.append(c);
+      const g = c.getContext('2d');
+      g.scale(d, d);
+      const bits = Array.from({ length: 260 }, () => {
+        const a = rnd(-Math.PI * .92, -Math.PI * .08), v = rnd(180, 980);
+        return { x: r.left + r.width * rnd(.15, .85), y: r.top + r.height * rnd(.2, .7),
+                 vx: Math.cos(a) * v * .7, vy: Math.sin(a) * v, r: rnd(2, 5.5), life: rnd(1.6, 3.4),
+                 art: Math.random() < .3 ? EMBER : Math.random() < .3 ? CRYSTAL : SNOW };
+      });
+      jobs.push(function burst(dt) {
+        g.clearRect(0, 0, innerWidth, innerHeight);
+        let live = false;
+        for (const b of bits) {
+          if ((b.life -= dt) <= 0) continue;
+          live = true;
+          b.vy += 420 * dt; b.vx *= 1 - dt; b.vy *= 1 - dt * .9;
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          const s = b.r * (b.art === CRYSTAL ? 4 : 2.6);
+          g.globalAlpha = clamp01(b.life * 1.4);
+          g.drawImage(b.art, b.x - s / 2, b.y - s / 2, s, s);
+        }
+        if (!live) { c.remove(); jobs.splice(jobs.indexOf(burst), 1); }
+        return live;
+      });
+      wake();
+    }
+
+    const onHour = SX.onHour = hours => {
+      bury(hours);
+      if (!board) return;
+      const now = hours >= 16.995;
+      if (now === shut) return;
+      shut = now;
+      board.toggleAttribute('data-on', shut);
+      clearInterval(tick); tick = 0; turn = null;
+      if (!shut || !eve) return;
+      const to = clock();
+      turn = { t: performance.now(), a: 17, b: to < 17.2 ? to + 24 : to };
+      wake();
+      if (Date.now() < midnight) tick = setInterval(count, 250);
+      count();
+    };
+    if (SX.hour) onHour(SX.hour);
+  }
+
+  /* ==========================================================================
+     5 · THE LAST WORD
+     ==========================================================================
+     The robot at the end says how rare it is to get there. In season it says
+     it in snow: a centimetre for every minute the page has been looked at.
+     ======================================================================== */
+  const lines = document.querySelectorAll('.lw-bubble, .lw-stack-rare');
+  const ending = document.querySelector('.lw-bubble[data-lw-ridden]');
+  if (ending) {
+    const tone = ending.parentElement.querySelector('.lw-tone');
+    const art = tone && tone.querySelector('img');
+    if (art) loaded(art, () => {
+      tone.append(hat(42.99, -14.71, 50.49, 20).el);
+      ending.setAttribute('data-hs-hat', '');
+    });
+  }
+  /* The same figure where the page stands still. */
+  const still = reduced && document.querySelector('.lw-stack-end .lw-stack-art');
+  if (still) {
+    const box = div('hs-stand');
+    still.before(box);
+    box.append(still, hat(42.99, -14.71, 50.49, 20).el);
+  }
+  if (lines.length) {
+    const tell = () => {
+      const cm = Math.max(.1, stay() / 60).toFixed(1);
+      const text = `You stayed for ${cm} cm of snow. Only 0.2% do.`;
+      for (const l of lines) if (l.textContent !== text) l.textContent = text;
+    };
+    tell();
+    setInterval(tell, 1000);
+  }
 
   wake();
 })();

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Checks the holiday snow: that it is on for the right dates and only those,
    that ?holiday wins over the calendar, that nothing is downloaded out of
-   season, and that the page raises no errors with it on.
+   season, and that the page raises no errors with it on. Then that the closing
+   line changes back, and that the countdown is up on the 31st and no other day.
 
      node serve.js 8000 &
      node tools/check-holiday.mjs [http://localhost:8000]
@@ -33,12 +34,54 @@ await Promise.all([['Asia/Kolkata', '+05:30'], ['America/Los_Angeles', '-08:00']
     page.on('request', r => { if (/holiday\.js/.test(r.url())) fetched = true; });
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(base + '/' + q, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(400);
+    /* Off is the absence of something, so it is given time to go wrong. On is
+       waited for, because the script is still on its way when the page is not. */
+    if (want) await page.waitForFunction(() => /^You stayed/.test(document.querySelector('.lw-bubble').textContent), null, { timeout: 15000, polling: 100 }).catch(() => {});
+    else await page.waitForTimeout(400);
     const on = await page.evaluate(() => document.documentElement.hasAttribute('data-holiday'));
-    say(on === want && fetched === want && !errors.length,
+    const line = await page.evaluate(() => document.querySelector('.lw-bubble').textContent);
+    say(on === want && fetched === want && /^You stayed for/.test(line) === want && !errors.length,
       `${when} ${timezoneId} ${q || '(no switch)'} -> ${on ? 'on' : 'off'}${errors.length ? ' ' + errors[0] : ''}`);
     await ctx.close();
   })));
+
+/* The 9 to 5 card, scrolled past 5 o'clock, on four evenings. */
+const CARD = [
+  ['2026-12-30T20:17:30+05:30', null, null],
+  ['2026-12-31T20:17:30+05:30', /^03:4\d:\d\d$/, /^to 2027$/],
+  ['2027-01-01T20:17:30+05:30', /^Happy$/, /^2027$/],
+  ['2026-07-01T20:17:30+05:30', /^03:4\d:\d\d$/, /^to 2027$/, '?holiday=eve'],
+];
+await Promise.all(CARD.map(async ([when, left, right, q = '']) => {
+  const ctx = await browser.newContext({ timezoneId: 'Asia/Kolkata', viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage(), errors = [], asked = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('request', r => asked.push(r.url()));
+  await page.route(/\.mp4|googleapis|goatcounter|zgo\.at/, r => r.abort());
+  await page.addInitScript(t => {      /* the right day, and still running */
+    const D = Date, off = new D(t) - D.now();
+    window.Date = class extends D {
+      constructor(...a) { if (a.length) super(...a); else super(D.now() + off); }
+      static now() { return D.now() + off; }
+    };
+  }, when);
+  await page.goto(base + '/' + q, { waitUntil: 'load' });
+  await page.evaluate(() => {
+    const s = document.getElementById('outside-work');
+    scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * .16);
+  });
+  await page.waitForTimeout(5000);
+  const got = await page.evaluate(() => ({
+    out: !!document.querySelector('.lw-dial[data-out]'),
+    buried: [...document.querySelectorAll('.hs-shut path')].some(p => p.getAttribute('fill') === '#F6F9FF' && p.getAttribute('d')),
+    walls: [...document.querySelectorAll('.hs-board[data-on] text')].map(t => t.textContent),
+    hats: document.querySelectorAll('.hs-hat').length
+  }));
+  const walls = left ? left.test(got.walls[0]) && right.test(got.walls[1]) : !got.walls.length;
+  say(got.out && got.buried && walls && got.hats === 2 && asked.some(u => /beanie\.webp/.test(u)) && !errors.length,
+    `${when.slice(0, 16)} ${q && q + ' '}the card -> ${got.walls.join(' ') || 'no countdown'}, ${got.hats} hats${errors.length ? ' ' + errors[0] : ''}`);
+  await ctx.close();
+}));
 await browser.close();
 console.log(bad ? bad + ' failed' : 'all good');
 process.exit(bad ? 1 : 0);

@@ -1393,6 +1393,10 @@
         dial.wedge.setAttribute('d', a1 - a0 < .5 ? '' :
           `M100 100 L${pt(a0)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(a1)} Z`);
         dial.el.toggleAttribute('data-out', hrs >= 16.995);
+        /* Read by the holiday layer, which snows the hours under. */
+        const SX = window.SX = window.SX || {};
+        SX.hour = hrs;
+        if (SX.onHour) SX.onHour(hrs);
       }
     }
 

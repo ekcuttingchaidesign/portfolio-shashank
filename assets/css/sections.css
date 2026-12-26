@@ -4451,7 +4451,8 @@ a.sx-feat-view { text-decoration: none; }
      parallax, it is a break. */
 }
 
-.sx-mascot-bot {
+.sx-mascot-bot,
+.hs-head {                      /* what the robot wears in season: see the foot */
   position: absolute;
   top: 0;
   left: 10.61%;                 /* 26.7 of 251.5 — flush with the RIGHT edge */
@@ -4464,7 +4465,9 @@ a.sx-feat-view { text-decoration: none; }
   transition: transform .5s var(--sx-ease);
 }
 .sx-mascot:hover .sx-mascot-bot,
-.sx-mascot:focus-within .sx-mascot-bot { transform: translateY(-7px) rotate(2.6deg); }
+.sx-mascot:focus-within .sx-mascot-bot,
+.sx-mascot:hover .hs-head,
+.sx-mascot:focus-within .hs-head { transform: translateY(-7px) rotate(2.6deg); }
 
 /* The render already carries a pair of yellow "!!" marks off its top corner.
    This fires a ring from behind them rather than adding a second signal
@@ -5508,7 +5511,7 @@ a.sx-feat-view { text-decoration: none; }
   .sx-flourish path { stroke-dashoffset: 0 !important; }
   /* The pointer-lit grid is a motion effect; the base grid stays. */
   .sx-rules-lit { display: none; }
-  .sx-mascot-bot, .sx-mascot-ledge { transition: none; }
+  .sx-mascot-bot, .sx-mascot-ledge, .hs-head { transition: none; }
   /* The departure is a motion effect; the corner simply stays put. */
   .sx-mascot     { --sx-mz: 0px; --sx-my: 0px; --sx-mr: 0deg; --sx-mo: 1; }
   .sx-ushape     { --sx-lz: 0px; --sx-ly: 0px; --sx-lr: 0deg; --sx-lo: 1; }
@@ -5809,12 +5812,13 @@ a.sx-feat-view { text-decoration: none; }
 /* ---------------------------------------------------------------------------
    HOLIDAY SNOW
    ---------------------------------------------------------------------------
-   Canvases only, and only in season: assets/js/holiday.js makes them, and
-   nothing here matches anything until it has. See docs/holiday-snow.md.
+   Only in season: assets/js/holiday.js makes every one of these, and nothing
+   here matches anything until it has. See docs/holiday-snow.md.
 
    Two in the hero, so the flakes have the type between them: the far ones
    fall behind the headline and the near ones in front of it. The third kind
-   hangs off the nav and the resume button and holds what has settled there. */
+   hangs off whatever snow settles on (the nav, the resume button, the robot's
+   hat and ledge) and holds what is lying there. */
 .hs-sky {
   position: absolute;
   inset: 0;
@@ -5828,5 +5832,60 @@ a.sx-feat-view { text-decoration: none; }
   z-index: 2;
   display: block;
   max-width: none;
+  pointer-events: none;
+}
+
+/* The robot's hat. .hs-head is laid exactly over the robot and takes its rule,
+   further up, mirroring included; .hs-flip turns it back round so the numbers
+   inside read the way the eye does. .hs-hat is one render, placed by
+   holiday.js in fractions of whichever robot is wearing it. */
+.hs-head { aspect-ratio: 450 / 436; pointer-events: none; }
+.hs-flip { position: absolute; inset: 0; scale: -1 1; }
+.hs-hat  { position: absolute; pointer-events: none; }
+.hs-hat img { display: block; width: 100%; height: auto; }
+/* The ledge's own box, unmirrored, for the snow along its top. */
+.hs-ledge {
+  position: absolute;
+  left: 0; top: 30.10%;
+  width: 86.92%; height: 69.90%;
+  isolation: isolate;           /* behind the robot: it is sitting in it */
+  pointer-events: none;
+}
+/* The closing robot: its bubble clears the hat, and in the still version of
+   the section the two are held together by a box of their own. */
+@media (min-width: 721px) {
+  .lw-bubble[data-lw-ridden][data-hs-hat] { bottom: calc(100% + 32.4px + 15%); }
+}
+.hs-stand { position: relative; display: inline-block; width: min(420px, 70vw); margin-top: 5rem; }
+.lw-stack .hs-stand .lw-stack-art { width: 100%; margin-top: 0; }
+
+/* After 5 the hands go cream with the rest of the face, and in season half of
+   what they cross is snow. They stay dark. */
+.lw-dial.hs-shut[data-out] .lw-dial-h,
+.lw-dial.hs-shut[data-out] .lw-dial-m { stroke: #26241F; }
+
+/* New Year's Eve on the 9 to 5 block: the countdown, on the block's two walls. */
+.hs-board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  transition: opacity .6s ease .5s;
+  pointer-events: none;
+}
+.hs-board[data-on] { opacity: 1; }
+.hs-board text {
+  font-family: var(--sx-sans, system-ui, sans-serif);
+  font-weight: 900;
+  font-size: 62px;
+  font-variant-numeric: tabular-nums;
+  fill: #F7F3EC;
+}
+.hs-cheer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
