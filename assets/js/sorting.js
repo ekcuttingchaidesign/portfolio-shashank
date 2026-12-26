@@ -453,6 +453,17 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
   const man = buildMan(manG, { ...rim, ...wear }, shade); turn.add(man.g);
   const hatU = { uJaw: { value: 0 }, uBrow: { value: 0 }, uFlop: { value: 0 }, uSquash: { value: 0 }, uGlow: { value: 0 }, uTip: { value: new T.Vector2() } };
   const hat = buildHat(hatG, hatU, rim); scene.add(hat);
+  /* They come up with the room. Solid things cannot be half there, but these are
+     drawn straight onto a canvas that lies on the page, so they can be written to
+     it thinner, and it is the page that shows through. */
+  const here_ = { value: 0 };
+  for (const g of [turn, hat]) g.traverse(o => {
+    if (!o.isMesh || !o.material.isMeshStandardMaterial || o.material.userData.here) return;
+    const m = o.material, was = m.onBeforeCompile; m.userData.here = true;
+    m.onBeforeCompile = sh => { was(sh); sh.uniforms.uHere = here_;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHere;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor *= uHere;'); };
+    m.customProgramCacheKey = () => 'here' + was;
+  });
   for (const o of [...hat.children]) hat.add(shade(o.geometry));
   for (const o of [...st.g.children]) { const s = shade(o.geometry); s.position.copy(o.position); s.quaternion.copy(o.quaternion); st.g.add(s); }
   /* Where it sits, held against the head bone so it goes where the head goes. */
@@ -818,7 +829,7 @@ export async function mount({ sec, stage, base, stations, light, wake }) {
     side.color.setRGB(Wm[0], Wm[1], Wm[2]); side.intensity = (2.4 + 1.0 * cast) * lum;
     face.color.setRGB(lerp(1, L[0], cast * .35), lerp(.90, L[1], cast * .35), lerp(.80, L[2], cast * .35));
     face.intensity = (1.7 + .4 * cast) * lum; sky.intensity = (.7 + .3 * cast) * lum;
-    flat.uDark.value = .78 * inL;
+    flat.uDark.value = .78 * inL; here_.value = ss(s.near, -.45, -.20);
 
     /* --- the room. Focus goes from the wall to the wings as they open: what is
        behind a thing with that many edges has to stop having any. --- */
