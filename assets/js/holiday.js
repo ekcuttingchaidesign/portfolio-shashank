@@ -4,9 +4,9 @@
    Loaded only in season (the switch is in <head>, the dates are there too).
    The snow obeys the headline: the magnet pulls it, the thumbs-down pushes it
    away, the camera stops it in mid-air. It also settles for as long as somebody
-   stays: on the nav, the green blocks and the robot, who has a hat for it. The
-   9 to 5 clock is buried by the hours it counts, and the closing line reads the
-   depth back. The why of all of it is in docs/holiday-snow.md.
+   stays: on the nav, the green blocks and the ledge the robot sits on. The 9 to 5
+   clock is buried by the hours it counts, and the closing line reads the depth
+   back. The why of all of it is in docs/holiday-snow.md.
 
    It owns no part of the page. sections.js tells it how far the approach has
    run (SX.approach) and which sentence is up (SX.sentence), outside.js tells it
@@ -428,6 +428,7 @@
      white section it has to stay legible over.
      ======================================================================== */
   const FILL = 60;              /* seconds from bare to full, if left alone */
+  const STEP = 2;
   const SIDE = 46, BELOW = 90;  /* room round it for what falls off */
   const HARD = 3.6;             /* px of scroll per ms that shakes it loose */
 
@@ -447,7 +448,7 @@
   const lumps = (x, seed) => .8 + .13 * Math.sin(x * .043 + seed) + .1 * Math.sin(x * .107 + seed * 3);
 
   function makeCap(el, o) {
-    const { shape = pill, step: STEP = 2, drip = 1, glass = false, round = false, here = () => true } = o;
+    const { shape = pill, drip = 1, glass = false, here = () => true } = o;
     const cv = document.createElement('canvas');
     cv.className = 'hs-cap';
     cv.setAttribute('aria-hidden', 'true');
@@ -661,16 +662,11 @@
       /* Its own shadow on the glass, so it lies on the pill and not over it. */
       path(1.6); g.fillStyle = 'rgba(8,14,26,.42)'; g.fill();
       path(0);
-      /* The shade is by height, which only means anything on something level. */
-      if (round) g.fillStyle = '#f1f6ff';
-      else {
-        const s = g.createLinearGradient(0, -full, 0, 5);
-        s.addColorStop(0, '#ffffff');
-        s.addColorStop(.62, '#e6eef9');
-        s.addColorStop(1, '#b4c7df');
-        g.fillStyle = s;
-      }
-      g.fill();
+      const s = g.createLinearGradient(0, -full, 0, 5);
+      s.addColorStop(0, '#ffffff');
+      s.addColorStop(.62, '#e6eef9');
+      s.addColorStop(1, '#b4c7df');
+      g.fillStyle = s; g.fill();
       /* On the white level white has no edge, so it is given one. */
       if (white > 0) {
         g.beginPath();
@@ -724,36 +720,12 @@
   }, { passive: true });
 
   /* ==========================================================================
-     3 · THE ROBOT AND WHAT IT SITS ON
+     3 · THE BLOCKS
      ==========================================================================
-     The hat is one render (tools/render-beanie.py) worn by both stills of the
-     robot, so it is placed in fractions of each one's own box. `turn` is the
-     lean of the head it is on.
+     The robot's ledge is a cap like the nav's. The two blocks opposite are
+     pictures, and take their snow inside the picture.
      ======================================================================== */
-  const div = (cls, ...kids) => {
-    const d = document.createElement('div');
-    d.className = cls;
-    d.setAttribute('aria-hidden', 'true');
-    d.append(...kids);
-    return d;
-  };
-  function hat(left, top, width, turn) {
-    const img = new Image(360, 291);
-    img.alt = ''; img.decoding = 'async';
-    /* Its pixels are read below, and a preview host may send it from elsewhere. */
-    img.crossOrigin = 'anonymous';
-    img.src = 'public/img/beanie.webp';
-    const d = div('hs-hat', img);
-    d.style.cssText = `left:${left}%;top:${top}%;width:${width}%;rotate:${turn}deg`;
-    return { el: d, img };
-  }
-  const loaded = (img, then) => {
-    if (img.complete && img.naturalWidth) then();
-    else img.addEventListener('load', then, { once: true });
-  };
-
   const mascot = document.getElementById('sx-mascot');
-  const bot = mascot && mascot.querySelector('.sx-mascot-bot');
   const ledge = mascot && mascot.querySelector('.sx-mascot-ledge');
   /* Only while the hero is on screen, and only once the robot has arrived. */
   let heroSeen = true;
@@ -762,58 +734,26 @@
   }
   const seated = () => reduced || (heroSeen && parseFloat(mascot.style.getPropertyValue('--t')) > .6);
 
-  if (bot) loaded(bot, () => {
-    const worn = hat(24.57, -14.67, 42.83, 9);
-    /* .hs-head shares the robot's own rule, hover and all, so the hat cannot
-       come off when it rocks. Inside it the mirroring is undone. */
-    bot.after(div('hs-head', div('hs-flip', worn.el)));
-
+  if (ledge) {
     /* Along the ledge's top edge: flat for 167 of its 219, then round the
        corner. Behind the robot, because it is sitting in it. */
-    const bed = div('hs-ledge');
+    const bed = document.createElement('div');
+    bed.className = 'hs-ledge';
+    bed.setAttribute('aria-hidden', 'true');
     ledge.after(bed);
-    const piles = [makeCap(bed, {
+    const pile = makeCap(bed, {
       here: seated, drip: 2.2,
       shape: w => {
         const full = Math.max(4, w * .062), end = w * .766;
         return { full, base: x => Math.max(0, (x - end) * 1.4), cap: x => full * lumps(x, 1) * smooth(seg(end + 3 - x, 0, 16)) };
       }
-    })];
-
-    /* On the hat it settles wherever the hat is level enough to hold it. The
-       top of the thing is read off its own pixels. */
-    loaded(worn.img, () => {
-      const W = 90, H = Math.round(W * 291 / 360), c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      const g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(worn.img, 0, 0, W, H);
-      const px = g.getImageData(0, 0, W, H).data, edge = [];
-      for (let x = 0; x < W; x++) {
-        let y = 0;
-        while (y < H - 1 && px[(y * W + x) * 4 + 3] < 128) y++;
-        edge.push(y / H);
-      }
-      const at = u => edge[Math.max(0, Math.min(W - 1, Math.round(u * (W - 1))))];
-      piles.push(makeCap(worn.el, {
-        here: seated, step: 1, drip: .8, round: true,
-        shape: (w, h) => {
-          const full = Math.max(2.5, w * .07);
-          /* The gentler side of the two, so it banks up against the pompom. */
-          const steep = u => Math.min(Math.abs(at(u + .05) - at(u)), Math.abs(at(u) - at(u - .05))) * h / (w * .05);
-          return { full, base: x => at(x / w) * h + 1, cap: x => {
-            const u = x / w, side = seg(Math.min(u, 1 - u), .05, .16);
-            return full * lumps(x * 3, 2) * side * smooth(clamp01(2.1 - steep(u) * 1.5));
-          } };
-        }
-      }));
     });
 
-    /* Being pointed at is being nudged, and all of it comes off. */
-    const nudge = () => { for (const p of piles) p.shed(0, 0, 0); };
+    /* Pointing at the robot is nudging it, and all of it comes off. */
+    const nudge = () => pile.shed(0, 0, 0);
     const say = document.getElementById('sx-mascot-say');
     const LINES = [
       'Careful, that was my snow.',
-      'Yes, I wear it indoors.',
       'Still shipping. Slower.',
       'The office shuts at 5. Scroll down.',
       'It took a minute to pile up.'
@@ -825,9 +765,9 @@
       if (say) say.textContent = LINES[said = (said + 1) % LINES.length];
     });
     mascot.addEventListener('pointerdown', nudge);
-  });
+  }
 
-  /* --- the two blocks opposite ---------------------------------------------
+  /* --- the two opposite ----------------------------------------------------
      Both are <img>, moved by three different hands at once (the arrival, the
      departure and the drift), so nothing can be laid over them that would stay
      put. The snow goes inside the picture instead: the same SVG with a frosting
@@ -883,7 +823,7 @@
         const next = new Image();
         next.src = 'data:image/svg+xml,' + encodeURIComponent(
           svg.replace('</svg>', faces.map(f => frosting(f, k, size)).join('') + '</svg>'));
-        /* Decoded before it is worn, so the change is never a blank frame. */
+        /* Decoded before it is shown, so the change is never a blank frame. */
         next.decode().then(() => { img.src = next.src; }, () => {});
         if (k >= 1) clearInterval(timer);
       };
@@ -1057,22 +997,6 @@
      it in snow: a centimetre for every minute the page has been looked at.
      ======================================================================== */
   const lines = document.querySelectorAll('.lw-bubble, .lw-stack-rare');
-  const ending = document.querySelector('.lw-bubble[data-lw-ridden]');
-  if (ending) {
-    const tone = ending.parentElement.querySelector('.lw-tone');
-    const art = tone && tone.querySelector('img');
-    if (art) loaded(art, () => {
-      tone.append(hat(42.99, -14.71, 50.49, 20).el);
-      ending.setAttribute('data-hs-hat', '');
-    });
-  }
-  /* The same figure where the page stands still. */
-  const still = reduced && document.querySelector('.lw-stack-end .lw-stack-art');
-  if (still) {
-    const box = div('hs-stand');
-    still.before(box);
-    box.append(still, hat(42.99, -14.71, 50.49, 20).el);
-  }
   if (lines.length) {
     const tell = () => {
       const cm = Math.max(.1, stay() / 60).toFixed(1);

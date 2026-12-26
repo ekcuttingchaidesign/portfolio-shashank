@@ -27,9 +27,8 @@ Around that:
   for as long as someone stays, full in about a minute. The pointer is warm and
   melts what it comes near, so nothing sits on a link being reached for. A hard
   scroll shakes it off. On touch a tap knocks it loose.
-- **The robot dresses for it.** A knitted beanie on the hero's robot and on the
-  one that says goodbye. Snow settles on the hat and on the ledge; pointing at
-  the robot shakes all of it off, and it has something to say about that.
+- **The robot's ledge fills up** behind it. Pointing at the robot shakes all of
+  it off, and it has something to say about that.
 - **The green blocks opposite** frost over on the faces that look up.
 - **The office shuts.** On the *9 to 5* card each working hour is snowed under
   as the clock's hand leaves it, so at five only the 9 and the 5 are showing.
@@ -42,25 +41,25 @@ Around that:
 
 ## Rules it keeps
 
-- Winter, not Christmas: a beanie and not a Santa hat, which is out of date on
-  the 26th. The hat is the only new artwork.
+- Winter, not Christmas. No hat on the robot: a beanie was made and tried on it,
+  and taken off again. No new artwork at all.
 - No change to layout. The copy that changes is the robot's: what it says on
   hover, and the closing line.
 - Snow falls in the hero only. Elsewhere there is only what lands on the nav,
   which stops over the white Built with Claude Code level, and what lies on the
   clock, which is moved by scrolling and by nothing else.
 - Fewer flakes on a phone, and fewer again if frames run slow.
-- Reduced motion: settled snow and the hats, nothing falling, no flash. The clock
-  is not in that version of the page, so neither is the countdown.
+- Reduced motion: settled snow, nothing falling, no flash. The clock is not in
+  that version of the page, so neither is the countdown.
 - The loop parks when nothing is moving.
 
 ## Ways it could have been built
 
 - A snow overlay on the whole page: cheapest, and has nothing to do with this
   page. Dropped.
-- New seasonal art throughout (lights, a re-rendered mascot): needs new renders
-  every time the robot changes. Dropped, but for one hat laid over the art that
-  is already there.
+- New seasonal art (hats, lights, a re-rendered mascot): needs new renders every
+  time the robot changes, and the one hat that was tried did not look right.
+  Dropped.
 - Snow that reacts to what is already there: the one built.
 
 ## Where it lives
@@ -71,12 +70,8 @@ Around that:
 | Everything it does | `assets/js/holiday.js`; the dials are at the top of each part |
 | Where all of it sits | `HOLIDAY SNOW`, at the end of `assets/css/sections.css` |
 | What it is told by the page | `SX.approach` and `SX.sentence`, set in `sections.js`; `SX.hour`, set in `outside.js` |
-| The hat | `public/img/beanie.webp`, made by `tools/render-beanie.py`; where it sits is the four numbers given to `hat()` |
 | A check of the dates and the wiring | `node tools/check-holiday.mjs` with the dev server running |
 
 ## Later
 
-The robots that move have no hat: the dancer in Things That Move and the walkers
-in Experience are sprite sheets, and their frames leave no room above the head
-for one. They would need sheets exported with more headroom. The case-study
-pages have their own nav and are left alone.
+The case-study pages have their own nav and are left alone.

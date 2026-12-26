@@ -54,9 +54,8 @@ const CARD = [
 ];
 await Promise.all(CARD.map(async ([when, left, right, q = '']) => {
   const ctx = await browser.newContext({ timezoneId: 'Asia/Kolkata', viewport: { width: 1280, height: 720 } });
-  const page = await ctx.newPage(), errors = [], asked = [];
+  const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('request', r => asked.push(r.url()));
   await page.route(/\.mp4|googleapis|goatcounter|zgo\.at/, r => r.abort());
   await page.addInitScript(t => {      /* the right day, and still running */
     const D = Date, off = new D(t) - D.now();
@@ -74,12 +73,11 @@ await Promise.all(CARD.map(async ([when, left, right, q = '']) => {
   const got = await page.evaluate(() => ({
     out: !!document.querySelector('.lw-dial[data-out]'),
     buried: [...document.querySelectorAll('.hs-shut path')].some(p => p.getAttribute('fill') === '#F6F9FF' && p.getAttribute('d')),
-    walls: [...document.querySelectorAll('.hs-board[data-on] text')].map(t => t.textContent),
-    hats: document.querySelectorAll('.hs-hat').length
+    walls: [...document.querySelectorAll('.hs-board[data-on] text')].map(t => t.textContent)
   }));
   const walls = left ? left.test(got.walls[0]) && right.test(got.walls[1]) : !got.walls.length;
-  say(got.out && got.buried && walls && got.hats === 2 && asked.some(u => /beanie\.webp/.test(u)) && !errors.length,
-    `${when.slice(0, 16)} ${q && q + ' '}the card -> ${got.walls.join(' ') || 'no countdown'}, ${got.hats} hats${errors.length ? ' ' + errors[0] : ''}`);
+  say(got.out && got.buried && walls && !errors.length,
+    `${when.slice(0, 16)} ${q && q + ' '}the card -> ${got.walls.join(' ') || 'no countdown'}${errors.length ? ' ' + errors[0] : ''}`);
   await ctx.close();
 }));
 await browser.close();
