@@ -103,7 +103,7 @@ function dist(g, x, y, s) {
    2 · THE WALL
    ====================================================================== */
 export const WALL_Z = -2.15, FLOOR_Y = -.13, DAIS = 1.30;
-const BEND = 7;                       // the wall is round, and this is its radius
+export const BEND = 7;                // the wall is round, and this is its radius
 const PAD = .22, D0 = -.08, D1 = .22; // the field's margin, and its range in metres
 
 const HOUSES = {
@@ -180,16 +180,27 @@ const SHAFT_FRAG = `
     gl_FragColor = vec4(mix(glass(), uCol, .45) * in0 * a * k * k * uAmt * (1. + uFlash), 0.);
   }`;
 
+/* Where there are candles (sorting-hall.js), they light things. Each lamp is a clump
+   of them: where it is, and how much. It is close, so it goes off quickly. */
+export const LAMPS = 10;
+export const LAMP_GLSL = `
+  uniform vec4 uLamp[${LAMPS}];
+  const vec3 FLAME = vec3(1.25, .74, .32);
+  vec3 lamps(vec3 p, vec3 n) {
+    float s = 0.;
+    for (int i = 0; i < ${LAMPS}; i++) { vec3 L = uLamp[i].xyz - p; float q = dot(L, L); s += uLamp[i].w * max(dot(n, L) / sqrt(q) * .86 + .14, 0.) / (q + .10); }
+    return s * FLAME;
+  }`;
 /* The window he is in front of. */
 const ARCH_VERT = `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
-const LANCET = `
+export const LANCET = `
   uniform vec4 uArch;                 // half the opening, spring line, arc centre, arc radius
   float lancet(vec2 p) { float x = abs(p.x); return p.y < uArch.y ? x - uArch.x : length(vec2(x + uArch.z, p.y - uArch.y)) - uArch.w; }`;
 const ARCH_FRAG = `
   uniform vec3 uCol, uWarm; uniform float uAmt, uCast, uTime, uFlash, uRays, uSoft, uFrame, uTurn, uMoon; varying vec2 vP;
   ${NOISE} ${LANCET}
   #ifdef REAL
-  uniform float uNear;
+  uniform float uNear, uGauge;
   /* Craters: a wall that catches the light on the far side and loses it on the near. */
   float pits(vec2 p, float keep) {
     vec2 g = floor(p), f = p - g; float s = 0.;
@@ -231,6 +242,16 @@ const ARCH_FRAG = `
     float ring = exp(-pow((r - R * 1.10) / w, 2.)) + exp(-pow((r - R * 1.27) / w, 2.)) * .8;
     ring += smoothstep(w * 1.6, 0., tk - .001) * step(R * mix(1.19, 1.13, hr), r) * step(r, R * 1.27) * .7;
     c += pale * ring * .34 * (1. - smoothstep(0., .03, uSoft));
+    #ifdef REAL
+    /* The dial round it, filling: how sure the hat is. */
+    if (uGauge > 0.) {
+      float ga = fract(a / 6.2832), on = smoothstep(uGauge + .002, uGauge - .002, ga), lane = smoothstep(w * 1.5, 0., abs(r - R * 1.185) - R * .030);
+      float in_ = smoothstep(0., .025, uGauge), tip = in_ * exp(-pow((fract(ga - uGauge + .5) - .5) * 6.2832 * r / .05, 2.)) * exp(-pow((r - R * 1.185) / .05, 2.)) * step(uGauge, .999);
+      c += (vec3(.62, .78, 1.) * lane * on * .95 + uCol * on * exp(-abs(r - R * 1.185) / (R * .10)) * .55 + vec3(1., .86, .68) * tip * 1.6) * (1. - smoothstep(0., .03, uSoft));
+      float q4 = abs(fract(ga * 4. + .5) - .5) / 4. * 6.2832 * r, near_ = floor(ga * 4. + .5) / 4., got = step(near_, uGauge + .004) * step(.01, near_ + step(.999, uGauge));
+      float gem = smoothstep(w, -w, q4 + abs(r - R * 1.185) - .030); c = mix(c, mix(uCol * .25, vec3(.90, .96, 1.), got), gem * in_ * (1. - smoothstep(0., .03, uSoft)));
+    }
+    #endif
     /* stars, where there is no moon */
     vec2 g = floor(p * 17.), f = fract(p * 17.) - .5; float h = h2(g);
     c += vec3(.85, .92, 1.) * step(.84, h) * exp(-dot(f + (vec2(h2(g + 3.), h2(g + 7.)) - .5) * .6, f + (vec2(h2(g + 3.), h2(g + 7.)) - .5) * .6) * 90.) * (.4 + .6 * sin(uTime * (1. + h * 3.) + h * 60.)) * (1. - disc) * smoothstep(.6, 1.6, p.y);
@@ -260,6 +281,9 @@ const FLOOR_FRAG = `
   uniform vec3 uCol, uWarm; uniform float uAmt, uTime, uTurn, uStep, uFlash, uShow, uPat; varying vec3 vW; varying float vUpw;
   ${NOISE} ${LANCET}
   float ring(float r, float R, float w, float aa) { return smoothstep(w + aa, w * .4, abs(r - R)); }
+  #ifdef HALL
+  ${LAMP_GLSL}
+  #endif
   void main() {
     vec2 p = vW.xz; float r = length(p), a = atan(p.x, p.y);
     vec3 pale = mix(uCol, vec3(1.), .30), c; float al = 1.;
@@ -304,6 +328,14 @@ const FLOOR_FRAG = `
         al = smoothstep(6.2, 2.6, length(p * vec2(1., 1.25)));
       }
     }
+    #ifdef HALL
+    /* There is a wall here, and the floor stops at it. */
+    float out_ = ${BEND.toFixed(1)} - length(p - vec2(0., ${(WALL_Z + BEND).toFixed(2)})); if (out_ < 0.) discard;
+    vec3 up = vUpw < .5 ? vec3(p.x / r, 0., p.y / r) : vec3(0., 1., 0.); float grain = n2(p * 2.3) * .4 + n2(p * 11.) * .3 + n2(p * 31.) * .2 + .45;
+    if (uStep < .5) { float cr = r * 1.15, band = floor(cr / .62), n = 10. + band * 7., k = a / 6.2832 * n + band * .37, fa = fract(k), j = min(min(fa, 1. - fa) / n * 6.2832 * r, min(fract(cr / .62), 1. - fract(cr / .62)) * .54);
+      grain *= (.72 + .5 * h2(vec2(floor(k), band))) * mix(.30, 1., smoothstep(.004, .020 + fwidth(r), j)); }
+    c += (lamps(vW, up) * .42 + uCol * .034) * grain * smoothstep(0., .16, out_);
+    #endif
     c *= uAmt * (1. + uFlash * .9);
     al *= uShow; gl_FragColor = vec4(c * al + (h2(gl_FragCoord.xy) - .5) / 255. * al, al);
   }`;
@@ -311,20 +343,21 @@ const FLOOR_FRAG = `
 /* ==========================================================================
    4 · BUILDING IT
    ====================================================================== */
-export function buildRoom(light, finds) {
-  const NAMES = finds ? FINDS : HOUSES;
+export function buildRoom(light, finds, hall) {
+  const NAMES = hall ? { ravenclaw: HOUSES.ravenclaw } : finds ? FINDS : HOUSES;
   const g = new T.Group(), clock = { value: 0 }, arch = { value: new T.Vector4(1, 1, 1, 1) }, col = { value: new T.Color() }, warm = { value: new T.Color() };
+  const frame = { value: .1 }, lamps = { value: Array.from({ length: LAMPS }, () => new T.Vector4()) };
 
   /* --- the floor --- */
   const slabs = [[7, 0, FLOOR_Y, -20], [DAIS + .30, .065, FLOOR_Y + .065, -19], [DAIS, .065, 0, -18]].map(([R, h, y, order], i) => {
-    const m = new T.Mesh(new T.CylinderGeometry(R, R, Math.max(h, .001), 160, 1, false), new T.ShaderMaterial({ vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG, ...OVER, transparent: false, depthTest: false,
-      uniforms: { uCol: col, uWarm: warm, uArch: arch, uAmt: { value: 0 }, uTime: clock, uTurn: { value: 0 }, uStep: { value: i }, uFlash: { value: 0 }, uShow: { value: 0 }, uPat: { value: 1 } } }));
+    const m = new T.Mesh(new T.CylinderGeometry(R, R, Math.max(h, .001), 160, 1, false), new T.ShaderMaterial({ vertexShader: FLOOR_VERT, fragmentShader: (hall ? '#define HALL\n' : '') + FLOOR_FRAG, ...OVER, transparent: false, depthTest: false,
+      uniforms: { uCol: col, uWarm: warm, uArch: arch, uLamp: lamps, uAmt: { value: 0 }, uTime: clock, uTurn: { value: 0 }, uStep: { value: i }, uFlash: { value: 0 }, uShow: { value: 0 }, uPat: { value: 1 } } }));
     m.position.y = y - Math.max(h, .001) / 2; m.renderOrder = order; g.add(m); return m;
   });
 
   /* --- the window --- */
   const win = new T.Mesh(new T.PlaneGeometry(9.4, 4.8), new T.ShaderMaterial({ vertexShader: ARCH_VERT, fragmentShader: (finds ? '#define REAL\n' : '') + ARCH_FRAG, ...OVER, transparent: false, depthTest: false,
-    uniforms: { uArch: arch, uCol: col, uWarm: warm, uAmt: { value: 0 }, uCast: { value: 0 }, uTime: clock, uFlash: { value: 0 }, uRays: { value: 0 }, uSoft: { value: 0 }, uFrame: { value: 1 }, uTurn: { value: 0 }, uMoon: { value: 1.4 }, uNear: { value: 1 } } }));
+    uniforms: { uArch: arch, uCol: col, uWarm: warm, uAmt: { value: 0 }, uCast: { value: 0 }, uTime: clock, uFlash: { value: 0 }, uRays: { value: 0 }, uSoft: { value: 0 }, uFrame: { value: 1 }, uTurn: { value: 0 }, uMoon: { value: 1.4 }, uNear: { value: 1 }, uGauge: { value: 0 } } }));
   win.geometry.translate(0, 2.4, 0); win.position.set(0, FLOOR_Y, WALL_Z - .02); win.renderOrder = -21; g.add(win);
 
   /* --- the names --- */
@@ -362,7 +395,7 @@ export function buildRoom(light, finds) {
     /* the opening he sits in */
     const aw = L.stack ? 1.26 : Math.min(1.80, 1.02 + L.half * .30), s = L.stack ? .052 : stroke(L.half - aw / 2), ah = L.arch, rk = L.stack ? 1 : .94;
     const fr = L.stack ? .03 : s, Ro = aw * rk, r = rise(Ro, aw);
-    arch.value.set(aw / 2 - fr, ah - r, Ro - aw / 2, Ro - fr); win.material.uniforms.uMoon.value = L.stack ? ah - .80 : ah - 1.0;
+    frame.value = fr; arch.value.set(aw / 2 - fr, ah - r, Ro - aw / 2, Ro - fr); win.material.uniforms.uMoon.value = L.stack ? ah - .80 : ah - 1.0;
     const y0 = L.stack ? ah + .06 : 0, H = L.top - y0, gap = L.stack ? s * 1.1 : s * .98;
 
     /* every letter's place, in metres along the wall */
@@ -426,7 +459,7 @@ export function buildRoom(light, finds) {
     const f = rows.ravenclaw[0]; at.left = onWall(f.x, y0 + H); at.stack = L.stack;
   }
 
-  return { g, slabs, win, words, col, warm, clock, arch, at, lay };
+  return { g, slabs, win, words, col, warm, clock, arch, frame, lamps, at, lay };
 }
 const archGlyph = (w, h, s, k) => {
   const R = w * k, r = rise(R, w), y = h - r, j = (x, yy) => ({ x, y: yy, R: 0, cut: [] });
