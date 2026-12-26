@@ -1712,9 +1712,51 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
 [data-lw-cut] .lw[data-lw-sort="wait"] .lw-node[data-still]::after { content: none; }
 [data-lw-cut] .lw[data-lw-sort="wait"] .lw-stage::after {
   content: "Winding the clock\2026";
-  position: absolute; left: 70.5%; top: 52.5%; transform: translate(-50%, -50%);
+  position: absolute; left: var(--dial-x, 50%); top: var(--dial-y, 56%); transform: translate(-50%, -50%);
   font: 500 1.05rem/1 var(--sx-sans); white-space: nowrap;
   color: #B9C8F5; animation: lw-wait 1.8s ease-in-out .5s infinite alternate both;
+}
+
+/* The title, round the clock. The clock is the word between the nine and the five,
+   so the word itself is only for whoever is being read to. outside.js measures the
+   dial (--dial-*) and says when there is room for this (data-lw-round). */
+[data-lw-cut] .lw-title .lw-num {
+  --fill: 1; --hot: 0;
+  color: transparent; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: max(1px, .007em) rgba(244, 241, 236, .30);
+  background: linear-gradient(#F4F1EC, #F4F1EC) no-repeat 0 100% / 100% calc(9% + var(--fill) * 80%);
+  -webkit-background-clip: text; background-clip: text;
+}
+[data-lw-cut] .lw-title .lw-to + .lw-num {
+  background-image: linear-gradient(to top, #E2865A, #F3AE88 55%, #F8DDCB);
+  filter: brightness(calc(1 + var(--hot) * .35)) drop-shadow(0 0 calc(var(--hot) * .10em) rgba(255, 160, 100, .75));
+}
+[data-lw-cut] .lw-title { left: 0; right: 0; top: calc((72px + var(--dial-y) - var(--dial-r)) * .5); translate: 0 -50%; width: auto; text-align: center; }
+[data-lw-cut] .lw:not([data-lw-round]) .lw-serif { font-size: min(12.4vw, 6.6vh); }
+[data-lw-cut] .lw:not([data-lw-round]) .lw-title-tail { font-size: min(25vw, 13vh); margin-top: 0; }
+[data-lw-cut] .lw[data-lw-noclock] .lw-title { top: 46%; }
+[data-lw-cut] .lw[data-lw-round] .lw-title { left: 0; top: 0; translate: none; width: 100%; height: 100%; pointer-events: none; }
+[data-lw-cut] .lw[data-lw-round] .lw-serif {
+  position: absolute; left: 0; right: 0; top: calc((88px + var(--dial-y) - var(--dial-r)) * .50); transform: translateY(-50%);
+  text-align: center; white-space: nowrap; font-size: min(9vh, 6vw); line-height: 1.1;
+}
+[data-lw-cut] .lw[data-lw-round] .lw-title-tail { position: static; margin: 0; font-size: calc(var(--dial-r) * 1.42); line-height: 1; }
+[data-lw-cut] .lw[data-lw-round] .lw-to { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-lw-cut] .lw[data-lw-round] .lw-num {
+  position: absolute; top: calc(var(--dial-y) - .515em); left: calc((var(--dial-x) - var(--dial-r)) * .51 - .5em);
+  width: 1em; margin: 0; padding: 0; text-align: center; line-height: 1;
+}
+[data-lw-cut] .lw[data-lw-round] .lw-to + .lw-num { left: auto; right: calc((var(--dial-x) - var(--dial-r)) * .51 - .5em); }
+/* The wall behind the desk, going past in front of all this: see EDGE in outside.js.
+   Fitted the way the film is, because it is the film. */
+.lw-wall { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.lw-wall[hidden] { display: none; }
+
+/* What the hat asks, in the cuts: no box. */
+.lw-says[data-plain] .lw-say-pane { display: none; }
+.lw-says[data-plain] p {
+  padding: 0; max-width: 8.6em; font-style: normal; font-weight: 700;
+  font-size: clamp(1.6rem, 3.1vw, 3.8rem); line-height: 1.08; letter-spacing: -.022em; color: #F4F1EC;
 }
 
 /* The two models' authors. Small, and on the page's own last line. */
@@ -1731,8 +1773,6 @@ html.lw-lb-open .lw-reel-track { animation-play-state: paused; }
 
 @media (max-width: 720px) {
   /* The title over the clock, not across it. */
-  [data-lw-cut] .lw-title { left: 0; right: 0; top: 21%; width: auto; text-align: center; }
-  [data-lw-cut] .lw[data-lw-sort="wait"] .lw-stage::after { left: 50%; top: 62%; }
   .lw:not([data-lw-sort="live"]) .lw-name { left: 1.2rem; top: 11vh; }
   .lw:not([data-lw-sort="live"]) .lw-name-w {
     display: block; position: absolute; left: 0; top: .1em;

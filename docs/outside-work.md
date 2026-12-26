@@ -260,6 +260,9 @@ by `TITLE_DELAY` — driven straight off the reveal the type raced the rotation
 instead of landing into the space it opens. Only the exit belongs to the
 camera, once that has pushed past the title stop toward `I play`.
 
+With `?cut=` it does neither: it stands round the clock and the wall uncovers it.
+See [Two other openings](#two-other-openings).
+
 ### It rides a real spring
 
 The entrance is scrubbed, so a time-based Motion animation cannot drive it —
@@ -584,19 +587,45 @@ readers get the page as it ships.
 
 What the two share:
 
-- The first frame is already in the tower. A mechanical clock stands where the
-  title card's block was, and the scroll turns it from nine to five with a click at
-  each hour. The thread is laid round its rim by the hour hand.
+- The desk film does not cross-fade into the section. The wall behind the desk
+  swings out of the way and the clock is what was behind it. `EDGE` in
+  `outside.js` is where that wall ends, read off the film frame by frame; the film
+  is painted a second time on a canvas over the stage (`.lw-wall`), from that edge
+  on. It is painted from the frame that is on the screen
+  (`requestVideoFrameCallback`), so the edge and the picture cannot come apart
+  while the film is catching up. Between two film frames the wall goes a hand's
+  breadth, so the painted picture is slid on by the difference (`PULL`), and the
+  wall and the clock move as smoothly as the scroll does. **If the film is ever
+  re-exported, `EDGE` has to be measured again**, and `PULL` with it. Under 900px the
+  film is a still and there is no wall.
+- A mechanical clock in the middle of the window, and the scroll turns it from nine
+  to five with a click at each hour. The thread is laid round its rim by the hour
+  hand.
+- The title is set round it: "My life beyond" above, a 9 on one side, a 5 on the
+  other, and the clock is the "to". The 9 empties as the 5 fills. The word is still
+  in the heading for a screen reader. `placeDial()` measures it; where there is no
+  room at the sides, or the scene never loads and there is no clock
+  (`data-lw-noclock`), the line is written out.
 - The hat is smaller (`HAT_SCALE` 1.20, not 1.40).
-- One house. The hat asks what he does after five, finds out, and says RAVENCLAW.
+- One house. The hat asks what he does after five, in large plain type with the
+  thread under it, and there is no bubble. What it finds comes up on the wall in
+  tube light, the way the houses do on the page without a cut: GAMES in green,
+  PHOTOS in amber, MEMES in pink (`FOUND` in `sorting.js`, `FINDS` in
+  `sorting-room.js`), and the room is lit by each. Then RAVENCLAW.
   That is 120vh less scroll (`SKIP` in `outside.js`, `.lw`'s height in the CSS).
+- The moon in the window is a moon, with seas and craters (`REAL` in the window's
+  shader).
 - No green is seen until the Patronus opens the smoke. Then the blocks come up
   through it, nearest the bird first, and land with a bounce (`lands` in the render
   loop): the tower hands over to the game.
 
-**`window`**: the clock hangs in the arched window. At five its works come apart,
-the camera backs out past a man who has been sitting there watching it, he turns
-round, and the hat comes down.
+**`window`**: the clock hangs in the arched window. At five its works slide out
+from under the dial and the shutter behind them opens on the moon. The camera backs
+out past a man who has been sitting there watching it, he turns round, and the hat
+comes down. He is between us and the window, so as it strikes the camera goes well
+to the left with the lens shifted to hold the clock still, and he comes into the
+picture from the right instead of appearing in it. The moon is small in the clock and fills the window from across the
+room, because it is far behind the glass and the camera is what moves (`uNear`).
 
 **`hat`**: the clock is seen from straight above. The hat's crooked tip, from up
 there, is an hour hand at five, so that is where the hat grows from, out to the
@@ -606,6 +635,14 @@ swings down to the front.
 Both are timed in vh of the section's own scroll, in `CUTS` at the top of
 `sorting.js`. `cutTo()` there is their camera, `tell()` drives the clock, and
 `sorting-clock.js` builds it, in units of the dial's radius.
+
+**The clock** is geometry, lit in its own shader: about 109,000 triangles, no
+textures and no downloads beyond the script. Nothing on it glows. It reflects a
+studio with four lamps in it, the flat parts are brushed, and once a frame its
+heights are drawn into a small picture that every part reads its shade and its
+shadow from (`heights()`, which has to be called before the scene is drawn). The key
+lamp is the day: it goes from the right, where the desk lamp was, over the top, to
+low and orange on the left at five.
 
 If one of these is chosen, make it the page: drop the switch, put its numbers in
 `KEYS` and the CSS, and delete the other.

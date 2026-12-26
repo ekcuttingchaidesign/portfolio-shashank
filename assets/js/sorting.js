@@ -60,21 +60,24 @@ const TRIES = {
    They have one house in them. These are in vh of the section's scroll, because
    what they are placed against is the clock, and it is the scroll that turns it.
 
-     window  the clock hangs in the tower's window. At five its works come apart
-             and we back out through them, over his head, into the room
+     window  the clock hangs in the tower's window. At five the shutter at the back
+             of it opens on the moon, and we back out past him into the room
      hat     the clock is seen from straight above. At five it is the hat, seen
              from straight above, and it falls                                */
 const FIVE = 100, LAST = 321;     // outside.js has the stop's dwell between these two
 const CUTS = {
-  window: { hours: [38, 98], strike: 101, title: [103, 121], out: [103, 172], works: [103, 141], iron: [128, 160], room: [104, 142], turn: [134, 180],
-            drop: [160, 187], thread: [104, 124, 176, 204], ask: 192, eat: [212, 247], shout: 251, wings: [277, 315] },
-  hat:    { hours: [38, 98], strike: 101, title: [103, 121], grow: [103, 133], room: [128, 166],
-            drop: [131, 172], out: [160, 212], thread: [104, 150, 190, 210], ask: 198, eat: [216, 249], shout: 253, wings: [278, 315] }
+  window: { hours: [38, 98], strike: 101, out: [103, 172], works: [102, 136], iron: [128, 160], room: [104, 142], turn: [134, 180],
+            drop: [160, 187], thread: [104, 124, 176, 200], ask: 188, eat: [206, 251], shout: 255, wings: [279, 315] },
+  hat:    { hours: [38, 98], strike: 101, grow: [103, 133], room: [106, 150],
+            drop: [131, 172], out: [160, 208], thread: [104, 150, 188, 206], ask: 192, eat: [210, 253], shout: 257, wings: [280, 315] }
 };
 const onDwell = v => (v - FIVE) / (LAST - FIVE);
 const asQ = C => ({ drop: C.drop.map(onDwell), weigh: [onDwell(C.ask), onDwell(C.shout)], eat: C.eat.map(onDwell), shout: onDwell(C.shout), wings: C.wings.map(onDwell) });
 /* Three swallows, as fractions of `eat`: games, photos, memes. */
 const BITE = [.24, .52, .80];
+/* In the cuts each of them comes up on the wall as it goes down, and has the room
+   to itself until the next. From when, and until when the last does. */
+const FOUND = [['games', .05], ['photos', .36], ['memes', .67], ['none', .97]];
 /* Nothing in the way out starts or stops on a line. Each of these is under way
    before the one above it has finished. */
 const W = {
@@ -95,9 +98,12 @@ const HOUSE = {
   gryffindor: { light: [1.0, .17, .10],  warm: [1.0, .62, .18] },
   hufflepuff: { light: [1.0, .66, .12],  warm: [1.0, .84, .40] },
   slytherin:  { light: [.12, .88, .40],  warm: [.70, .95, .80] },
-  ravenclaw:  { light: [.20, .42, 1.0],  warm: [1.0, .60, .28] }
+  ravenclaw:  { light: [.20, .42, 1.0],  warm: [1.0, .60, .28] },
+  games:      { light: [.13, .92, .42],  warm: [.55, 1.0, .72] },
+  photos:     { light: [1.0, .60, .13],  warm: [1.0, .84, .52] },
+  memes:      { light: [1.0, .22, .56],  warm: [1.0, .62, .30] }
 };
-const houseAt = (q, Q) => !Q.gryffindor ? (q < Q.shout ? 'none' : 'ravenclaw') :
+const houseAt = (q, Q) => !Q.gryffindor ? (q >= Q.shout ? 'ravenclaw' : FOUND.reduce((id, [f, from]) => ramp(q, Q.eat[0], Q.eat[1]) > from ? f : id, 'none')) :
   q < Q.gryffindor[0] ? 'none' : q < Q.gryffindor[1] ? 'gryffindor' :
   q < Q.hufflepuff[1] ? 'hufflepuff' : q < Q.slytherin[1] ? 'slytherin' :
   q < Q.shout ? 'none' : 'ravenclaw';
@@ -476,7 +482,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
      All of it is marked solid, though it blends: three draws what is marked
      transparent after everything that is not, whatever its order says, and these
      have to be down before he is. --- */
-  const room = buildRoom(light); scene.add(room.g);
+  const room = buildRoom(light, !!C); scene.add(room.g);
   const flat = { uDark: { value: 0 } };
   const shade = (geo, skin) => {
     const m = new T.MeshBasicMaterial({ color: 0, transparent: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthFunc: T.LessDepth });
@@ -533,7 +539,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
   /* --- the clock, in the cuts that have one. `rim_` is how wide the hat's brim is
      and `tipAt` where on a dial its tip points, seen from above. --- */
-  const clock = C ? works.buildClock({ works: opens === 'window', col: room.col, warm: room.warm }) : null;
+  const clock = C ? works.buildClock({ light }) : null;
   let brimR = 0, tipAt = 0;
   if (C) {
     scene.add(clock.g); if (opens === 'hat') clock.g.rotation.x = -Math.PI / 2;
@@ -645,7 +651,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
       /* Or it is the day itself: it lies round the dial behind the hour hand, from
          nine to five, and at five it goes on from there, the way it was going. */
       const D = [9 / 12, 17 / 12].map(h => h * Math.PI * 2), n = 26;
-      for (let i = 0; i <= n; i++) pts.push(toSheet(onDial(lerp(D[0], D[1], i / n), works.DAY_R, .27)));
+      for (let i = 0; i <= n; i++) pts.push(toSheet(onDial(lerp(D[0], D[1], i / n), works.DAY_R, .125)));
       if (opens === 'window') pts.push(toSheet(onDial(D[1] + .34, 1.0, .42)), toSheet(_p.set(-.52, lerp(dial.at.y, .3, .78), -1.35)), toSheet(_p.set(-1.0, .36, -.36)), P(-.86 * M, .20 * M, .20 * M));
       else for (let i = 1; i <= 30; i++) { const u = i / 30, a = D[1] + u * 1.5 * Math.PI * 2, r = lerp(works.DAY_R * dial.r, .66, ss(u, 0, .8)); pts.push(toSheet(_p.set(Math.sin(a) * r, lerp(dial.at.y, .06, Math.pow(u, 1.15)), -Math.cos(a) * r + .12 * u))); }
       five = n;
@@ -722,7 +728,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   const prevYaw = { v: Math.PI, y: 0 };
   const hoverP = new V3(), hoverQ = new T.Quaternion(), landP = new V3(), landQ = new T.Quaternion(), _m = new T.Matrix4(), _s = new V3(), _e = new T.Euler(), _p = new V3();
-  const mouth = new V3(), out = { hat: { x: 0, y: 0, r: 0 }, foot: 0, knots: [], reveal: {}, front: false };
+  const mouth = new V3(), out = { hat: { x: 0, y: 0, r: 0 }, foot: 0, knots: [], reveal: {}, front: false, hrs: 9 };
 
   function size() {
     VW = innerWidth; VH = innerHeight;
@@ -769,6 +775,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     const push = 1 + 1.25 * Math.pow(shut, 1.35), chest = s.ay - CHEST * Math.cos(PITCH) * s.ppm;
     aim(cam, s.ax, lerp(chest, VH / 2, shut) + (s.ay - chest) * push, s.ppm * push);
     const far = C ? cutTo(s) : DIST;
+    if (opens === 'window') room.win.material.uniforms.uNear.value = Math.min(1, far / DIST);
     /* And it leans, a hand's breadth, with the pointer. The lens shifts the other
        way, so he stays where he is and it is the room behind him that moves. */
     cur.px = s.still ? 0 : follow(cur.px, here ? mx * .16 * ss(s.near, -.2, 0) * (1 - shut) * far / DIST : 0, 3, dt);
@@ -783,6 +790,8 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     const q = cur.q;
     turn.visible = hat.visible = room.g.visible = wipe.visible = air.m.visible = here;
     if (grow) { hat.visible = here && s.v > C.grow[0]; turn.visible = here && s.v > C.grow[1] + 9; }
+    if (C && s.v < C.strike - 1) room.g.visible = air.m.visible = false;
+    if (opens === 'window') { turn.visible = here && s.v > C.strike + 10; hat.visible = here && s.v > C.out[1] - 30; }
 
     /* The verdict plays on its own clock once the scroll has reached it: a
        shout that waits for the scrollbar is not a shout. Scrolling back past
@@ -833,7 +842,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     out.front = s.w > W.close[0] + .03 && s.w < W.clear;
 
     const any = here || inn.m.visible || outT.m.visible || bird.g.visible || on;
-    if (any) renderer.render(scene, cam); else if (cur.any) renderer.clear();
+    if (any) { if (clock && clock.g.visible) clock.heights(renderer); renderer.render(scene, cam); } else if (cur.any) renderer.clear();
     cur.any = any; out.foot = s.ay;
     words(s, house, here, t, dt, said);
     return out;
@@ -852,17 +861,21 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     return opens === 'window' ? _p.set(dial.at.x + x, dial.at.y + y, dial.at.z + z).clone() : _p.set(dial.at.x + x, dial.at.y + z, dial.at.z - y).clone();
   }
   const glide = k => k * k * k * (k * (k * 6 - 15) + 10);
+  /* While the desk is still going past, so is this: the picture is moved over, and
+     not the camera, which stays square in front of it. */
+  const pan = s => { if (s.pan.x) cam.projectionMatrix.elements[8] -= s.pan.x / (VW / 2); };
   function cutTo(s) {
-    /* Beside the title, or under it on a phone. */
-    const R = s.phone ? Math.min(VW * .41, VH * .25) : Math.min(VH * .39, VW * .262), x = s.phone ? VW * .5 : VW * .705, y = VH * (s.phone ? .62 : .525);
-    const k = glide(ramp(s.v, C.out[0], C.out[1]));
+    /* In the middle: the title is round it, or over it on a phone. */
+    const R = s.dial.r, x = s.dial.x, y = s.dial.y, k = glide(ramp(s.v, C.out[0], C.out[1]));
     if (opens === 'window') {
-      fit(s); const a = room.arch.value; dial.r = a.x * .72 * 1.27; dial.at.set(0, FLOOR_Y + room.win.material.uniforms.uMoon.value, WALL_Z);
-      if (k < 1) { const to = sees(cam, PITCH, dial.at); lead(cam, { x, y, ppm: R / dial.r, far: 2.2 }, to, 0, PITCH, dial.at, k);
-        /* Beside the title we are already to one side of him. Under it we are not,
-           and would back out through his head. */
-        if (s.phone) { const by = -.72 * (1 - k); cam.position.x += by; cam.projectionMatrix.elements[8] -= cam.projectionMatrix.elements[0] * by / (cam.position.z - dial.at.z); cam.updateMatrixWorld(true); }
-        return lerp(2.2, DIST, k); }
+      fit(s); const a = room.arch.value, near = 2.8; dial.r = a.x * .72 * 1.27; dial.at.set(0, FLOOR_Y + room.win.material.uniforms.uMoon.value, WALL_Z);
+      if (k < 1) { const to = sees(cam, PITCH, dial.at); lead(cam, { x, y, ppm: R / dial.r, far: near }, to, 0, PITCH, dial.at, k);
+        /* He is sitting between us and the window, and there is only one way back:
+           round him. So as it strikes we go well to the left, until he would be out
+           of the picture, and he comes into it from the right by himself. The lens
+           is shifted to keep the clock where it is. */
+        const w = Math.pow(k, .62), by = (w < .5 ? lerp(-1.28 * Math.max(1, VW / VH / 1.78), -.86, ss(w, 0, .5)) : -.86 * Math.sin(Math.PI * w)) * ss(s.v, C.strike - 1, C.strike + 10); cam.position.x += by; cam.projectionMatrix.elements[8] -= cam.projectionMatrix.elements[0] * by / (cam.position.z - dial.at.z); pan(s); cam.updateMatrixWorld(true);
+        return lerp(near, DIST, k); }
       return DIST;
     }
     /* From the ceiling: a metre at his head is this many pixels, and the clock is
@@ -871,7 +884,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     dial.r = brimR; dial.at.set(.012, 1.30 + OVER_HEAD - far, .052);
     if (k < 1) {
       const to = sees(cam, PITCH, CH), c = glide(ramp(s.v, C.drop[0] - 14, C.drop[1]));
-      shot(cam, Math.PI / 2, dial.at, lerp(x, VW / 2, c), lerp(y, VH * .47, c), R / brimR, far);
+      shot(cam, Math.PI / 2, dial.at, lerp(x, VW / 2, c), lerp(y, VH * .47, c), R / brimR, far); pan(s);
       if (k > 0) lead(cam, sees(cam, Math.PI / 2, CH), to, Math.PI / 2, PITCH, CH, k);
       return lerp(lerp(far, OVER_HEAD, ramp(s.v, C.drop[0], C.drop[1])), DIST, k);
     }
@@ -884,16 +897,17 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     const hrs = 9 + (kk >= 1 ? 8 : Math.floor(e) + lerp(f, ss(f, .06, .94), .75));
     cur.hrs = s.still || Math.abs(hrs - cur.hrs) > 4 ? hrs : follow(cur.hrs, hrs, 14, dt);
     clock.g.position.copy(dial.at); clock.g.scale.setScalar(dial.r);
-    const strike = Math.exp(-Math.pow((v - C.strike) / 2.4, 2)), o = { hrs: cur.hrs, t, strike, still: s.still };
+    const strike = Math.exp(-Math.pow((v - C.strike) / 2.4, 2)), o = { hrs: cur.hrs, t, strike, still: s.still, yaw: s.pan.yaw, day: s.pan.day * (1 - .92 * ss(v, C.strike, C.strike + 17)), eye: cam.position };
     if (opens === 'window') {
-      const apart = ramp(v, C.works[0], C.works[1]), iron = 1 - ss(v, C.iron[0], C.iron[1]);
-      Object.assign(o, { apart, iron, hands: iron, r: lerp(.985, .787, ss(v, C.works[0], C.works[1])), work: 1 - ss(v, 104, 126), pane: 1 - ss(v, C.iron[0] - 6, C.iron[1]) });
+      const iron = 1 - ss(v, C.iron[0], C.iron[1]);
+      Object.assign(o, { apart: ramp(v, C.works[0], C.works[1]), iron, hands: 1 - ss(v, 112, 130), moon: ss(v, C.strike, C.strike + 16) });
     } else {
       const g = ramp(v, C.grow[0], C.grow[1]); grow.uGrow.value = g; grow.uTrim.value = 1 - ss(v, C.out[0], lerp(C.out[0], C.out[1], .6));
-      Object.assign(o, { lamp: 1 - .25 * ss(g, .2, .9), light: 1 - .5 * ss(g, .5, 1), work: 1 - ss(g, .2, .9), hands: 1 - ss(g, .30, .55), iron: 1 - ss(v, C.grow[1] - 5, C.grow[1] + 9), pane: 1 - ss(v, C.grow[1] - 6, C.grow[1] + 6) });
+      Object.assign(o, { moon: .55 * ss(g, 0, .6), hands: 1 - ss(g, .30, .55), iron: 1 - ss(v, C.grow[1] - 5, C.grow[1] + 9), works: 1 - ss(v, C.grow[1] - 6, C.grow[1] + 6) });
     }
     clock.g.visible = s.v < Math.max(C.iron ? C.iron[1] : 0, C.grow ? C.grow[1] + 9 : 0);
     if (clock.g.visible) clock.pose(o);
+    out.hrs = cur.hrs;
   }
 
   function actors(s, q, t, dt, since, pull, slurp, said, shut, house) {
@@ -952,7 +966,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     if (opens === 'hat') clock.g.position.y = hat.position.y - .12 * dial.r;
 
     /* --- its opinions --- */
-    const H = lastHouse, lean = H === 'gryffindor' ? .11 : H === 'hufflepuff' ? -.10 : H === 'slytherin' ? .06 : 0;
+    const H = lastHouse, lean = H === 'gryffindor' || H === 'games' ? .11 : H === 'hufflepuff' || H === 'photos' ? -.10 : H === 'slytherin' || H === 'memes' ? .06 : 0;
     cur.lean = follow(cur.lean, lean * weight, 4, dt);
     hat.rotateZ(cur.lean * .55); hat.rotateY((mx * .12 + Math.sin(t * .5) * .04) * weight * idle);
     hat.rotateZ(Math.sin(t * 31) * slurp * .012 * idle);
@@ -967,7 +981,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     cur.brow = follow(cur.brow, brow, 7, dt); hatU.uBrow.value = cur.brow;
 
     /* A gulp for each mouthful, a squash when it lands, a stretch when it shouts. */
-    let gulp = 0; for (const g of BITE) gulp += Math.exp(-Math.pow((pull - g) * 16, 2));
+    let gulp = 0; for (const g of C ? FOUND.slice(0, 3).map(f => f[1]) : BITE) gulp += Math.exp(-Math.pow((pull - g) * 16, 2));
     const thud = Math.exp(-Math.pow((q - Q.drop[1] - .003) * 48, 2)) * weight;
     hatU.uSquash.value = .13 * thud + .07 * gulp - .13 * boom * ss(since, 0, .1);
     hatU.uFlop.value = .018 * thud + .03 * boom + .006 * Math.sin(t * 1.7) * idle + cur.jaw * .03;
@@ -991,9 +1005,9 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     /* --- light. Down to almost nothing while the hat eats, so that there is
        somewhere for the answer to come up from. --- */
     const L = cur.light, Wm = cur.warm, inL = C ? ss(s.v, C.room[0], C.room[1]) : ss(s.near, -.46, -.08), cast = cur.cast;
-    const hush = 1 - .60 * ss(q, Q.weigh[0], Q.weigh[0] + .05) * (said ? 1 - ss(since, 0, .10) : 1);
+    const hush = 1 - (C ? .22 * ss(q, onDwell(C.shout - 5), Q.shout) : .60) * ss(q, Q.weigh[0], Q.weigh[0] + .05) * (said ? 1 - ss(since, 0, .10) : 1);
     /* What is lit before the room is: the window with the clock in it, the hat. */
-    const own = opens === 'window' ? lerp(.62, 1, inL) : opens === 'hat' ? Math.max(inL, ss(s.v, C.grow[0], C.grow[1])) : inL;
+    const own = opens === 'window' ? ss(s.v, C.strike, C.strike + 18) : opens === 'hat' ? Math.max(inL, ss(s.v, C.grow[0], C.grow[1])) : inL;
     const lum = own * hush, tl = (a, b) => lerp(a, 1, b);
     rim.uRimL.value.setRGB(L[0], L[1], L[2]); rim.uRimR.value.setRGB(Wm[0], Wm[1], Wm[2]); rim.uTopL.value.setRGB(tl(L[0], .35), tl(L[1], .35), tl(L[2], .35));
     rim.uRim.value = (1.15 + .35 * cast + boom * 2.2 + .35 * open) * lum;
@@ -1003,17 +1017,17 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     face.intensity = (1.7 + .4 * cast) * lum; sky.intensity = (.7 + .3 * cast) * lum;
     /* In the window cut the camera backs out past his shoulder. That close he is
        a dark shape going by, and the light finds him once there is room for it. */
-    flat.uDark.value = .78 * inL; here_.value = C ? (opens === 'hat' ? ss(s.v, C.grow[1] + 9, C.room[1] + 6) : lerp(.10, 1, ss(s.v, 119, 148))) : ss(s.near, -.45, -.20);
+    flat.uDark.value = .78 * inL; here_.value = C ? (opens === 'hat' ? ss(s.v, C.grow[1] + 9, C.room[1] + 6) : ss(cam.position.z, .74, 1.8)) : ss(s.near, -.45, -.20);
 
     /* --- the room. Focus goes from the wall to the wings as they open: what is
        behind a thing with that many edges has to stop having any. --- */
     const lit = said ? verdict : 0, soft = open * .016 + shut * .12, flash = boom * ss(since, 0, .07);
     room.clock.value = t; room.col.value.setRGB(L[0], L[1], L[2]); room.warm.value.setRGB(Wm[0], Wm[1], Wm[2]);
-    const goal = house === 'gryffindor' ? 1 : house === 'hufflepuff' ? 2 : house === 'slytherin' ? 3 : C ? +(s.v >= C.ask) : q > .5 ? 4 : 0;
+    const goal = C ? (said ? 4 : Math.min(3, FOUND.filter(f => pull > f[1]).length)) : house === 'gryffindor' ? 1 : house === 'hufflepuff' ? 2 : house === 'slytherin' ? 3 : q > .5 ? 4 : 0;
     cur.turn = s.still ? goal : follow(cur.turn, goal, 3.2, dt);
-    for (const m of room.slabs) { const u = m.material.uniforms; u.uAmt.value = (.92 + .22 * cast) * hush * (1 - .25 * open) * (opens === 'window' ? own : 1); u.uShow.value = opens === 'window' ? 1 : inL; u.uTurn.value = cur.turn * Math.PI / 2; u.uFlash.value = flash; }
+    for (const m of room.slabs) { const u = m.material.uniforms; u.uAmt.value = (.92 + .22 * cast) * hush * (1 - .25 * open) * (opens === 'window' ? own : 1); u.uShow.value = opens === 'window' ? own : inL; u.uTurn.value = cur.turn * Math.PI / 2; u.uFlash.value = flash; }
     const wu = room.win.material.uniforms;
-    wu.uAmt.value = (opens === 'hat' ? inL * hush : lum) * (1 - .22 * open); wu.uCast.value = opens === 'window' ? 1 : inL; wu.uFlash.value = flash; wu.uRays.value = said ? ss(since, .10, 1.1) * (.9 - .45 * open) : 0;
+    wu.uAmt.value = (opens === 'hat' ? inL * hush : lum) * (1 - .22 * open); wu.uCast.value = opens === 'window' ? own : inL; wu.uFlash.value = flash; wu.uRays.value = said ? ss(since, .10, 1.1) * (.9 - .45 * open) : 0;
     wu.uSoft.value = soft * .8; wu.uFrame.value = room.at.stack ? 1 : 1 - ss(lit, 0, .25); wu.uTurn.value = -cur.turn * Math.PI / 6;
     for (const id in room.words) {
       const w = room.words[id], on = id === house; w.fill = s.still ? +on : follow(w.fill, on ? 1 : 0, on ? 9 : 13, dt);
@@ -1148,6 +1162,10 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
   const pane = part('path', 'lw-say-pane'), haze = part('path', 'lw-say-haze'), string = part('path', 'lw-say-string'), tip = part('circle', 'lw-say-tip');
   tip.setAttribute('r', 2.6); says.prepend(svg);
 
+  /* In the cuts it says it without the box: the words large on the dark beside
+     him, and the thread out of the hat runs along under them. */
+  if (C) says.setAttribute('data-plain', '');
+
   const say = { id: null, k: 0, w: 0, h: 0, on: false };
   const N = 96, XS = new Float32Array(N + 1), YS = new Float32Array(N + 1), LS = new Float32Array(N + 1), TAIL = 22;
   const power = v => Math.sign(v) * Math.sqrt(Math.abs(v));
@@ -1174,6 +1192,7 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
        under his feet, and the string goes down past him to it. */
     const a = say.w / 2, b = say.h / 2, r = out.hat.r, mxX = out.hat.x, myY = out.hat.y;
     const cx = s.phone ? VW / 2 : Math.min(mxX + r * 1.70 + a, VW - 16 - a), cy = s.phone ? Math.min(out.foot + .24 * s.ppm + b, VH - b - 82) : Math.min(myY + r * .18, VH - b - 20);
+    if (C) return line(s, p, mxX, myY, r);
     /* Joins the outline going its way, from the left, or from above on a phone. */
     const th0 = s.phone ? -.62 : Math.PI + .10, turns = Math.PI * 2 + .34, wob = v => (Math.sin(v * 3 + t * 1.3) * 1.9 + Math.sin(v * 5 - t * .9) * 1.2);
     const rim_ = (th, out_) => { const c = Math.cos(th), n = Math.sin(th), g = wob(th) + out_; return [cx + power(c) * a + c * g, cy + power(n) * b + n * g]; };
@@ -1196,13 +1215,28 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
     p.style.transform = `translate3d(${(cx - a).toFixed(1)}px,${(cy - b).toFixed(1)}px,0)`;
   }
 
+  const archR = new V3();
+  function line(s, p, hx, hy, r) {
+    const x = s.phone ? (VW - say.w) / 2 : Math.min(Math.max(hx + r * 1.62, toScreen(archR.set(room.arch.value.x, 0, WALL_Z), rest).x + r * .30), VW - 24 - say.w), y = s.phone ? Math.min(out.foot + .30 * s.ppm, VH - say.h - 72) : Math.max(24, hy - say.h * .62), base = y + say.h + 7;
+    const x0 = x - 2, x1 = x + say.w + 4, e = say.k * say.k * (3 - 2 * say.k);
+    /* Out of the mouth and down to the line, and off the end of it a little. */
+    const ax = s.phone ? Math.min(x0 - 6, hx - r * 1.9) : hx + r * .30, d = s.phone ? `M${(hx - r * .3).toFixed(1)} ${(hy + r * .2).toFixed(1)}C${ax.toFixed(1)} ${(hy + r * .6).toFixed(1)} ${(x0 - 34).toFixed(1)} ${base.toFixed(1)} ${x0.toFixed(1)} ${base.toFixed(1)}`
+      : `M${ax.toFixed(1)} ${(hy + r * .30).toFixed(1)}C${lerp(ax, x0, .30).toFixed(1)} ${(base + r * .34).toFixed(1)} ${lerp(ax, x0, .55).toFixed(1)} ${(base + 1).toFixed(1)} ${x0.toFixed(1)} ${base.toFixed(1)}`;
+    const full = d + `L${x1.toFixed(1)} ${base.toFixed(1)}`;
+    string.setAttribute('d', full); haze.setAttribute('d', full);
+    const len = string.getTotalLength(), at = string.getPointAtLength(len * e);
+    string.style.strokeDasharray = haze.style.strokeDasharray = `${(len * e).toFixed(1)} ${(len + 9).toFixed(1)}`;
+    tip.setAttribute('cx', at.x.toFixed(1)); tip.setAttribute('cy', at.y.toFixed(1));
+    p.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+  }
+
   function words(s, house, here, t, dt, said) {
     const q = s.q;
     if (house !== shown) { shown = house; sec.dataset.lwHouse = house; }
 
     let want = null;
     if (here && s.near > -.3 && s.w < .02) {
-      if (C) want = said || s.v < C.ask ? null : q < Q.eat[0] + .012 ? 'ask' : 'eat';
+      if (C) want = said || s.v < C.ask || q > Q.eat[0] + .004 ? null : 'ask';
       else if (house !== 'none' && !said) want = house;
       else if (said) want = null;                                     // it is written behind him
       else if (q > .10 && q < Q.gryffindor[0]) want = 'hello';
@@ -1232,12 +1266,13 @@ export async function mount({ sec, stage, base, stations, light, wake, cut: open
 
   /* Everything is drawn once, off the page, before any of it is needed: the
      frames it would otherwise be compiled on are the ones that matter. */
-  const all = [...(clock ? [clock.g, ...clock.all, clock.glass] : []), wings.g, wings.front, bird.g, veil, inn.m, outT.m, ...Object.values(room.words).flatMap(w => [w.face, w.floor, w.shaft].filter(Boolean))];
+  const all = [...(clock ? [clock.g, ...clock.all] : []), wings.g, wings.front, bird.g, veil, inn.m, outT.m, ...Object.values(room.words).flatMap(w => [w.face, w.floor, w.shaft].filter(Boolean))];
   all.forEach(o => { o.visible = true; });
   aim(cam, VW / 2, VH * .8, VH * .3);
   /* This asks the driver over and over whether it is done. One that never says so
      must not be the reason nobody sees any of it. */
   await Promise.race([renderer.compileAsync(scene, cam), new Promise(k => setTimeout(k, 6000))]);
+  if (clock) clock.heights(renderer);
   renderer.render(scene, cam); renderer.clear();
   all.forEach(o => { o.visible = false; });
   stage.querySelector('.lw-world').after(canvas);

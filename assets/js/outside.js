@@ -872,6 +872,23 @@
   }
   paintTitleGradient();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintTitleGradient);
+  /* In the cuts the title tells the time as well: the nine runs out as the five
+     fills up. They leave with the day, and what is left of the line for a moment
+     is the part that was the point of it. */
+  const [nine, five] = titleEl ? titleEl.querySelectorAll('.lw-num') : [], serif_ = titleEl && titleEl.querySelector('.lw-serif'), tail_ = titleEl && titleEl.querySelector('.lw-title-tail');
+  function titleRound(p) {
+    const v = p * TRAVEL, h = sorting ? clamp01((hrs - 9) / 8) : ss01((v - 38) / 60), go = ss01((v - 102) / 8), last = ss01((v - 106) / 8), hot = Math.exp(-Math.pow((v - 101) / 2.6, 2));
+    titleEl.style.visibility = last >= 1 || reveal < .01 ? 'hidden' : '';
+    titleEl.style.transform = `translate3d(${(-.36 * vw * Math.pow(1 - wall.open, 1.35)).toFixed(1)}px,0,0)`;
+    nine.style.setProperty('--fill', (1 - h).toFixed(3)); five.style.setProperty('--fill', h.toFixed(3));
+    five.style.setProperty('--hot', hot.toFixed(3));
+    serif_.style.opacity = (1 - last).toFixed(3);
+    if (face.round) {
+      nine.style.opacity = five.style.opacity = (1 - go).toFixed(3); tail_.style.opacity = '';
+      nine.style.transform = `translate3d(${(-.05 * vw * go).toFixed(1)}px,0,0)`; five.style.transform = `translate3d(${(.05 * vw * go).toFixed(1)}px,0,0)`;
+      serif_.querySelectorAll('.lw-w').forEach(el => { el.style.cssText = el.style.cssText.replace(/(opacity|transform|filter):[^;]*;?/g, ''); });
+    } else tail_.style.opacity = (1 - go).toFixed(3);
+  }
   /* `.lw-name` is the sorting's other half: the house, set behind him. Same
      band, same drift, but it hangs from the window rather than the column. */
   const copyEls = [...sec.querySelectorAll('.lw-copy, .lw-name')].map(el => ({
@@ -1129,7 +1146,22 @@
     stOy = phone ? 480 : 385;
     bleedOx = Math.max(CONTACT_OX,
                        (vw / 2 + BLEED) / worldScale - BLOCKS.last_ledge.nw);
+    if (CUT) placeDial();
     if (phone) measurePhone();
+  }
+
+  /* In the cuts the title is set round a clock, and the clock is the word in the
+     middle of it: 9, the hours, 5. Where there is no room for a numeral on either
+     side the line is written out, above it. */
+  const face = { x: 0, y: 0, r: 0, round: false, none: false };
+  /* No scene, no clock: then the line is written out, and stands by itself. */
+  const noClock = v => { if (!CUT || face.none === v) return; face.none = v; sec.toggleAttribute('data-lw-noclock', v); placeDial(); };
+  function placeDial() {
+    face.round = !phone && vw / vh >= 1.15 && !face.none;
+    face.r = face.round ? Math.min(vh * .315, vw * .195) : Math.min(vw * .40, vh * .27);
+    face.x = vw / 2; face.y = vh * (face.round ? .565 : .62);
+    sec.toggleAttribute('data-lw-round', face.round);
+    for (const k of ['x', 'y', 'r']) sec.style.setProperty('--dial-' + k, face[k].toFixed(1) + 'px');
   }
 
   /* On a phone the figure stands UNDER the copy, and "under" cannot be a
@@ -1246,6 +1278,67 @@
      Cleared entirely at full strength rather than set to 1: opacity below 1 on
      a sticky element this size forces an offscreen composite every frame, and
      the traversal proper spends all of its time at 1. */
+  /* In the cuts it does not fade up at all. The last thing in the film is the wall
+     behind the desk swinging out of the way, and there was never anything behind
+     it; now there is. So the stage is cut to the side the wall has left, along the
+     wall's own edge. Where that edge is, in the film's pixels, at the top and the
+     foot of the picture, by film frame: read off the frames themselves. */
+  const EDGE = [[84, -150, -140], [86, 20, 25], [87, 44, 69], [88, 160, 183], [89, 280, 301], [90, 402, 420], [91, 530, 545], [92, 662, 675], [93, 798, 808],
+    [94, 924, 931], [95, 1041, 1044], [96, 1150, 1151], [97, 1250, 1250], [98, 1345, 1341], [99, 1435, 1429], [100, 1518, 1509], [101, 1596, 1586],
+    [102, 1667, 1657], [103, 1734, 1721], [104, 1794, 1780], [105, 1850, 1834], [106, 1900, 1883], [107, 1946, 1928], [108, 1988, 1969], [109, 2022, 2003], [110, 2050, 2030]];
+  const film = document.getElementById('v-exit'), wall = { on: false, ok: false, jump: false, open: 1, frame: -1, asked: 1, since: 0 };
+  /* The film is painted once more, on the stage, from the wall's edge on: a stage cut
+     to fit a film underneath it is a frame behind it, which on a wall going past
+     this fast is a hand's breadth. This way what is drawn and where it ends are one
+     picture.
+
+     It also has thirty frames to the second and a hundred and eleven in all, and
+     between two of them the wall goes a hand's breadth. From one to the next the
+     picture very nearly just slides, opening a little to the right (PULL, measured
+     by following points from frame to frame; what is left over is a pixel or two),
+     so where the scroll is between two frames, so is the wall. */
+  const PULL = f => { const k = clamp((f - 87) / 5, 0, 1); return [-.007 + .053 * k, .024 * k]; };
+  const screen_ = CUT && film ? document.createElement('canvas') : null, pen = screen_ && screen_.getContext('2d'), plate = screen_ && document.createElement('canvas'), ink = plate && plate.getContext('2d');
+  if (pen) {
+    screen_.className = 'lw-wall'; screen_.width = plate.width = 1920; screen_.height = plate.height = 1080; screen_.hidden = true; screen_.setAttribute('aria-hidden', 'true'); stage.append(screen_);
+    /* The frame that is on the screen, and not the one that has been asked for: a
+       seek takes as long as it takes. */
+    if (film.requestVideoFrameCallback) (function seen(_, m) { if (m) got(m.mediaTime); film.requestVideoFrameCallback(seen); })();
+    else film.addEventListener('seeked', () => got(film.currentTime));
+  }
+  function got(time) {
+    wall.frame = Math.floor(time * 30 + .05); wall.since = performance.now();
+    if (wall.frame > 80) ink.drawImage(film, 0, 0, 1920, 1080);
+    if (wall.on) { setWall(); request(); }
+  }
+  function setWall() {
+    const ask = wall.asked * 111, far = Math.abs(wall.frame - ask) > 14;
+    if (!far) wall.jump = false;
+    /* A link in the nav goes past the film altogether, and a film can fail to come. */
+    const gone = wall.jump || ((far || wall.asked >= .999) && performance.now() - wall.since > 900);
+    const f = gone ? 111 : Math.min(110, clamp(ask, wall.frame, wall.frame + 1.15)), key = f + '|' + wall.frame + '|' + vw + '|' + vh;
+    if (key === wall.key) return; wall.key = key;
+    const edge = f => { let i = 1; while (i < EDGE.length - 1 && EDGE[i][0] < f) i++; const [a, b] = [EDGE[i - 1], EDGE[i]], u = clamp((f - a[0]) / (b[0] - a[0]), 0, 1); return [lerp_(a[1], b[1], u), lerp_(a[2], b[2], u)]; };
+    const k = Math.max(vw / 1920, vh / 1080), [top, foot] = edge(f);
+    /* Out of the window is out of the film's own frame, or cut off it by the window. */
+    const l = 960 - vw / 2 / k, x = (top + foot) / 2, shut = Math.max(top, foot) <= l, clear = gone || Math.min(top, foot) >= 1920 - l;
+    wall.open = gone ? 1 : clamp01((x - l) / (2040 - l));
+    if (screen_.hidden !== (shut || clear)) screen_.hidden = shut || clear;
+    if (!screen_.hidden) {
+      pen.clearRect(0, 0, 1920, 1080);
+      /* It is in front of what is behind it, and lies on it a little. */
+      const g = pen.createLinearGradient(x - 420, 0, x, 0); [[0, 0], [.45, .12], [.8, .42], [1, .82]].forEach(([o, v]) => g.addColorStop(o, `rgba(0,0,0,${v})`));
+      pen.fillStyle = g; pen.fillRect(x - 420, 0, 424, 1080);
+      pen.save(); pen.beginPath(); pen.moveTo(top, 0); pen.lineTo(1920, 0); pen.lineTo(1920, 1080); pen.lineTo(foot, 1080); pen.clip();
+      const u = f - wall.frame, [t0, b0] = edge(wall.frame), x0 = (t0 + b0) / 2, dx = (x - x0) * .94, [wide, tall] = PULL(wall.frame);
+      pen.drawImage(plate, 0, 0);
+      if (u > .01) { pen.setTransform(1 + u * wide, u * .012, 0, 1 + u * tall, dx - x0 * u * wide, -u * (.012 * x0 + tall * 540)); pen.drawImage(plate, 0, 0); }
+      pen.restore();
+    }
+    const r = shut ? 0 : 1; if (r !== reveal) setReveal(r);
+  }
+  const lerp_ = (a, b, k) => a + (b - a) * k;
+
   function setReveal(r) {
     reveal = r;
     stage.style.opacity = r >= .999 ? '' : r.toFixed(3);
@@ -1272,7 +1365,7 @@
      If it fails for good, `sorting` stays null, a still picture takes its place
      (see `lw:still`), and the copy already says the answer.
      ====================================================================== */
-  let shown = {};
+  let shown = {}, hrs = 9;
   const sortAt = { x: 0, y: 0 };
   /* The sorting's dwell, the leg after it, and when the clock strikes five. */
   const SORT_T = 0, SORT_P = [CUT ? at(100) : at(161), past(441)], WING_P = [past(441), past(615)], CLOCK_P = at(95), OUT_P = past(1012);
@@ -1289,7 +1382,7 @@
   const figList = Object.values(figs);
 
   function driveSorting(now, p, camT) {
-    const m = BLOCKS.master;
+    const m = BLOCKS.master, away = Math.pow(1 - wall.open, 1.35);
     /* The middle of the clock's face, which rides the title card's block. */
     const c = titleBlock, cox = phone && c.pox != null ? c.pox : c.ox, coy = phone && c.poy != null ? c.poy : c.oy;
     const o = sorting.frame({
@@ -1304,9 +1397,12 @@
       /* And to the middle of the window as it is behind the wings, where the bird
          comes out of the dark. */
       mid: { x: (1450 * (1 - GLIDE) - SORT_T) * spacing * ISO.AX, y: (1450 * (1 - GLIDE) - SORT_T) * spacing * ISO.AY - sortFoot },
-      figures: figList
+      figures: figList,
+      /* As the wall goes, so does the clock: slower, because it is further away, and
+         turning to face us as it gets to the middle. */
+      dial: face, pan: { x: -.36 * vw * away, yaw: .42 * away, day: 1 - .55 * away }
     });
-    shown = o.reveal;
+    shown = o.reveal; hrs = o.hrs;
     /* The wings close over the words too. */
     if (o.front !== driveSorting.front) { driveSorting.front = o.front; sec.toggleAttribute('data-lw-front', o.front); }
   }
@@ -1352,11 +1448,11 @@
        it would give that away and then take it back, so for eight seconds the
        room is only dark. */
     sec.dataset.lwSort = 'wait';
-    const giveUp = () => { if (sec.dataset.lwSort === 'wait') { delete sec.dataset.lwSort; still(); } };
+    const giveUp = () => { if (sec.dataset.lwSort === 'wait') { delete sec.dataset.lwSort; noClock(true); still(); } };
     setTimeout(giveUp, 8000);
     fetchSorting()
       .then(m => { SWAP = m.SWAP; return m.mount({ sec, stage, base: 'public/', stations: THREAD_STOPS, light: phone, wake: request, cut: CUT }); })
-      .then(s => { sorting = s; sec.dataset.lwSort = 'live'; request(); })
+      .then(s => { sorting = s; sec.dataset.lwSort = 'live'; noClock(false); request(); })
       .catch(e => { giveUp(); console.warn('[outside-work] the sorting did not load, showing the still:', e && e.message); });
   }
 
@@ -1389,6 +1485,7 @@
        when nothing has handed us a position, derive one from the section's own
        rect: it rises as it enters instead of staying dark. A fallback, not a
        second source of truth — the first real call takes over for good. */
+    if (wall.on && wall.open < 1) setWall();
     if (!ledgeSeen) {
       const r = clamp01((vh - rect.top) / (vh * .6));
       if (r !== reveal) setReveal(r);
@@ -1730,7 +1827,7 @@
       const gone = camT - (-900 * spacing);
       /* In the cuts the camera is not what moves, so it leaves on the scroll: it
          goes as the clock has struck. */
-      const out  = CUT ? 1 - afterFive : 1 - clamp(gone / (260 * spacing), 0, 1);
+      const out  = CUT ? 1 : 1 - clamp(gone / (260 * spacing), 0, 1);
 
       /* Held back until the film is well into its turn. Driven straight off
          `reveal` the type was already arriving as the desk began to move; it
@@ -1745,10 +1842,12 @@
          of the copy. At 260 the type has travelled 200px left by the time it is
          down to that quarter, so the residual overlap is two things passing
          rather than two things stacked. */
-      titleEl.style.transform =
+      if (!CUT) titleEl.style.transform =
         `translateY(-50%) translate3d(${(-340 * (1 - out)).toFixed(1)}px,0,0)`;
 
-      const n = titleTokens.length;
+      if (CUT) titleRound(p);
+
+      const n = CUT && face.round ? 0 : titleTokens.length;
       const span = 1 - TITLE_STAGGER * (n - 1);
       for (let i = 0; i < n; i++) {
         const el = titleTokens[i];
@@ -1860,6 +1959,13 @@
   window.SX = window.SX || {};
   window.SX.ledge = function (pExit) {
     ledgeSeen = true;
+    /* Under 900 the film is a still, and there is no wall to wait for. */
+    wall.on = !!pen && wall.frame >= 0 && innerWidth >= 900;
+    if (Math.abs(pExit - wall.asked) > .35) { wall.jump = true; wall.since = performance.now(); }
+    if (pExit !== wall.asked) { wall.asked = pExit; if (Math.abs(wall.frame - pExit * 110) <= 14) wall.since = performance.now(); }
+    if (wall.on) { setWall(); request(); return; }
+    if (wall.open < 1) wall.open = 1;
+    if (screen_) screen_.hidden = true;
     setReveal(clamp01((pExit - REVEAL_START) / (REVEAL_END - REVEAL_START)));
     request();
   };

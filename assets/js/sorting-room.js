@@ -56,6 +56,10 @@ function glyph(ch, w, h, s) {
     case 'N': a = arch(0, w, true); box(0, 0, s, a); box(w - s, 0, w, a); break;
     case 'V': a = blade(0, w, false, h * .86); box(0, a, s, h); box(w - s, a, w, h); break;
     case 'W': b = (w + s) / 2; a = blade(0, b, false, h * .74); blade(w - b, w, false, h * .74); box(0, a, s, h); box(b - s, a, b, h); box(w - s, a, w, h); break;
+    case 'M': b = (w + s) / 2; a = blade(0, b, true, h * .40); blade(w - b, w, true, h * .40); box(0, 0, s, a); box(b - s, 0, b, a); box(w - s, 0, w, a);
+      /* These two are only ever outlines, and as steep as this the seam shows. */
+      for (const m of [b / 2, w - b / 2]) { const R = ((h * .4) ** 2 + b * b / 4) / b, c = R - b / 2, e = s * .17; box(m - e, a + Math.sqrt((R - s) ** 2 - c * c), m + e, h - e * c / (h * .4)); }
+      break;
     case 'U': ring(w / 2, w / 2, w / 2, [0, 1, w / 2]); joint(s / 2, w / 2); joint(w - s / 2, w / 2); box(0, w / 2, s, h); box(w - s, w / 2, w, h); break;
     case 'C': a = half(true, true); b = half(false, true); box(0, b, s, a); break;
     case 'E': a = half(true, true); b = half(false, true); box(0, b, s, a); bar(waist, s / 2, w * .90); break;
@@ -77,7 +81,7 @@ function glyph(ch, w, h, s) {
   return out;
 }
 /* How wide each is against the others. `I` is only ever a stroke. */
-const WIDE = { W: 1.56, E: .92, F: .88, L: .86, C: .94, T: .96, S: .96 };
+const WIDE = { W: 1.56, M: 1.56, E: .92, F: .88, L: .86, C: .94, T: .96, S: .96 };
 
 function dist(g, x, y, s) {
   let d = 9;
@@ -102,10 +106,12 @@ export const WALL_Z = -2.15, FLOOR_Y = -.13, DAIS = 1.30;
 const BEND = 7;                       // the wall is round, and this is its radius
 const PAD = .22, D0 = -.08, D1 = .22; // the field's margin, and its range in metres
 
-const NAMES = {
+const HOUSES = {
   gryffindor: ['GRYFF', 'INDOR'], hufflepuff: ['HUFFL', 'EPUFF'],
   slytherin: ['SLYT', 'ERIN'], ravenclaw: ['RAVE', 'CLAW']
 };
+/* Or, where it does not guess, what it finds in his head on the way to that. */
+const FINDS = { games: ['GAM', 'ES'], photos: ['PHO', 'TOS'], memes: ['MEM', 'ES'], ravenclaw: ['RAVE', 'CLAW'] };
 
 const RANGE = `const float D0 = ${D0.toFixed(3)}, DR = ${(D1 - D0).toFixed(3)};`;
 const LETTER_VERT = `
@@ -182,6 +188,19 @@ const LANCET = `
 const ARCH_FRAG = `
   uniform vec3 uCol, uWarm; uniform float uAmt, uCast, uTime, uFlash, uRays, uSoft, uFrame, uTurn, uMoon; varying vec2 vP;
   ${NOISE} ${LANCET}
+  #ifdef REAL
+  uniform float uNear;
+  /* Craters: a wall that catches the light on the far side and loses it on the near. */
+  float pits(vec2 p, float keep) {
+    vec2 g = floor(p), f = p - g; float s = 0.;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec2 o = vec2(float(x), float(y)); float k = h2(g + o); if (k > keep) continue;
+      vec2 v = f - o - .5 - (vec2(h2(g + o + 11.), h2(g + o + 23.)) - .5) * .7; float R = .10 + .30 * h2(g + o + 5.), d = length(v) / R;
+      s += dot(v / R, vec2(.62, -.78)) * smoothstep(0., .8, d) * smoothstep(1.28, .92, d) - .22 * smoothstep(.9, .6, d) + .20 * exp(-pow((d - 1.08) * 7., 2.));
+    }
+    return s;
+  }
+  #endif
   void main() {
     vec2 p = vP; float d = lancet(p), aa = fwidth(p.y), in0 = smoothstep(aa + uSoft, -aa - uSoft, d);
     vec2 m = p - vec2(0., uMoon); float r = length(m), a = atan(m.x, m.y);
@@ -190,9 +209,24 @@ const ARCH_FRAG = `
     vec3 c = uCol * (.13 + .42 * exp(-p.y * 1.05) + .16 * mist);
     /* the moon, which is also a dial: a disc behind his head with a ring round
        it, cut into the hours */
-    float R = uArch.x * .72, disc = smoothstep(R + .008 + uSoft, R - .008 - uSoft, r), seas = smoothstep(.36, .66, fbm(m * 2.6 / R * .5 + 4.));
-    vec3 pale = mix(uCol, vec3(1.), .42);
+    float R = uArch.x * .72; vec3 pale = mix(uCol, vec3(1.), .42);
+    #ifdef REAL
+    /* Or the moon. It is a long way behind the glass: from close to the window it is
+       small in it, and it fills it only for someone across the room. */
+    float Rm = R * uNear; vec2 q = (m - vec2(-.15, .10) * R * (1. - uNear)) / Rm; float rr = length(q), e = (.008 + uSoft) / Rm + fwidth(rr), disc = smoothstep(1. + e, 1. - e, rr), far_ = 1. - uNear;
+    c *= 1. - .80 * far_;
+    if (rr < 1.1) {
+      float ball = sqrt(max(0., 1. - rr * rr)); vec2 b = q * (1. + .28 * (1. - ball));
+      float seas = smoothstep(.40, .62, fbm(b * 1.55 + vec2(4.3, 7.9))), grain = fbm(b * 7. + 2.);
+      float lit_ = (.80 - .37 * seas + .20 * (grain - .5)) * (.42 + .58 * pow(ball, .55)) + (pits(b * 2.6 + 3.7, .46) * .20 + pits(b * 6.3 + 9.1, .58) * .13) * (1. - .55 * seas) * (.35 + .65 * ball);
+      float wisp = smoothstep(.46, .80, fbm(vec2(p.x * 1.1 - uTime * .030, p.y * 3.2 + 6.)));
+      c = mix(c, mix(uCol, vec3(1.), mix(.46, .82, far_)) * max(lit_, 0.) * (1.30 - .26 * far_) * (1. - .42 * wisp) + uCol * mix(.20, .06, far_), disc);
+    }
+    c += uCol * exp(-max(rr - 1., 0.) * Rm * 3.4) * mix(.34, .20, far_) * (1. - disc);
+    #else
+    float disc = smoothstep(R + .008 + uSoft, R - .008 - uSoft, r), seas = smoothstep(.36, .66, fbm(m * 2.6 / R * .5 + 4.));
     c += pale * disc * (.30 + .34 * smoothstep(R * .35, R, r) - .13 * seas) + uCol * exp(-max(r - R, 0.) * 3.0) * .34;
+    #endif
     float w = .0045 + aa * .7, tk = abs(fract((a + uTurn) / 6.2832 * 60.) - .5) / 60. * 6.2832 * r, hr = step(.5, fract(floor((a + uTurn) / 6.2832 * 60.) / 5. + .001) < .19 ? 1. : 0.);
     float ring = exp(-pow((r - R * 1.10) / w, 2.)) + exp(-pow((r - R * 1.27) / w, 2.)) * .8;
     ring += smoothstep(w * 1.6, 0., tk - .001) * step(R * mix(1.19, 1.13, hr), r) * step(r, R * 1.27) * .7;
@@ -277,7 +311,8 @@ const FLOOR_FRAG = `
 /* ==========================================================================
    4 · BUILDING IT
    ====================================================================== */
-export function buildRoom(light) {
+export function buildRoom(light, finds) {
+  const NAMES = finds ? FINDS : HOUSES;
   const g = new T.Group(), clock = { value: 0 }, arch = { value: new T.Vector4(1, 1, 1, 1) }, col = { value: new T.Color() }, warm = { value: new T.Color() };
 
   /* --- the floor --- */
@@ -288,8 +323,8 @@ export function buildRoom(light) {
   });
 
   /* --- the window --- */
-  const win = new T.Mesh(new T.PlaneGeometry(9.4, 4.8), new T.ShaderMaterial({ vertexShader: ARCH_VERT, fragmentShader: ARCH_FRAG, ...OVER, transparent: false, depthTest: false,
-    uniforms: { uArch: arch, uCol: col, uWarm: warm, uAmt: { value: 0 }, uCast: { value: 0 }, uTime: clock, uFlash: { value: 0 }, uRays: { value: 0 }, uSoft: { value: 0 }, uFrame: { value: 1 }, uTurn: { value: 0 }, uMoon: { value: 1.4 } } }));
+  const win = new T.Mesh(new T.PlaneGeometry(9.4, 4.8), new T.ShaderMaterial({ vertexShader: ARCH_VERT, fragmentShader: (finds ? '#define REAL\n' : '') + ARCH_FRAG, ...OVER, transparent: false, depthTest: false,
+    uniforms: { uArch: arch, uCol: col, uWarm: warm, uAmt: { value: 0 }, uCast: { value: 0 }, uTime: clock, uFlash: { value: 0 }, uRays: { value: 0 }, uSoft: { value: 0 }, uFrame: { value: 1 }, uTurn: { value: 0 }, uMoon: { value: 1.4 }, uNear: { value: 1 } } }));
   win.geometry.translate(0, 2.4, 0); win.position.set(0, FLOOR_Y, WALL_Z - .02); win.renderOrder = -21; g.add(win);
 
   /* --- the names --- */
