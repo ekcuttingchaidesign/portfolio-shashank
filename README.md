@@ -289,6 +289,8 @@ as long as the scene is there: each licence requires it.
 | `public/models/hat.glb` | [Sorting Hat Fan Art](https://sketchfab.com/3d-models/sorting-hat-fan-art-a85bee5713bc4535813ec78bdeb7b3f7) by Arham Mustafa Chaudhry, compressed and animated | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), **non-commercial only** |
 | `public/models/wizard.glb` | [Cool Man](https://sketchfab.com/3d-models/cool-man-ad14b71697dd4ea7836c1f06c75e5f72) by ardhanaputra, compressed, posed and re-lit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `public/models/man.glb` (v1 only) | [Casual Man -RIGGED-](https://sketchfab.com/3d-models/casual-man-rigged-304bad7d4e9b4addacb68c83e1a322cb) by NABEEL619, compressed, posed and re-lit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `public/models/mascot.glb`, the hi-tops (preview only) | [sneakers](https://sketchfab.com/3d-models/sneakers-689c29ec3a8a4f44b32f616bcb97cfaa) by abazibiz, reshaped, recoloured, brand marks removed | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `public/models/mascot.glb`, the low sneakers (preview only) | [Sneaker](https://sketchfab.com/3d-models/sneaker-727370d6df3e47bfabc30ac1b10fb445) by fec00752, reshaped, recoloured, brand marks removed | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Deployment
 

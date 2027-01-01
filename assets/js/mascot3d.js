@@ -4,7 +4,10 @@
 
    public/models/mascot.glb holds one body and a wardrobe. Every garment is its
    own mesh, made to fit that body, so an outfit is only a question of which
-   meshes are showing: nothing is redrawn to change a shirt. */
+   meshes are showing: nothing is redrawn to change a shirt.
+
+   Both pairs of shoes are built on other people's models (CC BY 4.0), so this
+   file also adds their names to the credits in the last line of Contact. */
 import * as T from '../vendor/three-sorting.js';
 
 const host = document.getElementById('sx-mascot');
@@ -27,8 +30,10 @@ const WARDROBE = {
     { name: 'Shorts', show: ['shorts'] }
   ],
   Shoes: [
-    { name: 'Orange', show: ['shoes'] },
-    { name: 'Green', show: ['shoes'], paint: { shoes: { 'Shoe orange': 0x0f6b43 } } }
+    { name: 'Hi-tops', show: ['shoes'] },
+    { name: 'Hi-tops green', show: ['shoes'], paint: { shoes: { 'Shoe orange': 0x0f6b43 } } },
+    { name: 'Sneakers', show: ['sneakers'] },
+    { name: 'Sneakers green', show: ['sneakers'], paint: { sneakers: { 'Shoe orange': 0x0f6b43 } } }
   ],
   Headphones: [
     { name: 'Black', show: ['phones'] },
@@ -52,7 +57,10 @@ const FACES = {
   wow: [[8, 12, 5, 7], [31, 12, 5, 7], [19, 21, 6, 2], [18, 22, 2, 4], [24, 22, 2, 4], [19, 25, 6, 2]],
   love: [...HEART, ...over(HEART, 22), ...SMILE]
 };
+const ALWAYS = ['head', 'body', 'socks'];
 const worn = { Top: 0, Pants: 0, Shoes: 0, Headphones: 0, Bag: 0, Face: 0 };
+
+const CREDIT = '. Mascot\u2019s shoes, changed from: <a href="https://sketchfab.com/3d-models/sneakers-689c29ec3a8a4f44b32f616bcb97cfaa" target="_blank" rel="noopener noreferrer">sneakers</a> by abazibiz and <a href="https://sketchfab.com/3d-models/sneaker-727370d6df3e47bfabc30ac1b10fb445" target="_blank" rel="noopener noreferrer">Sneaker</a> by fec00752, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
 
 /* --- the room ------------------------------------------------------------- */
 const canvas = document.createElement('canvas');
@@ -98,7 +106,7 @@ function start() {
     screen.needsUpdate = true; dirty = true;
   };
   const wear = () => {
-    for (const n in part) if (n !== 'head' && n !== 'body') part[n].visible = false;
+    for (const n in part) if (!ALWAYS.includes(n)) part[n].visible = false;
     for (const [slot, i] of Object.entries(worn)) {
       const it = WARDROBE[slot][i];
       for (const n of it.show || []) {
@@ -160,9 +168,9 @@ function start() {
       });
     }
     for (const n in part) if (n === 'head' || n === 'phones') { head.add(part[n]); part[n].position.y -= .80; } else man.add(part[n]);
-    /* one shoe is in the file; the other is its reflection */
-    const twin = part.shoes.clone(true), pair = new T.Group(); twin.scale.x *= -1; twin.position.x *= -1; man.add(pair); pair.add(part.shoes, twin); part.shoes = pair;
-    wear(); size(); host.setAttribute('data-3d', ''); window.__mascot = { part, worn, wear, turn: v => { yaw = v; spin = 0; dirty = true; }, info: gl.info };
+    /* one shoe of each pair is in the file; the other is its reflection */
+    for (const n of ['shoes', 'sneakers']) { const twin = part[n].clone(true), pair = new T.Group(); twin.scale.x *= -1; twin.position.x *= -1; man.add(pair); pair.add(part[n], twin); part[n] = pair; }
+    wear(); size(); host.setAttribute('data-3d', ''); document.querySelector('.lw-credit')?.insertAdjacentHTML('beforeend', CREDIT); window.__mascot = { part, worn, wear, turn: v => { yaw = v; spin = 0; dirty = true; }, info: gl.info };
     requestAnimationFrame(tick);
   }, undefined, e => { console.warn('mascot3d: the model did not load', e); canvas.remove(); });
 }
