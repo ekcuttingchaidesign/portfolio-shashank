@@ -74,6 +74,8 @@
      this can sit on a scrub without fighting it.
      ====================================================================== */
 
+  /* What a browser without WebGL gets. Everywhere else dive.js takes this over, and
+     in the holiday season holiday.js does. */
   const dustCv = document.getElementById('sx-dust');
 
   /* Fractions of the APPROACH, which the landing normalises for us: 0 is a

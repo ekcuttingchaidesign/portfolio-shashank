@@ -81,8 +81,6 @@
     var season = (m === 11 && d >= 20) || (m === 0 && d <= 5);
     if (q === '1' || q === 'on' || q === 'eve') season = true;
     if (q === '0' || q === 'off') season = false;
-    /* The snow takes the dive over in season, and so does the prototype. */
-    if (!q && /[?&]approach=/.test(location.search)) season = false;
     if (season) document.documentElement.setAttribute('data-holiday', '');
   })();
 </script>
@@ -586,11 +584,6 @@
 
            ffmpeg -i in.mp4 -c copy -map 0 -movflags +faststart out.mp4 -->
   <video id="v-enter" src="public/video/into-the-screen.mp4"   muted playsinline preload="auto"></video>
-  <!-- Prototype only. assets/js/approach.js reads the film's frames, and the preview
-       host sends films to another domain, where that needs asking for. -->
-  <script>
-    if (/[?&]approach=/.test(location.search)) (function (v) { v.crossOrigin = 'anonymous'; v.load(); })(document.getElementById('v-enter'));
-  </script>
   <video id="v-exit"  src="public/video/out-of-the-screen.mp4" muted playsinline preload="auto"></video>
 </div>
 
@@ -2921,8 +2914,8 @@
     // so anything animated against it appears to move INSTEAD of the page.
     // sections.js now reads the section's rect directly — see paintDepth.)
 
-    // Prototype only: assets/js/approach.js sets this when the URL has ?approach=.
-    if (window.SX && window.SX.approachFilm) window.SX.approachFilm(pVideo, pHero);
+    // The lights in the monitor, and the rush through it: assets/js/dive.js.
+    if (window.SX && window.SX.dive) window.SX.dive(pVideo, pHero);
 
     // The approach bridges two beats — the film's last stretch and the hero's
     // arrival — so it gets its own 0-1 across exactly that span. Handing it raw
@@ -3230,27 +3223,16 @@
 <!-- The two reels and the overlay they open. Independent of outside.js, which
      owns the stage they sit in but knows nothing about them. -->
 <script src="assets/js/gallery.js" defer></script>
-<!-- The holiday snow, in season only. On DOMContentLoaded because that is after
-     every deferred script above has run, and it hooks into sections.js. -->
+<!-- What fills the dive between the monitor and the hero: the lights, or in
+     season the holiday snow. Only ever one of the two. On DOMContentLoaded
+     because that is after every deferred script above has run, and both hook
+     into sections.js. -->
 <script>
-  if (document.documentElement.hasAttribute('data-holiday')) {
-    document.addEventListener('DOMContentLoaded', function () {
-      var s = document.createElement('script');
-      s.src = 'assets/js/holiday.js';
-      document.body.appendChild(s);
-    });
-  }
-</script>
-<!-- PROTOTYPE: what fills the dive between the monitor and the hero. Asked for
-     only with ?approach=pixels | layers | magnet | now. -->
-<script>
-  if (/[?&]approach=/.test(location.search)) {
-    document.addEventListener('DOMContentLoaded', function () {
-      var s = document.createElement('script');
-      s.src = 'assets/js/approach.js';
-      document.body.appendChild(s);
-    });
-  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var s = document.createElement('script');
+    s.src = document.documentElement.hasAttribute('data-holiday') ? 'assets/js/holiday.js' : 'assets/js/dive.js';
+    document.body.appendChild(s);
+  });
 </script>
 </body>
 </html>
