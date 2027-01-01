@@ -783,7 +783,7 @@
       glass = key * (1. - smoothstep(-1.5, .5, e));
       air = max(smoothstep(.02, .17, max(f.r, max(f.g, f.b))), smoothstep(0., 34., e));   /* the film is all blocks down in the near-black */
     }
-    L = max(mix(vec3(dot(L, vec3(.3, .5, .2))), L, 1.7), 0.) * vec3(1.06, .96, .86);
+    L = max(mix(vec3(dot(L, vec3(.3, .5, .2))), L, 1.35), 0.) * vec3(1.06, .96, .86);
     col = f * uOwn * uDim + L * uHaze * (.06 + .94 * air);
     if (uRoom > .5) {
       /* a dark wall still shows light on it, and everything keeps its own colour; the
@@ -920,12 +920,12 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, glcv.width, glcv.height);
 
       /* the lamps go down as it comes on, and are back up before there is a page */
-      const down = .62 * smooth(seg(T, 1.1, 1.95)) * (1 - seg(T, 2.86, 3.0));
+      const down = LAMP.down * smooth(seg(T, 1.1, 1.95)) * (1 - seg(T, 2.86, 3.0));
       const r = l.room; draw = full(r); common(r);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, l.air.t); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, l.desk.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, small[1].t); gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(r.u('uFilm'), 0); gl.uniform1i(r.u('uA'), 1); gl.uniform1i(r.u('uL'), 2); gl.uniform1i(r.u('uM'), 3); gl.uniform2f(r.u('uPx'), 1 / l.air.w, 1 / l.air.h);
       gl.uniform1f(r.u('uOwn'), own); gl.uniform1f(r.u('uCover'), room ? own : down); gl.uniform1f(r.u('uDim'), 1 - down);
-      gl.uniform1f(r.u('uGain'), LAMP.gain * shine * (.7 + .7 * pace)); gl.uniform1f(r.u('uHaze'), LAMP.haze * shine); gl.uniform1f(r.u('uMir'), LAMP.desk * shine);
+      gl.uniform1f(r.u('uGain'), LAMP.gain * shine * (1 - .35 * pace)); gl.uniform1f(r.u('uHaze'), LAMP.haze * shine); gl.uniform1f(r.u('uMir'), LAMP.desk * shine);
       gl.uniform1f(r.u('uRays'), LAMP.rays * shine * smooth(seg(pace, .05, .7))); gl.uniform1f(r.u('uBack'), wake * shine); gl.uniform1f(r.u('uGlow'), ahead);
       draw();
     } else {
@@ -935,7 +935,7 @@
     }
     lines(dpr, 0);
   }
-  const LAMP = { gain: 8.4, haze: .34, rays: .95, desk: 4 };
+  const LAMP = { gain: 4.4, haze: .12, rays: .24, desk: 1.5, down: .22 };
 
   /* ==========================================================================
      The seam with the page
