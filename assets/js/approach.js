@@ -2,7 +2,7 @@
    PROTOTYPE. Four stand-ins for the streaks between the monitor and the hero.
 
    Loaded only when the URL carries ?approach=, so the live page never asks for
-   it. ?approach=streaks | pixels | layers | magnet | now. The switch in the corner changes
+   it. ?approach=glow | streaks | pixels | layers | magnet | now. The switch in the corner changes
    between them without a reload.
 
    Every picture here is a pure function of one number, T, the same way the
@@ -131,7 +131,7 @@
       d[i + 3] = m <= 4 ? 0 : m >= 14 ? 255 : (m - 4) * 25.5;
     }
     cut.getContext('2d').putImageData(im, 0, 0);
-    if ((mode === 'pixels' || mode === 'streaks') && startGL()) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, film);
+    if ((mode === 'pixels' || mode === 'streaks' || mode === 'glow') && startGL()) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, film); }
     shown = t;
     paint();
   }
@@ -615,7 +615,7 @@
   const LINE_V = `
   precision highp float;
   attribute vec4 aP, aM;                 /* x, y, depth, seed | side, end, kind, hue */
-  uniform vec2 uRes, uC; uniform float uF, uZ, uZ0, uT, uAmp, uRest, uLand, uFine;
+  uniform vec2 uRes, uC; uniform float uF, uZ, uZ0, uT, uAmp, uRest, uLand, uFine, uMin;
   varying vec4 vL; varying vec3 vInk, vSplit; varying float vA, vRow;
   float seg(float v, float a, float b){ return clamp((v - a) / (b - a), 0., 1.); }
   float h(float n){ return fract(sin(n * 91.345) * 47453.5453); }
@@ -642,6 +642,7 @@
       a *= kind > .5 ? uLand : uRest;
       if (kind > .5) { r = max(r, mix(.5, 1.25, seg(uT, 3.4, 4.0))); a = max(a, uAmp * in_ * .9 * uLand); }
     }
+    if (uMin > 0.) { a *= sqrt(r / max(r, uMin)); r = max(r, uMin); }
     vec2 d = p1 - p0; float len = length(d);
     vec2 u = len > .01 ? d / len : vec2(1., 0.), n = vec2(-u.y, u.x);
     float R = r * 7. + 2.;
@@ -685,7 +686,7 @@
   /* The room in the light of it, and the glow they come out of. */
   const AIR_F = `
   precision highp float;
-  uniform vec2 uRes, uC, uOff, uQ[4]; uniform float uDpr, uCs, uRoom, uOwn, uLit, uGlow; uniform sampler2D uFilm;
+  uniform vec2 uRes, uC, uOff, uQ[4]; uniform float uDpr, uCs, uRoom, uOwn, uLit, uGlow, uWhite; uniform sampler2D uFilm;
   void main(){
     vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr, d = (p - uOff) / uCs;
     vec3 f = vec3(0.); float glass = 1., e = -1e5; vec3 col = vec3(0.);
@@ -702,7 +703,7 @@
     float l = length((p - uC) / uRes.y);
     float g = exp(-l * 7.5) * .10 + exp(-l * 1.9) * .06;
     g += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255. * step(.002, uGlow);
-    col += mix(vec3(.88, .33, .16), vec3(1., .78, .58), exp(-l * 9.)) * g * uGlow * glass;
+    col += mix(mix(vec3(.88, .33, .16), vec3(1., .78, .58), exp(-l * 9.)), vec3(1., .93, .86), uWhite) * g * uGlow * glass;
     gl_FragColor = vec4(col + f * uOwn, uOwn);
   }`;
 
@@ -754,8 +755,122 @@
     return sky;
   }
 
-  function paintStreaks(T) {
+  /* --- the room, lit by the screen --------------------------------------------
+     Not a glow laid round the monitor. The streaks are drawn a second time, very
+     small, with him and the desk cut out of them, and that picture is spread until
+     it is nothing but light. The room's own lamps go down and this comes up in
+     their place: each surface gives back what it is, in the colour of whatever is
+     crossing the screen beside it, and he stands in the way of it. */
+  const ROOM_F = `
+  precision highp float;
+  uniform vec2 uRes, uC, uOff, uQ[4]; uniform float uDpr, uCs, uRoom, uOwn, uCover, uDim, uGain, uHaze, uRays, uMir, uBack, uGlow;
+  uniform sampler2D uFilm, uA, uL, uM;
+  float rough(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }   /* even grain: no clumps */
+  void main(){
+    vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr, d = (p - uOff) / uCs;
+    vec2 at = vec2(p.x / uRes.x, 1. - p.y / uRes.y);
+    vec3 f = vec3(0.), L = texture2D(uL, at).rgb, col;
+    float glass = 1., key = 1., e = -1e5, n = rough(gl_FragCoord.xy);
+    if (uRoom > .5) {
+      for (int i = 0; i < 4; i++) {
+        vec2 a = uQ[i], b = i == 0 ? uQ[1] : i == 1 ? uQ[2] : i == 2 ? uQ[3] : uQ[0];
+        e = max(e, dot(d - a, normalize(vec2(b.y - a.y, a.x - b.x))));
+      }
+      f = texture2D(uFilm, d / vec2(1920., 1080.)).rgb;
+      key = 1. - smoothstep(4. / 255., 13. / 255., max(f.r, max(f.g, f.b)));
+      glass = key * (1. - smoothstep(-1.5, .5, e));
+    }
+    L = max(mix(vec3(dot(L, vec3(.3, .5, .2))), L, 1.7), 0.) * vec3(1.06, .96, .86);
+    col = f * uOwn * uDim + L * uHaze * (1. - glass * .94);
+    if (uRoom > .5) {
+      /* a dark wall still shows light on it, and everything keeps its own colour */
+      col += f * pow(max(max(f.r, max(f.g, f.b)), .03), -.34) * L * uGain * (1. - key) * mix(.36, 1., smoothstep(-50., 60., e));   /* his back is to us: only the edge of him */
+      /* the desk is lacquered: what is on the screen lies in it, upside down and soft */
+      float foot = mix(uQ[3].y, uQ[2].y, clamp((d.x - uQ[3].x) / (uQ[2].x - uQ[3].x), 0., 1.)), under = d.y - foot;
+      if (under > 0.) col += f * texture2D(uM, at).rgb * uMir * exp(-under / 240.) * (1. - key);
+    }
+    /* light in the air, with his shadow in it */
+    col += texture2D(uA, at).rgb * uRays * (1. - glass * .97);
+    float l = length((p - uC) / uRes.y), g = exp(-l * 7.5) * .10 + exp(-l * 1.9) * .06;
+    col += (mix(vec3(.88, .33, .16), vec3(1., .78, .58), exp(-l * 9.)) * g * uGlow + vec3(.010, .010, .013) * uBack) * glass;
+    col += (n - .5) / 255.;
+    gl_FragColor = vec4(max(col, 0.), uCover);
+  }`;
+  const SOFT_F = `
+  precision highp float;
+  uniform vec2 uRes, uC, uOff, uQ[4]; uniform float uDpr, uCs, uDesk; uniform sampler2D uS;
+  vec3 small(vec2 p){ return texture2D(uS, vec2(p.x / uRes.x, 1. - p.y / uRes.y)).rgb; }
+  void main(){
+    vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+    vec3 s = vec3(0.); float w = 1., all = 0.;
+    if (uDesk > .5) {
+      vec2 d = (p - uOff) / uCs;
+      float foot = mix(uQ[3].y, uQ[2].y, clamp((d.x - uQ[3].x) / (uQ[2].x - uQ[3].x), 0., 1.)), under = d.y - foot;
+      if (under > -12.) for (int i = 0; i < 12; i++) {
+        float k = (float(i) + .5) / 12.;
+        s += small(vec2(d.x + (fract(k * 5.) - .5) * 26., foot - max(under, 0.) * (1.1 + k * .9) - 6.) * uCs + uOff); all += 1.;
+      }
+    } else for (int i = 0; i < 28; i++) { s += small(mix(p, uC, (float(i) + .5) / 28. * .72)) * w; all += w; w *= .955; }
+    gl_FragColor = vec4(s / max(all, 1.), 1.);
+  }`;
+  const SPREAD_V = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+  const DOWN_F = `precision highp float;varying vec2 v;uniform sampler2D uS;uniform vec2 uH;
+  void main(){gl_FragColor=(texture2D(uS,v)*4.+texture2D(uS,v+uH)+texture2D(uS,v-uH)+texture2D(uS,v+vec2(uH.x,-uH.y))+texture2D(uS,v+vec2(-uH.x,uH.y)))/8.;}`;
+  const UP_F = `precision highp float;varying vec2 v;uniform sampler2D uS;uniform vec2 uH;uniform float uK;
+  void main(){vec4 c=texture2D(uS,v)*4.;
+  c+=(texture2D(uS,v+vec2(uH.x,0.))+texture2D(uS,v-vec2(uH.x,0.))+texture2D(uS,v+vec2(0.,uH.y))+texture2D(uS,v-vec2(0.,uH.y)))*2.;
+  c+=texture2D(uS,v+uH)+texture2D(uS,v-uH)+texture2D(uS,v+vec2(uH.x,-uH.y))+texture2D(uS,v+vec2(-uH.x,uH.y));
+  gl_FragColor=c/16.*uK;}`;
+
+  let lamp = null;
+  function setLamp() {
+    if (lamp && lamp.w === W && lamp.h === H) return lamp;
+    if (lamp) for (const l of [...lamp.at, lamp.air, lamp.desk]) { gl.deleteTexture(l.t); gl.deleteFramebuffer(l.f); }
+    /* finer than eight bits where there is such a thing: this is stretched a long way */
+    const half = gl.getExtension('OES_texture_half_float'); gl.getExtension('OES_texture_half_float_linear'); gl.getExtension('EXT_color_buffer_half_float');
+    const k = 256 / Math.max(W, H), at = [];
+    const level = (w, h, type) => {
+      const t = gl.createTexture(), f = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, type, null);
+      for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      return { t, f, w, h, ok: gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE };
+    };
+    gl.activeTexture(gl.TEXTURE1);
+    let type = half ? half.HALF_FLOAT_OES : gl.UNSIGNED_BYTE;
+    const w0 = Math.round(W * k), h0 = Math.round(H * k);
+    let first = level(w0, h0, type);
+    if (!first.ok) { type = gl.UNSIGNED_BYTE; first = level(w0, h0, type); }
+    at.push(first);
+    for (let i = 1; i < 6; i++) at.push(level(Math.max(3, w0 >> i), Math.max(3, h0 >> i), type));
+    const air = level(w0, h0, type), desk = level(w0, h0, type);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    lamp = { w: W, h: H, k, at, air, desk, soft: lamp ? lamp.soft : program('attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', SOFT_F), room: lamp ? lamp.room : program('attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', ROOM_F),
+             down: lamp ? lamp.down : program(SPREAD_V, DOWN_F), up: lamp ? lamp.up : program(SPREAD_V, UP_F) };
+    return lamp;
+  }
+  function full(p) {
+    gl.useProgram(p.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    const a = gl.getAttribLocation(p.p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    return () => { gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(a); };
+  }
+  function spread() {
+    const { at, down, up } = lamp, go = (prog, from, to, k) => {
+      const draw = full(prog);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.viewport(0, 0, to.w, to.h); gl.bindTexture(gl.TEXTURE_2D, from.t);
+      gl.uniform1i(prog.u('uS'), 1); gl.uniform2f(prog.u('uH'), 1 / from.w, 1 / from.h); if (k) gl.uniform1f(prog.u('uK'), k);
+      draw();
+    };
+    gl.activeTexture(gl.TEXTURE1);
+    for (let i = 1; i < at.length; i++) go(down, at[i - 1], at[i]);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    for (let i = at.length - 1; i > 1; i--) go(up, at[i], at[i - 1], 1.15);
+    gl.disable(gl.BLEND);
+  }
+
+  function paintStreaks(T, lit) {
     if (!startGL()) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, glcv.width, glcv.height);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const wake = smooth(seg(T, .95, 1.55)), handed = smooth(seg(T, 3.72, 4.3));
@@ -763,30 +878,58 @@
     if (wake <= 0 || T > 4.62 || !ready(T)) return;
     const { line, air, buf, n } = setSky(), room = inRoom(T), at = onScreen(T), [cx, cy] = aim(at), q = glassAt(at);
     const pace = PACE.v(T) / PACE.top;
-    const common = p => {
+    const common = (p, scale) => {
       gl.uniform2f(p.u('uRes'), W, H); gl.uniform2f(p.u('uC'), cx, cy); gl.uniform2f(p.u('uOff'), ox, oy);
-      gl.uniform1f(p.u('uDpr'), dpr); gl.uniform1f(p.u('uCs'), cs); gl.uniform1f(p.u('uRoom'), room ? 1 : 0); gl.uniform2fv(p.u('uQ'), q);
+      gl.uniform1f(p.u('uDpr'), scale || dpr); gl.uniform1f(p.u('uCs'), cs); gl.uniform1f(p.u('uRoom'), room ? 1 : 0); gl.uniform2fv(p.u('uQ'), q);
     };
-    gl.useProgram(air.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-    const a = gl.getAttribLocation(air.p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    common(air);
-    gl.uniform1f(air.u('uOwn'), room ? seg(T, 1.1, 1.4) : 0);
-    gl.uniform1f(air.u('uLit'), wake * (.18 + 1.5 * pace)); gl.uniform1f(air.u('uGlow'), wake * (.12 + 1.1 * pace) * (1 - seg(T, 3.5, 4.0)));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disableVertexAttribArray(a);
+    const lines = (scale, min) => {
+      gl.useProgram(line.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      const p = gl.getAttribLocation(line.p, 'aP'), m = gl.getAttribLocation(line.p, 'aM');
+      gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(m);
+      gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(m, 4, gl.FLOAT, false, 32, 16);
+      common(line, scale);
+      gl.uniform1f(line.u('uF'), 1920 * cs); gl.uniform1f(line.u('uZ'), PACE.z(T)); gl.uniform1f(line.u('uZ0'), PACE.z(T - SHUTTER));
+      gl.uniform1f(line.u('uT'), T); gl.uniform1f(line.u('uAmp'), wake); gl.uniform1f(line.u('uFine'), W < 600 ? 1.25 : 1); gl.uniform1f(line.u('uMin'), min);
+      gl.uniform1f(line.u('uRest'), 1 - smooth(seg(T, 3.42, 3.98))); gl.uniform1f(line.u('uLand'), 1 - smooth(seg(T, 4.02, 4.5)));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.drawArrays(gl.TRIANGLES, 0, n);
+      gl.disable(gl.BLEND); gl.disableVertexAttribArray(p); gl.disableVertexAttribArray(m);
+    };
+    const ahead = wake * (.12 + 1.1 * pace) * (1 - seg(T, 3.5, 4.0)), own = room ? seg(T, 1.1, 1.4) : 0;
+    const shine = lit ? 1 - smooth(seg(T, 3.2, 3.8)) : 0;
 
-    gl.useProgram(line.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    const p = gl.getAttribLocation(line.p, 'aP'), m = gl.getAttribLocation(line.p, 'aM');
-    gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(m);
-    gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(m, 4, gl.FLOAT, false, 32, 16);
-    common(line);
-    gl.uniform1f(line.u('uF'), 1920 * cs); gl.uniform1f(line.u('uZ'), PACE.z(T)); gl.uniform1f(line.u('uZ0'), PACE.z(T - SHUTTER));
-    gl.uniform1f(line.u('uT'), T); gl.uniform1f(line.u('uAmp'), wake); gl.uniform1f(line.u('uFine'), W < 600 ? 1.25 : 1);
-    gl.uniform1f(line.u('uRest'), 1 - smooth(seg(T, 3.42, 3.98))); gl.uniform1f(line.u('uLand'), 1 - smooth(seg(T, 4.02, 4.5)));
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    gl.drawArrays(gl.TRIANGLES, 0, n);
-    gl.disable(gl.BLEND); gl.disableVertexAttribArray(p); gl.disableVertexAttribArray(m);
+    if (shine > 0) {
+      const { at: small, k } = setLamp(), l = lamp;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, small[0].f); gl.viewport(0, 0, small[0].w, small[0].h); gl.clear(gl.COLOR_BUFFER_BIT);
+      let draw = full(air);                            /* the screen coming on, before there is anything on it */
+      common(air, small[0].h / H); gl.uniform1f(air.u('uOwn'), 0); gl.uniform1f(air.u('uLit'), 0);
+      gl.uniform1f(air.u('uGlow'), wake * .9); gl.uniform1f(air.u('uWhite'), 1); draw();
+      lines(small[0].h / H, .75 / k);
+      if (room) for (const to of [l.air, l.desk]) {
+        draw = full(l.soft); common(l.soft, small[0].h / H);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, small[0].t);
+        gl.uniform1i(l.soft.u('uS'), 1); gl.uniform1f(l.soft.u('uDesk'), to === l.desk ? 1 : 0); draw();
+      }
+      spread();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, glcv.width, glcv.height);
+
+      /* the lamps go down as it comes on, and are back up before there is a page */
+      const down = .62 * smooth(seg(T, 1.1, 1.95)) * (1 - seg(T, 2.86, 3.0));
+      const r = l.room; draw = full(r); common(r);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, l.air.t); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, l.desk.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, small[1].t); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1i(r.u('uFilm'), 0); gl.uniform1i(r.u('uA'), 1); gl.uniform1i(r.u('uL'), 2); gl.uniform1i(r.u('uM'), 3);
+      gl.uniform1f(r.u('uOwn'), own); gl.uniform1f(r.u('uCover'), room ? own : down); gl.uniform1f(r.u('uDim'), 1 - down);
+      gl.uniform1f(r.u('uGain'), LAMP.gain * shine * (.7 + .7 * pace)); gl.uniform1f(r.u('uHaze'), LAMP.haze * shine); gl.uniform1f(r.u('uMir'), LAMP.desk * shine);
+      gl.uniform1f(r.u('uRays'), LAMP.rays * shine * smooth(seg(pace, .05, .7))); gl.uniform1f(r.u('uBack'), wake * shine); gl.uniform1f(r.u('uGlow'), ahead);
+      draw();
+    } else {
+      const draw = full(air); common(air);
+      gl.uniform1f(air.u('uOwn'), own); gl.uniform1f(air.u('uLit'), lit ? 0 : wake * (.18 + 1.5 * pace)); gl.uniform1f(air.u('uGlow'), ahead); gl.uniform1f(air.u('uWhite'), 0);
+      draw();
+    }
+    lines(dpr, 0);
   }
+  const LAMP = { gain: 8.4, haze: .34, rays: .95, desk: 4 };
 
   /* ==========================================================================
      The seam with the page
@@ -794,11 +937,11 @@
   /* Where in the arrival the real pieces are allowed to begin. The streaks had
      nothing to say once the hero started; these do, so the hero waits a beat and
      then takes the same total time to be up. */
-  const REMAP = { now: 0, streaks: .08, pixels: .16, layers: .2, magnet: .12 };
+  const REMAP = { now: 0, streaks: .08, glow: .08, pixels: .16, layers: .2, magnet: .12 };
   const heroWas = SX.hero, dustWas = SX.dust;
   const q = new URLSearchParams(location.search).get('approach');
   let T = 0, pDust = 0;
-  mode = REMAP[q] === undefined ? 'streaks' : q;
+  mode = REMAP[q] === undefined ? 'glow' : q;
 
   SX.hero = k => { lastK = seg(k, REMAP[mode], 1); heroWas(lastK); };
   SX.dust = p => { pDust = p; if (mode === 'now') dustWas(p); };
@@ -809,13 +952,13 @@
   function paint() {
     if (reduced || mode === 'now') return;
     if (!W) size();
-    if (mode === 'streaks') paintStreaks(T); else if (mode === 'pixels') paintPixels(T); else if (mode === 'layers') paintLayers(T); else paintMagnet(T);
+    if (mode === 'streaks' || mode === 'glow') paintStreaks(T, mode === 'glow'); else if (mode === 'pixels') paintPixels(T); else if (mode === 'layers') paintLayers(T); else paintMagnet(T);
   }
   function setMode(m) {
     mode = m;
     rules.style.opacity = '';
     gl2d.style.display = m === 'layers' || m === 'magnet' ? 'block' : 'none';
-    glcv.style.display = m === 'pixels' || m === 'streaks' ? 'block' : 'none';
+    glcv.style.display = m === 'pixels' || m === 'streaks' || m === 'glow' ? 'block' : 'none';
     dustWas(m === 'now' ? pDust : 0);
     for (const b of bar.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
     const u = new URL(location.href); u.searchParams.set('approach', m); history.replaceState(history.state, '', u);
@@ -837,19 +980,20 @@
   document.head.appendChild(css);
   const bar = document.createElement('div');
   bar.className = 'apx'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Prototype: what fills the dive');
-  /* Layers and Magnet still open from their own links; the comparison now is these three. */
-  bar.innerHTML = [['now', 'Now'], ['streaks', 'Streaks'], ['pixels', 'Pixels'], ['layers', 'Layers'], ['magnet', 'Magnet']]
-    .filter(([m]) => (m !== 'layers' && m !== 'magnet') || m === mode)
+  /* The others still open from their own links; the comparison now is these three. */
+  bar.innerHTML = [['now', 'Now'], ['streaks', 'Streaks'], ['glow', 'Streaks + Glow'], ['pixels', 'Pixels'], ['layers', 'Layers'], ['magnet', 'Magnet']]
+    .filter(([m]) => ['now', 'streaks', 'glow'].includes(m) || m === mode)
     .map(([m, n]) => `<button type="button" data-m="${m}">${n}</button>`).join('') + '<button type="button" class="re">Replay</button>';
   document.body.appendChild(bar);
   let wait = 0;
   function replay() {
     clearTimeout(wait);
     scrollTo(0, 0);
-    /* let the page's own smoothing get back to the desk, then press the button */
+    /* let the page's own smoothing get back to the desk, then press the button: until
+       it has, the button is not taking clicks */
     const t0 = performance.now();
     (function again() {
-      if (T > .03 && performance.now() - t0 < 2500) { wait = setTimeout(again, 60); return; }
+      if (T > .03 && performance.now() - t0 < 12000) { wait = setTimeout(again, 60); return; }
       wait = setTimeout(() => cta.click(), 420);
     })();
   }
