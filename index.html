@@ -586,6 +586,11 @@
 
            ffmpeg -i in.mp4 -c copy -map 0 -movflags +faststart out.mp4 -->
   <video id="v-enter" src="public/video/into-the-screen.mp4"   muted playsinline preload="auto"></video>
+  <!-- Prototype only. assets/js/approach.js reads the film's frames, and the preview
+       host sends films to another domain, where that needs asking for. -->
+  <script>
+    if (/[?&]approach=/.test(location.search)) (function (v) { v.crossOrigin = 'anonymous'; v.load(); })(document.getElementById('v-enter'));
+  </script>
   <video id="v-exit"  src="public/video/out-of-the-screen.mp4" muted playsinline preload="auto"></video>
 </div>
 
