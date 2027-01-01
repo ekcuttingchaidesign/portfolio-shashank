@@ -1,8 +1,8 @@
 /* ============================================================================
-   PROTOTYPE. Three stand-ins for the streaks between the monitor and the hero.
+   PROTOTYPE. Four stand-ins for the streaks between the monitor and the hero.
 
    Loaded only when the URL carries ?approach=, so the live page never asks for
-   it. ?approach=pixels | layers | magnet | now. The switch in the corner changes
+   it. ?approach=streaks | pixels | layers | magnet | now. The switch in the corner changes
    between them without a reload.
 
    Every picture here is a pure function of one number, T, the same way the
@@ -131,7 +131,7 @@
       d[i + 3] = m <= 4 ? 0 : m >= 14 ? 255 : (m - 4) * 25.5;
     }
     cut.getContext('2d').putImageData(im, 0, 0);
-    if (mode === 'pixels' && startGL()) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, film);
+    if ((mode === 'pixels' || mode === 'streaks') && startGL()) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, film);
     shown = t;
     paint();
   }
@@ -285,7 +285,7 @@
     gl_FragColor = vec4(col + f * uOwn, uOwn);
   }`;
 
-  let gl = null, U = null, tex = null;
+  let gl = null, U = null, tex = null, quad = null, pix = null;
   function startGL() {
     if (gl) return true;
     gl = glcv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -295,11 +295,9 @@
     const p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
     gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(p); gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.linkProgram(p); pix = p;
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad = gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a');
-    gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
     U = n => gl.getUniformLocation(p, n);
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
@@ -325,6 +323,8 @@
     const s2 = Math.exp(Math.log(.1) * (1 - outCubic(seg(T, 2.95, 4.1))));
     const grid = smooth(seg(s2, .13, .42)) * (1 - handed);
     const [cx, cy] = aim(onScreen(T)), q = glassAt(onScreen(T)), room = inRoom(T);
+    gl.useProgram(pix); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    const a = gl.getAttribLocation(pix, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(U('uRes'), W, H); gl.uniform1f(U('uDpr'), dpr);
     gl.uniform2f(U('uC'), cx, cy); gl.uniform2f(U('uOff'), ox, oy); gl.uniform1f(U('uCs'), cs);
     gl.uniform1f(U('uP'), P); gl.uniform1f(U('uN'), PX_ACROSS);
@@ -589,19 +589,219 @@
   }
 
   /* ==========================================================================
+     4 · STREAKS
+     The same lines as today, lit properly. Points of light hang in the monitor;
+     the camera gets going and each one is drawn out by exactly as far as it moved
+     while the shutter was open, so how long they are IS how fast you are going,
+     and a stopped one is a point again. White light comes apart at the tail into
+     the three colours the screen makes it from. And they arrive somewhere: the
+     last of them come to rest on crossings of the page's own grid, and the light
+     runs off along its lines.
+     ========================================================================== */
+  const SHUTTER = .125, FAR = 6.2;
+  /* Speed first, place second: one table, added up once. */
+  const PACE = (() => {
+    const n = 960, dt = 4.8 / n, z = new Float32Array(n + 1), v = new Float32Array(n + 1);
+    for (let i = 0; i <= n; i++) {
+      const t = i * dt, film = t < 2.75 ? Math.max(0, (distAt(t - .05) - distAt(t + .05)) / .1) : 1.35;
+      const rush = 6.6 * Math.pow(seg(t, 1.3, 2.95), 1.9);
+      const brake = Math.pow(1 - seg(t, 3.10, 3.98), 2.7);
+      v[i] = (film + rush) * brake; if (i) z[i] = z[i - 1] + (v[i] + v[i - 1]) / 2 * dt;
+    }
+    const read = a => t => { const x = clamp01(t / 4.8) * n, i = Math.min(n - 1, x | 0); return lerp(a[i], a[i + 1], x - i); };
+    return { z: read(z), v: read(v), end: z[n], top: Math.max(...v) };
+  })();
+
+  const LINE_V = `
+  precision highp float;
+  attribute vec4 aP, aM;                 /* x, y, depth, seed | side, end, kind, hue */
+  uniform vec2 uRes, uC; uniform float uF, uZ, uZ0, uT, uAmp, uRest, uLand, uFine;
+  varying vec4 vL; varying vec3 vInk, vSplit; varying float vA, vRow;
+  float seg(float v, float a, float b){ return clamp((v - a) / (b - a), 0., 1.); }
+  float h(float n){ return fract(sin(n * 91.345) * 47453.5453); }
+  void main(){
+    float s = aP.w, kind = aM.z, hue = aM.w, a, r, b = h(s + 3.);
+    vec2 p0, p1; vRow = 0.;
+    vec3 cream = vec3(1.,.965,.87), hot = vec3(.98,.36,.17), blue = vec3(.34,.52,1.);
+    vInk = hue < .68 ? cream : hue < .90 ? mix(hot, cream, .12) : mix(blue, cream, .15);
+    float way = h(s + 9.); vSplit = (way < .66 ? vec3(0., .5, 1.) : vec3(1., .5, 0.)) * mix(.05, .27, h(s + 5.));
+    if (kind > 1.5) {                    /* light running off along a grid line */
+      vec2 ax = hue < .5 ? vec2(1., 0.) : vec2(0., 1.);
+      float t = uT - s, go = 1. - pow(1. - seg(t, 0., .40), 3.), come = pow(seg(t, .04, .52), 1.7);
+      p1 = aP.xy + ax * aP.z * go; p0 = aP.xy + ax * aP.z * come;
+      r = .62; a = .85 * step(0., t) * (1. - seg(t, .24, .54)); vInk = mix(hot, cream, .55); vSplit = vec3(0., .1, .2);
+      vRow = hue < .5 ? 1. : 0.;
+    } else {
+      float d1 = aP.z - uZ, d0 = aP.z - mix(uZ, uZ0, mix(.6, 1.45, h(s + 1.)));
+      float in_ = 1. - smoothstep(FAR * .5, FAR, d1), past = smoothstep(.05, .24, d0);
+      float n1 = max(d1, .045), n0 = max(d0, .05);
+      p1 = uC + aP.xy * uF / n1; p0 = uC + aP.xy * uF / n0;
+      r = clamp((.45 + 1.05 * b * b) * uF * .00112 / n1, .42, 2.3) * uFine;
+      float len = distance(p0, p1);
+      a = uAmp * in_ * past * (.30 + .85 * b * b) * mix(1., .80, seg(len, 120., 900.));
+      a *= kind > .5 ? uLand : uRest;
+      if (kind > .5) { r = max(r, mix(.5, 1.25, seg(uT, 3.4, 4.0))); a = max(a, uAmp * in_ * .9 * uLand); }
+    }
+    vec2 d = p1 - p0; float len = length(d);
+    vec2 u = len > .01 ? d / len : vec2(1., 0.), n = vec2(-u.y, u.x);
+    float R = r * 7. + 2.;
+    vec2 q = mix(p0 - u * R, p1 + u * R, aM.y) + n * aM.x * R;
+    vL = vec4(mix(-R, len + R, aM.y), aM.x * R, len, r); vA = a;
+    if (a < .004) q = vec2(-9e3);
+    gl_Position = vec4(q.x / uRes.x * 2. - 1., 1. - q.y / uRes.y * 2., 0., 1.);
+  }`.replace(/FAR/g, FAR.toFixed(1));
+
+  const LINE_F = `
+  precision highp float;
+  varying vec4 vL; varying vec3 vInk, vSplit; varying float vA, vRow;
+  uniform vec2 uRes, uOff, uQ[4]; uniform float uDpr, uCs, uRoom; uniform sampler2D uFilm;
+  void main(){
+    float len = vL.z, r = vL.w, t = len > 1. ? clamp(vL.x / len, 0., 1.) : 1.;
+    float dd = length(vec2(vL.x - t * len, vL.y));
+    float drawn = smoothstep(30., 180., len);
+    float rad = r * mix(.28, 1., pow(t, mix(1., .45, drawn))), px = .5 / uDpr + r * .12;
+    float core = (1. - smoothstep(rad - px, rad + px, dd)) * min(1., rad / .5);
+    float halo = exp(-dd / (r * 1.7 + .6)) * .26;
+    float stretched = smoothstep(4., 40., len);
+    /* each colour starts a little further up the tail than the last */
+    vec3 run = mix(vec3(1.), smoothstep(vSplit, vSplit + mix(.58, .40, drawn), vec3(t)) * mix(.62, 1., t) * (1. - .55 * drawn * smoothstep(.90, 1., t)), stretched);
+    float tip = exp(-length(vec2(vL.x - len, vL.y)) / (r * 2.4 + .5)) * mix(.55, .12, drawn);
+    float R = r * 7. + 2., ends = 1. - smoothstep(R * .35, R * .98, dd);   /* gone before the quad is */
+    vec3 c = vInk * (run * (core + halo * ends) + tip * ends) * vA;
+    vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+    if (vRow > .5) c *= 1. - smoothstep(.32, .55, p.y / uRes.y);
+    if (uRoom > .5) {                      /* inside the glass, and behind him */
+      vec2 d = (p - uOff) / uCs; float e = -1e5;
+      for (int i = 0; i < 4; i++) {
+        vec2 a = uQ[i], b = i == 0 ? uQ[1] : i == 1 ? uQ[2] : i == 2 ? uQ[3] : uQ[0];
+        e = max(e, dot(d - a, normalize(vec2(b.y - a.y, a.x - b.x))));
+      }
+      vec3 f = texture2D(uFilm, d / vec2(1920., 1080.)).rgb;
+      c *= (1. - smoothstep(4. / 255., 13. / 255., max(f.r, max(f.g, f.b)))) * (1. - smoothstep(-1.5, .5, e));
+    }
+    gl_FragColor = vec4(c, 0.);
+  }`;
+
+  /* The room in the light of it, and the glow they come out of. */
+  const AIR_F = `
+  precision highp float;
+  uniform vec2 uRes, uC, uOff, uQ[4]; uniform float uDpr, uCs, uRoom, uOwn, uLit, uGlow; uniform sampler2D uFilm;
+  void main(){
+    vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr, d = (p - uOff) / uCs;
+    vec3 f = vec3(0.); float glass = 1., e = -1e5; vec3 col = vec3(0.);
+    if (uRoom > .5) {
+      for (int i = 0; i < 4; i++) {
+        vec2 a = uQ[i], b = i == 0 ? uQ[1] : i == 1 ? uQ[2] : i == 2 ? uQ[3] : uQ[0];
+        e = max(e, dot(d - a, normalize(vec2(b.y - a.y, a.x - b.x))));
+      }
+      f = texture2D(uFilm, d / vec2(1920., 1080.)).rgb;
+      float key = 1. - smoothstep(4. / 255., 13. / 255., max(f.r, max(f.g, f.b)));
+      glass = key * (1. - smoothstep(-1.5, .5, e));
+      col += f * vec3(1., .90, .80) * exp(-max(e, 0.) / 300.) * (1. - key) * uLit;
+    }
+    float l = length((p - uC) / uRes.y);
+    float g = exp(-l * 7.5) * .10 + exp(-l * 1.9) * .06;
+    g += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255. * step(.002, uGlow);
+    col += mix(vec3(.88, .33, .16), vec3(1., .78, .58), exp(-l * 9.)) * g * uGlow * glass;
+    gl_FragColor = vec4(col + f * uOwn, uOwn);
+  }`;
+
+  let sky = null;
+  function program(v, f) {
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+    const p = gl.createProgram(), at = {};
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f));
+    gl.linkProgram(p);
+    return { p, u: n => at[n] || (at[n] = gl.getUniformLocation(p, n)) };
+  }
+  /* Everything up there, for this window. Six corners each, and after this the
+     processor does nothing but say what time it is. */
+  function setSky() {
+    if (sky && sky.w === W && sky.h === H && sky.m === measured) return sky;
+    const rnd = seeded(20260820), out = [], F = 1920 * cs, small = W < 600;
+    const put = (x, y, z, s, kind, hue) => {
+      for (const [side, end] of [[-1, 0], [1, 0], [-1, 1], [-1, 1], [1, 0], [1, 1]]) out.push(x, y, z, s, side, end, kind, hue);
+    };
+    const count = 2300, deep = PACE.end + FAR;
+    for (let i = 0; i < count; i++) {
+      const a = rnd() * TAU, r = .07 + Math.pow(rnd(), .62) * 1.5;
+      put(Math.cos(a) * r, Math.sin(a) * r * .72, .25 + rnd() * deep, rnd() * 97, 0, rnd());
+    }
+    /* the ones that stay: on crossings, none of them neighbours */
+    const cell = parseFloat(getComputedStyle(rules).getPropertyValue('--sx-grid')) || 40, vx = W / 2, vy = H * .46, home = [];
+    const w = measure(), words = [...w.w1, ...w.w2, ...w.w3, ...w.em, w.face, w.sub, w.bot, w.u, w.chip, w.nav, w.cv], clear = (x, y, g) => words.some(b => x > b.x - g && x < b.x + b.w + g && y > b.y - g * .4 && y < b.y + b.h + g * .4);
+    const want = small ? 20 : 40, apart = small ? 62 : 104;
+    for (let k = 0; k < 4000 && home.length < want; k++) {
+      const x = Math.round((.05 + .9 * rnd()) * W / cell) * cell + .5, y = H - Math.round((.30 + .66 * rnd()) * H / cell) * cell - .5;
+      if (y < 4 || clear(x, y, 14) || home.some(o => Math.hypot(o[0] - x, o[1] - y) < apart)) continue;
+      home.push([x, y]);
+    }
+    const far = Math.hypot(W / 2, H / 2);
+    for (const [x, y] of home) {
+      put((x - vx) / F, (y - vy) / F, PACE.end + 1, rnd() * 97, 1, rnd() * .9);
+      const t0 = 3.74 + .17 * Math.hypot(x - vx, y - vy) / far + rnd() * .05;   /* once it has stopped */
+      for (const [hue, way] of [[0, 1], [0, -1], [1, 1], [1, -1]]) {
+        const go = way * cell * (2 + Math.floor(rnd() * 4)), ex = hue ? x : x + go, ey = hue ? y + go : y;
+        if (rnd() < .28 || clear(ex, ey, 6) || clear((x + ex) / 2, (y + ey) / 2, 6)) continue;
+        put(x, y, go, t0 + rnd() * .05, 2, hue);
+      }
+    }
+    sky = sky || { line: program(LINE_V, LINE_F), air: program('attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', AIR_F), buf: gl.createBuffer() };
+    gl.bindBuffer(gl.ARRAY_BUFFER, sky.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
+    sky.n = out.length / 8; sky.w = W; sky.h = H; sky.m = measured;
+    return sky;
+  }
+
+  function paintStreaks(T) {
+    if (!startGL()) return;
+    gl.viewport(0, 0, glcv.width, glcv.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const wake = smooth(seg(T, .95, 1.55)), handed = smooth(seg(T, 3.72, 4.3));
+    rules.style.opacity = (.55 * handed).toFixed(3);
+    if (wake <= 0 || T > 4.62 || !ready(T)) return;
+    const { line, air, buf, n } = setSky(), room = inRoom(T), at = onScreen(T), [cx, cy] = aim(at), q = glassAt(at);
+    const pace = PACE.v(T) / PACE.top;
+    const common = p => {
+      gl.uniform2f(p.u('uRes'), W, H); gl.uniform2f(p.u('uC'), cx, cy); gl.uniform2f(p.u('uOff'), ox, oy);
+      gl.uniform1f(p.u('uDpr'), dpr); gl.uniform1f(p.u('uCs'), cs); gl.uniform1f(p.u('uRoom'), room ? 1 : 0); gl.uniform2fv(p.u('uQ'), q);
+    };
+    gl.useProgram(air.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    const a = gl.getAttribLocation(air.p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    common(air);
+    gl.uniform1f(air.u('uOwn'), room ? seg(T, 1.1, 1.4) : 0);
+    gl.uniform1f(air.u('uLit'), wake * (.18 + 1.5 * pace)); gl.uniform1f(air.u('uGlow'), wake * (.12 + 1.1 * pace) * (1 - seg(T, 3.5, 4.0)));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(a);
+
+    gl.useProgram(line.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const p = gl.getAttribLocation(line.p, 'aP'), m = gl.getAttribLocation(line.p, 'aM');
+    gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(m);
+    gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(m, 4, gl.FLOAT, false, 32, 16);
+    common(line);
+    gl.uniform1f(line.u('uF'), 1920 * cs); gl.uniform1f(line.u('uZ'), PACE.z(T)); gl.uniform1f(line.u('uZ0'), PACE.z(T - SHUTTER));
+    gl.uniform1f(line.u('uT'), T); gl.uniform1f(line.u('uAmp'), wake); gl.uniform1f(line.u('uFine'), W < 600 ? 1.25 : 1);
+    gl.uniform1f(line.u('uRest'), 1 - smooth(seg(T, 3.42, 3.98))); gl.uniform1f(line.u('uLand'), 1 - smooth(seg(T, 4.02, 4.5)));
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.drawArrays(gl.TRIANGLES, 0, n);
+    gl.disable(gl.BLEND); gl.disableVertexAttribArray(p); gl.disableVertexAttribArray(m);
+  }
+
+  /* ==========================================================================
      The seam with the page
      ========================================================================== */
   /* Where in the arrival the real pieces are allowed to begin. The streaks had
      nothing to say once the hero started; these do, so the hero waits a beat and
      then takes the same total time to be up. */
-  const REMAP = { now: 0, pixels: .16, layers: .2, magnet: .12 };
-  const heroWas = SX.hero, streaks = SX.dust;
+  const REMAP = { now: 0, streaks: .08, pixels: .16, layers: .2, magnet: .12 };
+  const heroWas = SX.hero, dustWas = SX.dust;
   const q = new URLSearchParams(location.search).get('approach');
   let T = 0, pDust = 0;
-  mode = REMAP[q] === undefined ? 'pixels' : q;
+  mode = REMAP[q] === undefined ? 'streaks' : q;
 
   SX.hero = k => { lastK = seg(k, REMAP[mode], 1); heroWas(lastK); };
-  SX.dust = p => { pDust = p; if (mode === 'now') streaks(p); };
+  SX.dust = p => { pDust = p; if (mode === 'now') dustWas(p); };
   SX.approachFilm = (pFilm, pHero) => {
     T = pHero > 0 ? FILM + TAIL * pHero : pFilm * FILM;
     paint();
@@ -609,14 +809,14 @@
   function paint() {
     if (reduced || mode === 'now') return;
     if (!W) size();
-    if (mode === 'pixels') paintPixels(T); else if (mode === 'layers') paintLayers(T); else paintMagnet(T);
+    if (mode === 'streaks') paintStreaks(T); else if (mode === 'pixels') paintPixels(T); else if (mode === 'layers') paintLayers(T); else paintMagnet(T);
   }
   function setMode(m) {
     mode = m;
     rules.style.opacity = '';
     gl2d.style.display = m === 'layers' || m === 'magnet' ? 'block' : 'none';
-    glcv.style.display = m === 'pixels' ? 'block' : 'none';
-    streaks(m === 'now' ? pDust : 0);
+    glcv.style.display = m === 'pixels' || m === 'streaks' ? 'block' : 'none';
+    dustWas(m === 'now' ? pDust : 0);
     for (const b of bar.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
     const u = new URL(location.href); u.searchParams.set('approach', m); history.replaceState(history.state, '', u);
     paint();
@@ -637,7 +837,9 @@
   document.head.appendChild(css);
   const bar = document.createElement('div');
   bar.className = 'apx'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Prototype: what fills the dive');
-  bar.innerHTML = [['now', 'Now'], ['pixels', 'Pixels'], ['layers', 'Layers'], ['magnet', 'Magnet']]
+  /* Layers and Magnet still open from their own links; the comparison now is these three. */
+  bar.innerHTML = [['now', 'Now'], ['streaks', 'Streaks'], ['pixels', 'Pixels'], ['layers', 'Layers'], ['magnet', 'Magnet']]
+    .filter(([m]) => (m !== 'layers' && m !== 'magnet') || m === mode)
     .map(([m, n]) => `<button type="button" data-m="${m}">${n}</button>`).join('') + '<button type="button" class="re">Replay</button>';
   document.body.appendChild(bar);
   let wait = 0;
