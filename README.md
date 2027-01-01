@@ -24,7 +24,7 @@ just dived into.
 | `assets/css/sections.css` | Every style on the page except the scrub engine's own. The `:root` block at the top holds the palette and type scale. |
 | `assets/js/sections.js` | Hero arrival, the headline rotator, the scroll reveals, the Experience reels, and the hand-off. Uses Motion. |
 | `assets/js/dive.js` | The lights in the monitor and the rush through it, drawn with WebGL between the film and the hero. Stands aside for `holiday.js` in season; `?holiday=0` shows it on any day. |
-| `assets/js/mascot3d.js` | **Preview, not live:** the mascot as a 3D figure on the hero's ledge, with a wardrobe to change. Only fetched, with `public/models/mascot.glb`, when the address has `?mascot=3d`. |
+| `assets/js/mascot3d.js` | **Preview, not live:** the mascot as a 3D figure on the hero's ledge, with a wardrobe to change and four poses (stand, sit, wave, dab). All clothes hang on one skeleton; each pose is a clip in the model file. Only fetched, with `public/models/mascot.glb`, when the address has `?mascot=3d`. |
 | `assets/js/holiday.js` | The holiday snow. Loaded only from 20 December to 5 January, or with `?holiday=1`; see `docs/holiday-snow.md`. |
 | `assets/vendor/motion.js` | [Motion](https://motion.dev) 13.1.0, vendored as a UMD bundle so there is no build step. |
 | `assets/fonts/` | Satoshi, as woff2. The two weights the hero needs are preloaded. |
