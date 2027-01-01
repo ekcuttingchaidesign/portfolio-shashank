@@ -1373,6 +1373,11 @@
        two from ever disagreeing. */
     sec.style.setProperty('--lw-reveal', r.toFixed(3));
   }
+  /* Written once here, because everything that calls this only calls it when the
+     number has changed, and the number starts at 0. Nobody had ever written that 0:
+     when the film's first picture or this file came at the wrong moment, the head's
+     gate opened on a stage still showing, over the whole of the hero. */
+  setReveal(0);
 
   /* ==========================================================================
      9b · THE SORTING
