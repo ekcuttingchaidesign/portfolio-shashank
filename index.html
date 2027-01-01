@@ -3234,5 +3234,9 @@
     document.body.appendChild(s);
   });
 </script>
+<!-- The mascot in 3D. A preview, and only for an address with ?mascot=3d. -->
+<script>
+  if (/[?&]mascot=3d\b/.test(location.search)) import('./assets/js/mascot3d.js');
+</script>
 </body>
 </html>
