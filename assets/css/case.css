@@ -262,44 +262,6 @@ b, strong { font-weight: 700; }
   .fan .ph:nth-child(5) { transform: translate(120%, 6%) rotate(12deg); }
 }
 
-/* ---------- the numbers ----------
-   Each figure with the small chart that stands behind it. Accent for the part
-   the sentence is about, a recessive grey for the rest, every segment named. */
-.nums { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 960px) { .nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.num { display: grid; gap: 14px; align-content: start; padding: clamp(24px, 2.6vw, 34px); border-radius: var(--r-card); background: var(--sx-surface); min-width: 0; }
-.num > em { font-size: clamp(3rem, 5.4vw, 4.75rem); line-height: .9; font-weight: 900; font-style: italic; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
-.num > em small { font-size: .42em; font-style: normal; font-weight: 500; letter-spacing: 0; color: var(--sx-ink-3); }
-.num > p { font-size: 1.0625rem; line-height: 1.45; color: var(--sx-ink-2); max-width: 26rem; }
-.num figure { margin-top: 10px; }
-.num figcaption { margin-top: 10px; font-size: .875rem; line-height: 1.45; color: var(--sx-ink-3); }
-
-/* --n columns, --max the tallest; each column carries its own --v */
-.vbars { margin-top: 28px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap, 6px); align-items: end; height: 132px; }
-.vbars div { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; }
-.vbars i { display: block; width: 100%; height: calc(var(--v) / var(--max) * 100%); min-height: 4px; border-radius: 4px 4px 1px 1px; background: #8F8A84; transition: filter .2s; }
-.vbars .pk i { background: var(--ch-after); }
-.vbars div:hover i { filter: brightness(1.2); }
-.vbars b { position: absolute; bottom: calc(var(--v) / var(--max) * 100% + 6px); font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sx-ink); opacity: 0; transition: opacity .2s; }
-.vbars .pk b, .vbars div:hover b, .vbars div:focus-within b { opacity: 1; }
-.vticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap, 6px); margin-top: 8px; font-size: .8125rem; color: var(--sx-ink-3); white-space: nowrap; }
-
-.hbar { display: flex; gap: 2px; height: 22px; border-radius: 6px; overflow: hidden; }
-.hbar i { display: block; height: 100%; flex: var(--v) 0 0; background: #8F8A84; }
-.hbar i.a { background: var(--ch-after); }
-.hbar i.c { background: #45423E; }
-.hbar + .hbar { margin-top: 10px; }
-.hkey { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: .875rem; color: var(--sx-ink-2); }
-.hkey span { display: inline-flex; align-items: center; gap: 7px; }
-.hkey span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c, #8F8A84); }
-.hrow { display: grid; gap: 6px; }
-.hrow + .hrow { margin-top: 16px; }
-.hrow > span { font-size: .8125rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-ink-3); }
-.days { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
-.days li { display: grid; gap: 2px; font-size: .8125rem; color: var(--sx-ink-3); }
-.days b { font-size: 1rem; font-weight: 700; color: var(--sx-ink-2); font-variant-numeric: tabular-nums; }
-.days li.a b { color: var(--sx-key-2); }
-
 /* ---------- the CrazyGames test ----------
    One lit panel: the landing page's Featured Work shell, with the game's own
    orange thrown on the wall behind it. The own-link numbers after it are three
@@ -443,6 +405,91 @@ b, strong { font-weight: 700; }
   .cg-out { margin-left: 0; flex-basis: 100%; min-height: 1.5em; }
   .cg-four { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- its own link ----------
+   Blue, the game's own kit, where CrazyGames is orange; loose cards on the wall,
+   where that is one panel. Each number is drawn as the thing it counts: a stand
+   of a hundred seats, twenty devices, and the climb to 622. */
+.own { --own-card: #10131B; --b1: #4F93FF; --b2: #3A6ED6; --b3: #3056A8; --b4: #2A4379; --b5: #161D2D; --own-line: rgba(74,141,255,.5); }
+.own-grid { display: grid; gap: clamp(14px, 1.2vw, 18px); grid-template-columns: minmax(0, 1fr); }
+.own-card { position: relative; min-width: 0; padding: clamp(24px, 2.8vw, 40px) clamp(18px, 2.8vw, 40px); border-radius: var(--r-card); background: var(--own-card); }
+.own-card h3 { font-size: clamp(1.25rem, 1.7vw, 1.5rem); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.own em { font-weight: 900; font-style: italic; letter-spacing: -.03em; line-height: .82; font-variant-numeric: tabular-nums; }
+.own em small { font-size: .5em; font-style: normal; font-weight: 500; letter-spacing: 0; color: var(--sx-ink-2); }
+.own-big { margin-top: clamp(22px, 2.4vw, 34px); font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.35; color: var(--sx-ink-2); text-wrap: balance; }
+.own-big em { display: block; margin: 0 0 16px -.04em; font-size: clamp(4.75rem, 8.4vw, 7.75rem); color: var(--sx-ink); }
+.own-cap { font-size: .9375rem; line-height: 1.5; font-weight: 400; color: var(--sx-ink-3); text-wrap: pretty; }
+.own-key { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .9375rem; line-height: 1.3; font-weight: 400; color: var(--sx-ink-2); }
+.own-key li { display: inline-flex; align-items: center; gap: 7px; cursor: default; }
+.own-key b { color: var(--sx-ink); font-variant-numeric: tabular-nums; }
+.own-key i { width: 14px; height: 12px; border-radius: 3.5px; }
+.own .b1 { fill: var(--b1); background: var(--b1); } .own .b2 { fill: var(--b2); background: var(--b2); }
+.own .b3 { fill: var(--b3); background: var(--b3); } .own .b4 { fill: var(--b4); background: var(--b4); }
+.own .b5 { fill: var(--b5); background: var(--b5); }
+.own-stand .b5 rect { stroke: var(--own-line); stroke-width: 1.25; }
+.own-key .b5 { box-shadow: inset 0 0 0 1.25px var(--own-line); }
+
+/* the stand, under lights */
+.own-crowd { background: radial-gradient(64% 62% at 50% 46%, rgba(74,141,255,.3), rgba(74,141,255,.09) 58%, transparent), var(--own-card); }
+.own-stand { position: relative; max-width: 46rem; margin: clamp(18px, 2vw, 28px) auto 0; }
+.own-stand svg { display: block; width: 100%; height: auto; overflow: visible; }
+.own-stand svg [data-b], .own-key [data-b] { transition: opacity .2s; }
+.own-stand .b1 { filter: drop-shadow(0 0 9px rgba(74,141,255,.55)); }
+.own-rope { fill: none; stroke: rgba(244,241,236,.34); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+.own-mid { position: absolute; left: 0; right: 0; bottom: 5.5%; text-align: center; }
+.own-mid em { font-size: clamp(3.25rem, min(17vw, 10vw + 1rem), 7.5rem); }
+.own-crowd figcaption { display: grid; gap: 18px; margin-top: clamp(20px, 2.2vw, 30px); justify-items: center; text-align: center; }
+.own-crowd figcaption > p:first-child { max-width: 26rem; font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.35; color: var(--sx-ink); text-wrap: balance; }
+.own-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; width: 100%; max-width: 38rem; }
+.own-days li { display: grid; justify-items: center; gap: 6px; padding-block: 2px; }
+.own-days li + li { border-left: 1px solid var(--sx-ink-4); }
+.own-days span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.own-days b { font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1; font-weight: 900; font-style: italic; }
+.own-crowd[data-on] [data-b] { opacity: .22; }
+.own-crowd[data-on="b1"] [data-b="b1"], .own-crowd[data-on="b2"] [data-b="b2"], .own-crowd[data-on="b3"] [data-b="b3"],
+.own-crowd[data-on="b4"] [data-b="b4"], .own-crowd[data-on="b5"] [data-b="b5"] { opacity: 1; }
+
+/* twenty devices, a twentieth of play each */
+.own-dev { display: flex; flex-direction: column; background: radial-gradient(80% 52% at 84% 62%, rgba(74,141,255,.24), rgba(74,141,255,.07) 60%, transparent), var(--own-card); }
+.own-set { width: 100%; max-width: 34rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(10px, 1vw, 16px) clamp(6px, .9vw, 14px); margin-block: auto; padding-top: clamp(22px, 2.2vw, 30px); }
+.own-set svg { display: block; width: 100%; max-width: 60px; justify-self: center; }
+.own-set + .own-key { padding-top: clamp(22px, 2.2vw, 30px); }
+.own-dev .own-cap { margin-top: 12px; }
+.d-i { color: var(--b1); } .d-a { color: #2B55AD; } .d-l { color: #55606F; }
+.own-dev .b2 { background: #2B55AD; } .own-dev .b5 { background: #55606F; box-shadow: none; }
+
+/* the climb: everyone who had played so far */
+.own-climb { display: grid; gap: clamp(28px, 3vw, 40px); background: radial-gradient(60% 110% at 74% 8%, rgba(74,141,255,.2), rgba(74,141,255,.06) 56%, transparent), var(--own-card); }
+.own-say { display: flex; flex-direction: column; }
+.own-say .own-cap { margin-top: 18px; max-width: 26rem; }
+.own-climb figure { position: relative; min-width: 0; }
+.own-out { display: block; min-height: 1.4em; margin-bottom: 8px; text-align: right; font-size: .9375rem; line-height: 1.4; font-weight: 700; font-variant-numeric: tabular-nums; }
+.own-plot { position: relative; height: clamp(220px, 23vw, 330px); border-bottom: 1px solid rgba(244,241,236,.42); border-radius: 4px 4px 0 0; touch-action: pan-y; cursor: crosshair; }
+.own-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.own-plot polyline { fill: none; stroke: var(--b1); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.own-plot .hot { stroke: var(--sx-ink); stroke-width: 4; }
+.own-g { position: absolute; left: 0; right: 0; border-top: 1px solid var(--sx-ink-4); padding-top: 5px; font-size: .75rem; line-height: 1; font-weight: 400; color: var(--sx-ink-3); pointer-events: none; }
+.own-end, .own-pin::after { width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: var(--sx-ink); box-shadow: 0 0 0 3px var(--b1); }
+.own-end { position: absolute; left: 100%; }
+.own-tag { position: absolute; padding-left: 12px; font-size: .875rem; line-height: 1.35; font-weight: 400; color: var(--sx-ink-2); white-space: nowrap; pointer-events: none; transition: opacity .2s; }
+.own-tag b { display: block; color: var(--sx-ink); }
+.own-pin { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid var(--sx-ink); opacity: 0; pointer-events: none; }
+.own-pin::after { content: ""; position: absolute; left: 0; top: var(--y); }
+.own-climb.is-on .own-pin { opacity: 1; }
+.own-climb.is-on .own-tag { opacity: .25; }
+.own-ax { position: relative; height: 1rem; margin-top: 9px; font-size: .8125rem; line-height: 1; font-weight: 400; color: var(--sx-ink-3); }
+.own-ax span { position: absolute; }
+
+@media (min-width: 960px) {
+  .own-grid { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+  .own-climb { grid-column: 1 / -1; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: clamp(32px, 4vw, 64px); }
+}
+@media (max-width: 480px) {
+  .own-tag { padding-left: 8px; font-size: .8125rem; }
+  .own-days { grid-template-columns: 1fr 1.35fr 1.25fr .95fr .95fr; font-size: .75rem; }
+  .own-days span { display: grid; justify-items: center; gap: 6px; }
+}
+@media (max-width: 370px) { .own-tag { font-size: .75rem; } }
 
 /* ---------- the case studies ----------
    Bento drawn in Figma (Portfolio-Website, "B3 — Matchday"). Each card is its
