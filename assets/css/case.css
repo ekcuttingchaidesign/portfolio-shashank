@@ -443,6 +443,139 @@ body:has(.cg) .nav { background: linear-gradient(rgba(255,255,255,.085), rgba(25
   .cg-day .k { gap: 4px; font-size: .8125rem; }
 }
 
+/* ---------- the case studies ----------
+   Bento drawn in Figma (Portfolio-Website, "B3 — Matchday"). Each card is its
+   art, exported at 2x without words, with the title and line set on top in
+   real type. --w/--h are the card's size in that file; --u is one design
+   pixel at the card's current width, so type and buttons keep their place in
+   the picture at any size. */
+.studies { --g: 16px; display: grid; gap: var(--g); }
+.st-a, .st-b, .st-stack { display: grid; gap: var(--g); }
+.sc {
+  --u: calc(100cqw / var(--w));
+  position: relative; isolation: isolate; overflow: hidden; display: block; container-type: inline-size;
+  aspect-ratio: var(--w) / var(--h); border-radius: var(--r-card);
+  color: var(--ink); text-decoration: none; background: var(--bg);
+}
+.sc-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--sx-ease-out); }
+.sc-txt { position: absolute; z-index: 1; left: calc(var(--u) * 28); right: calc(var(--u) * 28); bottom: calc(var(--u) * var(--b, 28)); display: grid; gap: calc(var(--u) * 10); }
+.sc h3 { font-weight: 900; font-size: calc(var(--u) * var(--ts)); line-height: var(--tl, .96); letter-spacing: -.025em; color: var(--ink); }
+.sc p { max-width: calc(var(--u) * var(--dw)); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.45; font-weight: 500; color: color-mix(in srgb, var(--ink) var(--dop, 78%), transparent); }
+.sc-open {
+  --s: max(40px, calc(var(--u) * 52));
+  position: absolute; z-index: 1; top: calc(var(--u) * 20); right: calc(var(--u) * 20);
+  display: flex; align-items: center; height: var(--s); min-width: var(--s); border-radius: 999px;
+  background: var(--ob); color: var(--of);
+}
+.sc-open-l {
+  max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap;
+  font-size: .8125rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  transition: max-width .6s var(--sx-ease-out), margin .6s var(--sx-ease-out), opacity .3s var(--sx-ease);
+}
+.sc-open svg { flex: none; width: calc(var(--s) * .35); height: auto; margin-inline: calc(var(--s) * .325); transition: transform .45s var(--sx-ease-out); }
+
+/* Hover, on the three you can open: the card leans toward the pointer and
+   lifts on a glow of its own colour, the art drifts the other way under a
+   soft light that follows the cursor, and the round button opens into what
+   it does. The page's scroll-in owns `transform` on [data-r], so the lean
+   lives on the individual properties instead. */
+.st-a, .st-b, .st-stack { perspective: 1400px; }
+.studies a.sc {
+  --ax: 0; --ay: 1; --ang: 0deg; --px: 0; --py: 0; --mx: 50%; --my: 30%;
+  rotate: var(--ax) var(--ay) 0 var(--ang);
+  box-shadow: 0 0 0 0 transparent;
+  transition: opacity .9s var(--sx-ease-out), transform .9s var(--sx-ease-out), translate .7s var(--sx-ease-out), scale .7s var(--sx-ease-out), rotate .7s var(--sx-ease-out), box-shadow .7s var(--sx-ease-out);
+  transition-delay: var(--d, 0s), var(--d, 0s), 0s, 0s, 0s, 0s;
+}
+.studies a.sc.is-tilting { transition-duration: .9s, .9s, .7s, .7s, .18s, .7s; }
+a.sc::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(55% 45% at var(--mx) var(--my), rgba(255,255,255,.28), transparent 70%);
+  mix-blend-mode: soft-light; opacity: 0; transition: opacity .5s var(--sx-ease);
+}
+.studies a.sc:is(:hover, :focus-visible) {
+  translate: 0 -8px; scale: 1.012;
+  box-shadow: 0 34px 70px -30px var(--glow, var(--bg));
+}
+a.sc:is(:hover, :focus-visible)::after { opacity: 1; }
+a.sc:is(:hover, :focus-visible) .sc-art { transform: scale(1.07) translate(calc(var(--px) * -12px), calc(var(--py) * -12px)); }
+a.sc:is(:hover, :focus-visible) .sc-open-l { max-width: 14em; opacity: 1; margin-left: calc(var(--s) * .42); }
+a.sc:is(:hover, :focus-visible) .sc-open svg { transform: translateX(2px); }
+a.sc.is-tilting .sc-art { transition-duration: .18s; }
+a.sc:focus-visible { outline-offset: 6px; border-radius: var(--r-card); }
+@media (prefers-reduced-motion: reduce) {
+  .studies a.sc:is(:hover, :focus-visible) { translate: none; scale: none; rotate: none; }
+  a.sc:is(:hover, :focus-visible) .sc-art { transform: none; }
+}
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.sc-dr  { --w: 470; --h: 600; --bg: #8F2D0E; --ink: #F4F1EC; --ts: 48; --dw: 400; --b: 24; --dop: 90%; --ob: #F4F1EC; --of: #E0542A; --glow: #E0542A; }
+.sc-lb  { --w: 349; --h: 600; --bg: #FEE3C1; --ink: #0A0A0A; --ts: 40; --dw: 290; --ob: #0A0A0A; --of: #FEE3C1; --glow: #F2B36B; }
+.sc-s10 { --w: 417; --h: 292; --bg: #1B0B45; --ink: #F4F1EC; --ts: 48; --dw: 280; --dop: 82%; --ob: #C6FF1A; --of: #12052B; --glow: #8B5CF6; }
+.sc-id  { --w: 417; --h: 292; --bg: #3C5AC6; --ink: #FFFFFF; --ts: 32; --tl: 1; --dw: 290; --dop: 85%; --ob: #FFFFFF; --of: #3C5AC6; --glow: #4A86E8; }
+.sc-rig { --w: 470; --h: 480; --bg: #4FA3F7; --ink: #0A0A0A; --ts: 46; --dw: 380; --ob: #0A0A0A; --of: #F4F1EC; --glow: #4FA3F7; }
+.sc-pf  { --w: 392; --h: 480; --bg: #F3EEE6; --ink: #10163A; --ts: 46; --dw: 200; --b: 88; --dop: 72%; --ob: #10163A; --of: #FFFFFF; --glow: #E0598B; }
+.sc-ui  { --w: 374; --h: 480; --bg: #60D23D; --ink: #0A0A0A; --ts: 48; --dw: 290; --ob: #0A0A0A; --of: #F4F1EC; --glow: #60D23D; }
+
+/* one card wide on phones; the Figma rows from 900px */
+.studies { max-width: 560px; margin-inline: auto; }
+.st-stack { display: contents; }
+@media (min-width: 900px) {
+  .studies { max-width: none; }
+  .st-a { grid-template-columns: 470fr 349fr 417fr; }
+  .st-b { grid-template-columns: 470fr 392fr 374fr; }
+  .st-stack { display: grid; grid-template-rows: 1fr 1fr; }
+  .st-stack .sc { aspect-ratio: auto; }
+}
+
+/* the strip under the grid */
+.ticker { position: relative; display: flex; overflow: hidden; height: clamp(52px, 5.4vw, 68px); align-items: center; border-radius: 21px; background: var(--sx-ink); color: #0A0A0A; }
+/* words slide in and out of soft ends rather than off a hard edge */
+.ticker::before, .ticker::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 56px; pointer-events: none; }
+.ticker::before { left: 0; background: linear-gradient(90deg, var(--sx-ink), transparent); }
+.ticker::after { right: 0; background: linear-gradient(-90deg, var(--sx-ink), transparent); }
+.ticker { padding-left: 32px; }
+.ticker-track { display: flex; flex: none; animation: tick 46s linear infinite; }
+.ticker ul { display: flex; flex: none; align-items: center; list-style: none; }
+.ticker li { display: flex; align-items: center; gap: 24px; padding-right: 24px; font-size: clamp(17px, 1.7vw, 23px); font-weight: 900; line-height: 1; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.ticker li::after {
+  content: ""; width: 18px; height: 18px; background: var(--sx-key);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.2 16.8 11.1 24 12C16.8 12.9 12.9 16.8 12 24C11.1 16.8 7.2 12.9 0 12C7.2 11.1 11.1 7.2 12 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.2 16.8 11.1 24 12C16.8 12.9 12.9 16.8 12 24C11.1 16.8 7.2 12.9 0 12C7.2 11.1 11.1 7.2 12 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes tick { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+.tag {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; border-radius: 999px;
+  font-size: .8125rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  background: rgba(255,255,255,.07); color: var(--sx-ink-2);
+}
+.tag i { width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
+.tag.live { background: var(--sx-key); color: var(--sx-ink); }
+
+/* ---------- the build, week by week ---------- */
+.build { position: relative; }
+.weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); align-items: end; height: 220px; }
+.weeks div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; }
+.weeks i { display: block; width: 100%; max-width: 72px; border-radius: 8px 8px 2px 2px; background: var(--sx-green); height: calc(var(--v) / 160 * 100%); min-height: 6px; }
+.weeks b { font-weight: 900; font-style: italic; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.rail { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); margin-top: 18px; padding-top: 22px; }
+.rail::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 4px; background: var(--sx-green); }
+.rail > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.rail time { font-size: var(--t-small); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--sx-ink-3); }
+.rail ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+.rail li { font-size: .9375rem; line-height: 1.35; color: var(--sx-ink); font-weight: 400; }
+.rail li::before { content: ""; display: block; width: 10px; height: 10px; margin-bottom: 8px; border-radius: 2px; background: var(--sx-key); }
+@media (max-width: 859px) {
+  .weeks { height: 160px; }
+  .weeks b { font-size: .875rem; }
+  .rail { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 0 0 0 26px; margin-top: 36px; }
+  .rail::before { left: 0; right: auto; top: 0; bottom: 0; width: 4px; height: auto; }
+  .rail > div:empty { display: none; }
+}
+
 /* the case study's figures, as a strip under its hero */
 .score {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
