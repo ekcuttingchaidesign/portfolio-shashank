@@ -274,14 +274,15 @@ b, strong { font-weight: 700; }
 .num figure { margin-top: 10px; }
 .num figcaption { margin-top: 10px; font-size: .875rem; line-height: 1.45; color: var(--sx-ink-3); }
 
-.vbars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: end; height: 132px; }
+/* --n columns, --max the tallest; each column carries its own --v */
+.vbars { margin-top: 28px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap, 6px); align-items: end; height: 132px; }
 .vbars div { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; }
-.vbars i { display: block; width: 100%; height: calc(var(--v) / 152 * 100%); min-height: 4px; border-radius: 4px 4px 1px 1px; background: #8F8A84; transition: filter .2s; }
+.vbars i { display: block; width: 100%; height: calc(var(--v) / var(--max) * 100%); min-height: 4px; border-radius: 4px 4px 1px 1px; background: #8F8A84; transition: filter .2s; }
 .vbars .pk i { background: var(--ch-after); }
 .vbars div:hover i { filter: brightness(1.2); }
-.vbars b { position: absolute; bottom: calc(var(--v) / 152 * 100% + 6px); font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sx-ink); opacity: 0; transition: opacity .2s; }
+.vbars b { position: absolute; bottom: calc(var(--v) / var(--max) * 100% + 6px); font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sx-ink); opacity: 0; transition: opacity .2s; }
 .vbars .pk b, .vbars div:hover b, .vbars div:focus-within b { opacity: 1; }
-.vticks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font-size: .8125rem; color: var(--sx-ink-3); text-align: center; }
+.vticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap, 6px); margin-top: 8px; font-size: .8125rem; color: var(--sx-ink-3); white-space: nowrap; }
 
 .hbar { display: flex; gap: 2px; height: 22px; border-radius: 6px; overflow: hidden; }
 .hbar i { display: block; height: 100%; flex: var(--v) 0 0; background: #8F8A84; }
@@ -298,6 +299,34 @@ b, strong { font-weight: 700; }
 .days li { display: grid; gap: 2px; font-size: .8125rem; color: var(--sx-ink-3); }
 .days b { font-size: 1rem; font-weight: 700; color: var(--sx-ink-2); font-variant-numeric: tabular-nums; }
 .days li.a b { color: var(--sx-key-2); }
+
+/* the CrazyGames run: one wide card over the three, with how long people stayed */
+.nums-l { grid-column: 1 / -1; }
+.nums-l:not(:first-child) { margin-top: clamp(20px, 2.4vw, 32px); }
+.num.cg { grid-column: 1 / -1; gap: clamp(28px, 3vw, 44px) clamp(32px, 5vw, 80px); }
+.cg-lead { display: grid; gap: 18px; align-content: start; }
+.cg-lead em { margin-left: -.08em; font-size: clamp(4.25rem, 9.4vw, 8.5rem); line-height: .86; font-weight: 900; font-style: italic; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.cg-lead p { font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.45; color: var(--sx-ink-2); max-width: 30rem; }
+.num.cg figure { margin: 0; align-self: center; }
+.stay { list-style: none; padding: 0; display: grid; gap: 10px; }
+.stay li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 3.25rem; gap: 14px; align-items: center; font-size: 1rem; color: var(--sx-ink-2); }
+.stay i { display: block; height: 22px; width: calc(var(--v) * 1%); border-radius: 4px; background: #8F8A84; }
+.stay b { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; color: var(--sx-ink-2); }
+.stay .a { color: var(--sx-ink); }
+.stay .a i { background: var(--ch-after); }
+.stay .a b { color: var(--sx-key-2); }
+.cg-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(16px, 2.4vw, 32px); padding-top: clamp(24px, 2.6vw, 34px); border-top: 1px solid rgba(255,255,255,.08); }
+.cg-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; min-width: 0; }
+.cg-facts dt { font-size: 1rem; line-height: 1.4; color: var(--sx-ink-2); }
+.cg-facts dd { margin: 0; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1; font-weight: 900; font-style: italic; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cg-facts small { font-size: .5em; font-style: normal; font-weight: 500; letter-spacing: 0; color: var(--sx-ink-3); }
+.num > .cg-end { max-width: 44rem; font-size: 1rem; color: var(--sx-ink-3); }
+@media (min-width: 960px) {
+  .num.cg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cg-facts, .cg-end { grid-column: 1 / -1; }
+  .cg-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) { .stay li { grid-template-columns: 7.9rem minmax(0, 1fr) 3rem; gap: 8px; } }
 
 /* ---------- the case studies ----------
    Bento drawn in Figma (Portfolio-Website, "B3 — Matchday"). Each card is its
