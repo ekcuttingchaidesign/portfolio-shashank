@@ -11,16 +11,18 @@
 <meta name="description" content="Hitman Cricket, a phone-browser cricket game I designed, built with Claude Code and shipped on my own — and the seven case studies behind it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hitman Cricket — designed, built and shipped solo">
-<meta property="og:description" content="479 players, and a third of play-days from players on their 11th day or later. Seven case studies from one game.">
+<meta property="og:description" content="7,648 players in 10 days on CrazyGames. On its own link, nearly half of each day&rsquo;s players had already played on 10 or more days.">
 <meta property="og:image" content="https://ekcuttingchaidesign.com/public/img/hitman/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/Satoshi-Light.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/Satoshi-Black.woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/case.css?v=20261030h">
+<link rel="stylesheet" href="../../assets/css/case.css?v=20270102s">
 <script>document.documentElement.classList.add('js')</script>
 <!-- Visit counts (GoatCounter): no cookies, page paths only. -->
 <script data-goatcounter="https://mydesignportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../../assets/js/track.js?v=20261210c" defer></script>
+<script src="../../assets/vendor/motion.js" defer></script>
+<script src="../../assets/js/numbers.js?v=20270102s" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the case studies</a>
@@ -38,7 +40,7 @@
     <div>
       <p class="label" data-r>My own product · 2026</p>
       <h1 class="hl" data-r style="--d:.06s">Hitman <b>Cricket</b></h1>
-      <p class="lede" data-r style="--d:.12s">A cricket game for the phone browser. I designed it, built it with Claude Code and shipped it on my own &mdash; then kept going for seven weeks, because people kept coming back. These are the stories behind it.</p>
+      <p class="lede" data-r style="--d:.12s">A cricket game for the phone browser. I designed it, built it with Claude Code and shipped it on my own &mdash; then kept going, because people kept coming back. These are the stories behind it.</p>
       <div class="row" data-r style="--d:.18s">
         <a class="btn" href="https://hitmancricket.in/" target="_blank" rel="noopener">Play it
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -56,56 +58,226 @@
   </div>
 </header>
 
-<main id="main">
-  <section class="sec" aria-labelledby="nums-h" style="padding-top:clamp(48px,6vw,88px)">
+  <!-- ===================== the CrazyGames test ===================== -->
+  <section class="sec cg" id="crazygames" aria-labelledby="cg-h" style="padding-top:clamp(48px,6vw,88px)">
     <div class="wrap">
-      <div class="sec-head split">
-        <div>
-          <p class="label" data-r>The numbers, 16 Sep &ndash; 27 Oct</p>
-          <h2 class="h2 hl" id="nums-h" data-r style="--d:.06s">A small game, <b>a real habit</b></h2>
-        </div>
-        <p class="lede" data-r style="--d:.12s">No ads and no launch: just a link passed around. Here&rsquo;s who came, how often they came back, and what they played on.</p>
+      <div class="sec-head">
+        <p class="label" data-r>Test launch, 4 &ndash; 14 Dec</p>
+        <h2 class="h2 hl" id="cg-h" data-r style="--d:.06s">10 days on <b>CrazyGames</b></h2>
+        <p class="lede" data-r style="--d:.12s">CrazyGames is a website where people play free games. It tested a smaller version of my game with its own visitors.</p>
       </div>
-      <div class="nums">
-        <article class="num" data-r>
-          <em>479</em>
-          <p>players found it, most of them through a link a friend sent.</p>
-          <figure>
-            <div class="vbars" role="img" aria-label="New players a week: 79, 64, 84, 152, 67 and 25, from the week of 14 September to the week of 19 October">
-              <div tabindex="0"><b>79</b><i style="--v:79"></i></div>
-              <div tabindex="0"><b>64</b><i style="--v:64"></i></div>
-              <div tabindex="0"><b>84</b><i style="--v:84"></i></div>
-              <div class="pk" tabindex="0"><b>152</b><i style="--v:152"></i></div>
-              <div tabindex="0"><b>67</b><i style="--v:67"></i></div>
-              <div tabindex="0"><b>25</b><i style="--v:25"></i></div>
+
+      <div class="cg-shell">
+      <div class="cg-panel lit" data-r>
+      <div class="cg-hero">
+        <div class="cg-total">
+          <p class="cg-sum"><em data-count="7648">7,648</em> players, and 10,428 plays</p>
+        </div>
+        <figure class="cg-days">
+          <figcaption>
+            <h3>Players each day</h3>
+            <span class="k p">Players</span><span class="k q">Plays</span>
+            <output class="cg-out" aria-live="polite"></output>
+          </figcaption>
+          <div class="cg-cols" tabindex="0" role="group" aria-label="Players and plays each day, 4 to 13 December. Use the left and right arrow keys to read a day. The numbers are also in a table below.">
+            <span class="cg-g" style="--k:.3333" aria-hidden="true">500</span><span class="cg-g" style="--k:.6667" aria-hidden="true">1,000</span><span class="cg-g" style="--k:1" aria-hidden="true">1,500</span>
+              <div class="cg-col" style="--p:63.3%;--q:76.7%"><i class="q"></i><i class="p"></i><b>4 Dec</b></div>
+              <div class="cg-col" style="--p:76.7%;--q:98.0%"><i class="q"></i><i class="p"></i><b>5</b></div>
+              <div class="cg-col" data-ev style="--p:65.3%;--q:86.7%"><i class="q"></i><i class="p"></i><b>6</b></div>
+              <div class="cg-col" style="--p:48.0%;--q:63.3%"><i class="q"></i><i class="p"></i><b>7</b></div>
+              <div class="cg-col" style="--p:66.0%;--q:84.7%"><i class="q"></i><i class="p"></i><b>8</b></div>
+              <div class="cg-col" style="--p:65.3%;--q:92.7%"><i class="q"></i><i class="p"></i><b>9</b></div>
+              <div class="cg-col" style="--p:56.7%;--q:82.0%"><i class="q"></i><i class="p"></i><b>10</b></div>
+              <div class="cg-col" style="--p:48.0%;--q:68.7%"><i class="q"></i><i class="p"></i><b>11</b></div>
+              <div class="cg-col" style="--p:16.0%;--q:30.7%"><i class="q"></i><i class="p"></i><b>12</b></div>
+              <div class="cg-col" style="--p:4.7%;--q:12.0%"><i class="q"></i><i class="p"></i><b>13</b></div>
+          </div>
+          <p class="cg-note">CrazyGames sent fewer people from 12 Dec</p>
+        </figure>
+      </div>
+
+      <dl class="cg-facts">
+        <div><dt>average play time</dt><dd>7<small>m</small> 11<small>s</small></dd></div>
+        <div><dt>player rating, from 173 votes</dt><dd>9.0<small>/10</small></dd></div>
+        <div><dt>of games there for getting clicks</dt><dd><small>Top</small> 20<small>%</small></dd></div>
+        <div><dt>average loading time</dt><dd>0.8<small>s</small></dd></div>
+        <div><dt>crashed while playing</dt><dd>0.28<small>%</small></dd></div>
+      </dl>
+      </div>
+
+      <div class="cg-row">
+        <figure class="cg-panel cg-far" data-r>
+          <h3>How long people played</h3>
+          <ol class="stay">
+            <li style="--v:100.00"><span>Opened the game page</span><i></i><em>9,796</em><b>100%</b></li>
+            <li style="--v:82.31"><span>Started playing</span><i></i><em>8,063</em><b>82%</b></li>
+            <li style="--v:62.07"><span>Played 1 minute</span><i></i><em>6,080</em><b>62%</b></li>
+            <li style="--v:15.22"><span>Played 10 minutes</span><i></i><em>1,491</em><b>15%</b></li>
+            <li style="--v:3.99"><span>Played 30 minutes</span><i></i><em>391</em><b>4%</b></li>
+            <li style="--v:0.98"><span>Played 1 hour</span><i></i><em>96</em><b>1%</b></li>
+          </ol>
+          <figcaption>8,103 people started loading the game, and 8,063 of them got to play.</figcaption>
+        </figure>
+        <div class="cg-panel cg-multi" data-r style="--d:.06s">
+          <h3>Day by day</h3>
+          <div class="cg-four">
+          <div class="cg-day" data-key="time">
+            <h4>Average play time<span data-d></span></h4>
+            <p class="cg-val" data-v>7m 11s</p>
+            <div class="cg-plot" role="img" aria-label="Average playtime by day: about five and a half minutes on 4 December, eight on 11 December, then 10 to 22 minutes when fewer people were sent">
+              <span class="cg-top" aria-hidden="true">25m</span><i class="cg-off" aria-hidden="true"></i>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="late" points="70,66.6 80,58.4 90,50.8 100,10.4"/><polyline points="0,78.0 10,74.6 20,74.6 30,70.2 40,71.2 50,71.2 60,69.2 70,66.6"/></svg>
             </div>
-            <div class="vticks" aria-hidden="true"><span>14 Sep</span><span>21</span><span>28</span><span>5 Oct</span><span>12</span><span>19</span></div>
-            <figcaption>New players each week. The peak is the week the Test Marathon arrived.</figcaption>
+            <p class="cg-ax" aria-hidden="true"><span>4 Dec</span><span>14</span></p>
+          </div>
+          <div class="cg-day" data-key="conv">
+            <h4>Played 1 minute<span data-d></span></h4>
+            <p class="cg-val" data-v>62%</p>
+            <div class="cg-plot" role="img" aria-label="Share who played a minute: between 59 and 64 percent until 12 December, then about 70 percent">
+              <span class="cg-top" aria-hidden="true">100%</span><i class="cg-off" aria-hidden="true"></i>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="late" points="70,38.0 80,36.0 90,28.0 100,31.0"/><polyline points="0,38.0 10,38.0 20,41.0 30,39.0 40,37.0 50,36.0 60,37.0 70,38.0"/></svg>
+            </div>
+            <p class="cg-ax" aria-hidden="true"><span>4 Dec</span><span>14</span></p>
+          </div>
+          <div class="cg-day" data-key="ret">
+            <h4>Returning players<span data-d></span></h4>
+            <p class="cg-val" data-v>15%</p>
+            <div class="cg-plot" role="img" aria-label="Share of players who had been before: none on 4 December, 21 percent on 11 December, then 47 to 97 percent when fewer people were sent">
+              <span class="cg-top" aria-hidden="true">100%</span><i class="cg-off" aria-hidden="true"></i>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="late" points="70,79.0 80,53.0 90,3.0 100,7.0"/><polyline points="0,100.0 10,94.0 20,88.0 30,86.0 40,84.0 50,81.0 60,78.0 70,79.0"/></svg>
+            </div>
+            <p class="cg-ax" aria-hidden="true"><span>4 Dec</span><span>14</span></p>
+          </div>
+          <div class="cg-day" data-key="vote">
+            <h4>Votes<span data-d></span><span class="k p">Up</span><span class="k d">Down</span></h4>
+            <p class="cg-val" data-v>155 up, 18 down</p>
+            <div class="cg-plot cg-votes" role="img" aria-label="Votes by day: 155 up and 18 down in all, and no down votes after 11 December">
+              <span class="cg-top" aria-hidden="true">30</span><i style="--u:53.3%;--w:20.0%"></i><i style="--u:83.3%;--w:10.0%"></i><i style="--u:70.0%;--w:3.3%"></i><i style="--u:53.3%;--w:3.3%"></i><i style="--u:30.0%;--w:6.7%"></i><i style="--u:70.0%;--w:10.0%"></i><i style="--u:46.7%;--w:3.3%"></i><i style="--u:73.3%;--w:3.3%"></i><i style="--u:10.0%;--w:0.0%"></i><i style="--u:16.7%;--w:0.0%"></i><i style="--u:10.0%;--w:0.0%"></i>
+            </div>
+            <p class="cg-ax" aria-hidden="true"><span>4 Dec</span><span>14</span></p>
+          </div>
+          </div>
+          <p class="cg-cap">The grey part is 12 to 14 Dec, when CrazyGames sent fewer people. The lines go up because it was mostly regular players by then.</p>
+        </div>
+      </div>
+
+      <div class="cg-row cg-end">
+        <figure class="cg-panel cg-vs" data-r>
+          <h3>Compared with other games</h3>
+          <p class="cg-zones" aria-hidden="true"><span>Bottom 20%</span><span>Middle</span><span>Top 20%</span></p>
+          <ul>
+            <li style="--x:90.0%"><span>Clicked to play</span><i aria-hidden="true"></i><b>4.6%</b><small class="sr">in the top 20%</small></li>
+            <li style="--x:53.7%"><span>Average play time</span><i aria-hidden="true"></i><b>7m 11s</b><small class="sr">in the middle 60%</small></li>
+            <li style="--x:44.0%"><span>Played 1 minute</span><i aria-hidden="true"></i><b>62%</b><small class="sr">in the middle 60%</small></li>
+            <li style="--x:33.2%"><span>Back after 1 day</span><i aria-hidden="true"></i><b>5.3%</b><small class="sr">in the middle 60%</small></li>
+            <li style="--x:34.0%"><span>Back after 7 days</span><i aria-hidden="true"></i><b>0.8%</b><small class="sr">in the middle 60%</small></li>
+            <li style="--x:31.4%"><span>Returning players</span><i aria-hidden="true"></i><b>15%</b><small class="sr">in the middle 60%</small></li>
+          </ul>
+          <figcaption>Further right is better. For clicks, CrazyGames only says &ldquo;top 20%&rdquo;, so that dot is not an exact spot.</figcaption>
+        </figure>
+        <div class="cg-panel cg-score" data-r style="--d:.06s">
+          <h3>1 point short of a full launch</h3>
+          <dl>
+            <div><dt>Phone</dt><dd><span class="balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="need"></i><i class="un"></i><i class="un"></i><i class="un"></i><i class="un"></i></span><b>15<small>/20</small></b></dd></div>
+            <div><dt>Desktop</dt><dd><span class="balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="need"></i><i class="un"></i><i class="un"></i><i class="un"></i><i class="un"></i></span><b>15<small>/20</small></b></dd></div>
+          </dl>
+          <p>CrazyGames gives every test a score out of 20. A full launch needs more than 15. The game had 16 on 7 Dec but finished with 15, so it did not get one. The weak part was how many players came back.</p>
+        </div>
+      </div>
+
+      <details class="cg-panel cg-table">
+        <summary>See the numbers for each day</summary>
+        <div tabindex="0" role="region" aria-label="Daily numbers table">
+          <table>
+            <thead><tr><th scope="col">Day</th><th scope="col">Players</th><th scope="col">Plays</th><th scope="col">Play time</th><th scope="col">Played 1 minute</th><th scope="col">Returning</th><th scope="col">Votes up</th><th scope="col">Votes down</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">4 Dec</th><td>950</td><td>1,150</td><td>5m 30s</td><td>62%</td><td>0%</td><td>16</td><td>6</td></tr>
+              <tr><th scope="row">5 Dec</th><td>1,150</td><td>1,470</td><td>6m 20s</td><td>62%</td><td>6%</td><td>25</td><td>3</td></tr>
+              <tr><th scope="row">6 Dec</th><td>980</td><td>1,300</td><td>6m 20s</td><td>59%</td><td>12%</td><td>21</td><td>1</td></tr>
+              <tr><th scope="row">7 Dec</th><td>720</td><td>950</td><td>7m 30s</td><td>61%</td><td>14%</td><td>16</td><td>1</td></tr>
+              <tr><th scope="row">8 Dec</th><td>990</td><td>1,270</td><td>7m 10s</td><td>63%</td><td>16%</td><td>9</td><td>2</td></tr>
+              <tr><th scope="row">9 Dec</th><td>980</td><td>1,390</td><td>7m 10s</td><td>64%</td><td>19%</td><td>21</td><td>3</td></tr>
+              <tr><th scope="row">10 Dec</th><td>850</td><td>1,230</td><td>7m 40s</td><td>63%</td><td>22%</td><td>14</td><td>1</td></tr>
+              <tr><th scope="row">11 Dec</th><td>720</td><td>1,030</td><td>8m 20s</td><td>62%</td><td>21%</td><td>22</td><td>1</td></tr>
+              <tr><th scope="row">12 Dec</th><td>240</td><td>460</td><td>10m 20s</td><td>64%</td><td>47%</td><td>3</td><td>0</td></tr>
+              <tr><th scope="row">13 Dec</th><td>70</td><td>180</td><td>12m 20s</td><td>72%</td><td>97%</td><td>5</td><td>0</td></tr>
+              <tr><th scope="row">14 Dec</th><td>&ndash;</td><td>&ndash;</td><td>22m 20s</td><td>69%</td><td>93%</td><td>3</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      </div>
+    </div>
+  </section>
+
+<main id="main">
+  <section class="sec own" aria-labelledby="nums-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label" data-r>Shared by link, 16 Sep &ndash; 31 Dec</p>
+        <h2 class="h2 hl" id="nums-h" data-r style="--d:.06s">15 weeks on <b>its own link</b></h2>
+        <p class="lede" data-r style="--d:.12s">No ads. People shared the link, and many of them kept coming back.</p>
+      </div>
+      <div class="own-grid">
+        <article class="own-card own-crowd" data-r>
+          <h3>How often players came back</h3>
+          <figure>
+            <div class="own-stand">
+              <svg viewBox="0 0 760 384" role="img" aria-label="Out of every 100 players in a day, 47 were on day 11 or later, 11 on days 6 to 10, 11 on days 3 to 5, 8 on day 2 and 23 on day 1">
+                <defs><radialGradient id="own-f" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#2F9A4B" stop-opacity=".62"/><stop offset="1" stop-color="#157A4A" stop-opacity=".2"/></radialGradient></defs>
+                <path class="own-field" d="M212 380a168 168 0 0 1 336 0Z" fill="url(#own-f)"/><path class="own-rope" d="M226 380a154 154 0 0 1 308 0"/>
+                <g class="b1" data-b="b1"><g transform="translate(180.0 366.0) rotate(-90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(140.0 366.0) rotate(-90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(100.0 366.0) rotate(-90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(60.0 366.0) rotate(-90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(20.0 366.0) rotate(-90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(22.8 320.9) rotate(-82.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(63.3 320.5) rotate(-81.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(103.8 319.9) rotate(-80.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(144.6 319.2) rotate(-78.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(185.8 318.1) rotate(-76.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(31.3 276.5) rotate(-75.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(73.0 275.8) rotate(-73.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(115.2 275.1) rotate(-71.1)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(45.3 233.5) rotate(-68.4)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(158.3 274.2) rotate(-67.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(88.9 233.1) rotate(-65.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(202.9 273.1) rotate(-62.3)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(133.7 232.7) rotate(-61.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(64.5 192.6) rotate(-61.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(110.8 193.0) rotate(-57.3)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(180.4 232.7) rotate(-56.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(88.8 154.4) rotate(-54.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(159.0 194.0) rotate(-52.1)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(138.2 156.4) rotate(-49.1)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(230.3 233.4) rotate(-48.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(117.6 119.6) rotate(-46.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(210.3 196.3) rotate(-45.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(190.4 160.0) rotate(-42.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(170.4 124.2) rotate(-40.9)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(150.5 88.6) rotate(-39.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(266.4 201.4) rotate(-34.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(246.7 166.4) rotate(-33.7)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(226.9 131.6) rotate(-33.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(207.0 96.8) rotate(-32.7)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(187.1 62.0) rotate(-32.4)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(226.7 40.3) rotate(-25.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(247.1 74.9) rotate(-24.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(267.5 109.6) rotate(-23.7)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(288.2 144.3) rotate(-22.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(309.1 179.0) rotate(-20.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(268.8 23.6) rotate(-18.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(289.8 59.0) rotate(-16.4)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(311.3 94.6) rotate(-14.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(333.2 130.6) rotate(-11.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(312.5 12.4) rotate(-10.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(334.5 49.3) rotate(-8.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(355.9 167.5) rotate(-6.9)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g></g>
+                <g class="b2" data-b="b2"><g transform="translate(356.9 87.0) rotate(-4.7)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(357.4 6.7) rotate(-3.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(380.0 126.0) rotate(0.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(380.0 46.0) rotate(0.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(402.6 6.7) rotate(3.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(403.1 87.0) rotate(4.7)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(404.1 167.5) rotate(6.9)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(425.5 49.3) rotate(8.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(447.5 12.4) rotate(10.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(426.8 130.6) rotate(11.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(448.7 94.6) rotate(14.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g></g>
+                <g class="b3" data-b="b3"><g transform="translate(470.2 59.0) rotate(16.4)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(491.2 23.6) rotate(18.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(450.9 179.0) rotate(20.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(471.8 144.3) rotate(22.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(492.5 109.6) rotate(23.7)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(512.9 74.9) rotate(24.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(533.3 40.3) rotate(25.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(572.9 62.0) rotate(32.4)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(553.0 96.8) rotate(32.7)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(533.1 131.6) rotate(33.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(513.3 166.4) rotate(33.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g></g>
+                <g class="b4" data-b="b4"><g transform="translate(493.6 201.4) rotate(34.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(609.5 88.6) rotate(39.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(589.6 124.2) rotate(40.9)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(569.6 160.0) rotate(42.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(549.7 196.3) rotate(45.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(642.4 119.6) rotate(46.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(529.7 233.4) rotate(48.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(621.8 156.4) rotate(49.1)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g></g>
+                <g class="b5" data-b="b5"><g transform="translate(601.0 194.0) rotate(52.1)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(671.2 154.4) rotate(54.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(579.6 232.7) rotate(56.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(649.2 193.0) rotate(57.3)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(695.5 192.6) rotate(61.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(626.3 232.7) rotate(61.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(557.1 273.1) rotate(62.3)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(671.1 233.1) rotate(65.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(601.7 274.2) rotate(67.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(714.7 233.5) rotate(68.4)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(644.8 275.1) rotate(71.1)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(687.0 275.8) rotate(73.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(728.7 276.5) rotate(75.6)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(574.2 318.1) rotate(76.2)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(615.4 319.2) rotate(78.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(656.2 319.9) rotate(80.5)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(696.7 320.5) rotate(81.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(737.2 320.9) rotate(82.8)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(580.0 366.0) rotate(90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(620.0 366.0) rotate(90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(660.0 366.0) rotate(90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(700.0 366.0) rotate(90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g><g transform="translate(740.0 366.0) rotate(90.0)"><rect x="-15" y="-13" width="30" height="26" rx="7"/></g></g>
+              </svg>
+              <p class="own-mid"><em><span data-n="47">47</span><small>%</small></em></p>
+            </div>
+            <figcaption><p>of each day&rsquo;s players had already played on 10 or more days.</p>
+            <ul class="own-key own-days">
+              <li data-b="b1"><span><i class="b1" aria-hidden="true"></i>Day 11+</span><b>47%</b></li>
+              <li data-b="b2"><span><i class="b2" aria-hidden="true"></i>Days 6&ndash;10</span><b>11%</b></li>
+              <li data-b="b3"><span><i class="b3" aria-hidden="true"></i>Days 3&ndash;5</span><b>11%</b></li>
+              <li data-b="b4"><span><i class="b4" aria-hidden="true"></i>Day 2</span><b>8%</b></li>
+              <li data-b="b5"><span><i class="b5" aria-hidden="true"></i>Day 1</span><b>23%</b></li>
+            </ul>
+            <p class="own-cap">Each seat is 1% of a day&rsquo;s players. Brighter means more days played.</p></figcaption>
           </figure>
         </article>
-        <article class="num" data-r style="--d:.06s">
-          <em>1<small> in </small>3</em>
-          <p>play-days came from players on their 11th day or later.</p>
-          <figure>
-            <div class="hbar" role="img" aria-label="Play-days by how many days the player had played: 11 or more days 33%, everyone else 67%"><i class="a" style="--v:33"></i><i style="--v:67"></i></div>
-            <div class="hkey"><span style="--c:var(--sx-key)">11+ days, 33%</span><span>Everyone else, 67%</span></div>
-            <ol class="days" aria-label="Play-days by days played">
-              <li><b>632</b>1 day</li><li><b>221</b>2 days</li><li><b>301</b>3&ndash;5</li><li><b>294</b>6&ndash;10</li><li class="a"><b>726</b>11+</li>
-            </ol>
-          </figure>
+        <article class="own-card own-dev" data-r style="--d:.06s">
+          <h3>What they played on</h3>
+          <div class="own-kit">
+            <div class="own-scene">
+              <p class="own-big"><em><span data-n="95">95</span><small>%</small></em> on a phone</p>
+              <span class="dv dv-pc" aria-hidden="true"><img src="../../public/img/hitman/cc-cover-s.webp" alt="" width="320" height="200" loading="lazy" decoding="async"></span>
+              <span class="dv dv-an" aria-hidden="true"><img src="../../public/img/hitman/screens/gameplay-2.webp" alt="" width="603" height="1311" loading="lazy" decoding="async"></span>
+              <span class="dv dv-ip" aria-hidden="true"><img src="../../public/img/hitman/cover.webp" alt="" width="402" height="874" loading="lazy" decoding="async"></span>
+            </div>
+            <ul class="own-who"><li><b>5%</b>Computer</li><li><b>29%</b>Android</li><li><b>66%</b>iPhone</li></ul>
+          </div>
+          <p class="own-cap">The bigger the device, the more it was used.</p>
         </article>
-        <article class="num" data-r style="--d:.12s">
-          <em>95<small>%</small></em>
-          <p>of play was on a phone, and two thirds of it on an iPhone.</p>
+        <article class="own-card own-climb" data-r>
+          <div class="own-say">
+            <h3>How many people played</h3>
+            <p class="own-big"><em data-n="622">622</em> players, most of them from a link a friend sent</p>
+            <p class="own-cap">In October the game also moved to a new address, so some players were counted twice. In November, LinkedIn sent the most players I could trace.</p>
+          </div>
           <figure>
-            <div class="hrow"><span>Screen</span>
-              <div class="hbar" role="img" aria-label="Phones 95%, desktop and tablet 5%"><i class="a" style="--v:95"></i><i style="--v:5"></i></div>
-              <div class="hkey"><span style="--c:var(--sx-key)">Phone, 95%</span><span>Desktop and tablet, 5%</span></div>
+            <output class="own-out" aria-live="polite"></output>
+            <div class="own-plot" tabindex="0" role="group" aria-label="Total players by week, from 79 in the first week to 622 by 31 December. Use the left and right arrow keys to read a week.">
+              <span class="own-g" style="bottom:30.30%">200</span><span class="own-g" style="bottom:60.61%">400</span><span class="own-g" style="bottom:90.91%">600</span>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="own-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A8DFF" stop-opacity=".5"/><stop offset="1" stop-color="#4A8DFF" stop-opacity=".03"/></linearGradient></defs>
+                <polygon points="0,100 0.00,100.00 6.48,88.03 12.96,78.33 19.44,65.61 25.93,42.58 32.41,32.58 38.89,28.64 45.37,25.91 51.85,24.24 58.33,15.45 64.81,14.70 71.30,13.94 77.78,11.06 84.26,9.85 90.74,8.48 97.22,7.42 100.00,5.76 100,100" fill="url(#own-a)"/><polyline points="0.00,100.00 6.48,88.03 12.96,78.33 19.44,65.61 25.93,42.58 32.41,32.58 38.89,28.64 45.37,25.91 51.85,24.24 58.33,15.45 64.81,14.70 71.30,13.94 77.78,11.06 84.26,9.85 90.74,8.48 97.22,7.42 100.00,5.76"/><polyline class="hot" points="19.44,65.61 25.93,42.58"/><polyline class="hot" points="51.85,24.24 58.33,15.45"/>
+              </svg>
+              <span class="own-end" style="top:5.76%" aria-hidden="true"></span>
+              <p class="own-tag" style="left:20.74%;top:72.12%"><b>+152 in a week</b>Test Marathon, new address</p>
+              <p class="own-tag" style="left:58.33%;top:41.82%"><b>+58 in a week</b>Shared on LinkedIn</p>
             </div>
-            <div class="hrow"><span>System</span>
-              <div class="hbar" role="img" aria-label="iOS 68%, Android 27%, other 5%"><i class="a" style="--v:68"></i><i style="--v:27"></i><i class="c" style="--v:5"></i></div>
-              <div class="hkey"><span style="--c:var(--sx-key)">iOS, 68%</span><span>Android, 27%</span><span style="--c:#45423E">Other, 5%</span></div>
-            </div>
+            <p class="own-ax" aria-hidden="true"><span style="left:0.00%">Sep</span><span style="left:15.74%">Oct</span><span style="left:44.44%">Nov</span><span style="left:72.22%">Dec</span></p>
+            <div class="sr"><table><caption>New players each week</caption><thead><tr><th scope="col">Week from</th><th scope="col">New</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">14 Sep</th><td>79</td><td>79</td></tr><tr><th scope="row">21 Sep</th><td>64</td><td>143</td></tr><tr><th scope="row">28 Sep</th><td>84</td><td>227</td></tr><tr><th scope="row">5 Oct</th><td>152</td><td>379</td></tr><tr><th scope="row">12 Oct</th><td>66</td><td>445</td></tr><tr><th scope="row">19 Oct</th><td>26</td><td>471</td></tr><tr><th scope="row">26 Oct</th><td>18</td><td>489</td></tr><tr><th scope="row">2 Nov</th><td>11</td><td>500</td></tr><tr><th scope="row">9 Nov</th><td>58</td><td>558</td></tr><tr><th scope="row">16 Nov</th><td>5</td><td>563</td></tr><tr><th scope="row">23 Nov</th><td>5</td><td>568</td></tr><tr><th scope="row">30 Nov</th><td>19</td><td>587</td></tr><tr><th scope="row">7 Dec</th><td>8</td><td>595</td></tr><tr><th scope="row">14 Dec</th><td>9</td><td>604</td></tr><tr><th scope="row">21 Dec</th><td>7</td><td>611</td></tr><tr><th scope="row">28 Dec</th><td>11</td><td>622</td></tr></tbody></table></div>
           </figure>
         </article>
       </div>
@@ -114,12 +286,10 @@
 
   <section class="sec" id="studies" aria-labelledby="studies-h">
     <div class="wrap">
-      <div class="sec-head split">
-        <div>
-          <p class="label" data-r>The case studies</p>
-          <h2 class="h2 hl" id="studies-h" data-r style="--d:.06s">Seven stories from <b>one game</b></h2>
-        </div>
-        <p class="lede" data-r style="--d:.12s">Five are ready to read. The rest are being written, in the order they mattered to the game.</p>
+      <div class="sec-head">
+        <p class="label" data-r>Read more</p>
+        <h2 class="h2 hl" id="studies-h" data-r style="--d:.06s">All 7 <b>case studies</b></h2>
+        <p class="lede" data-r style="--d:.12s">Each one is about one part of the game.</p>
       </div>
 
       <div class="studies">
@@ -129,7 +299,7 @@
             <span class="sc-open" aria-hidden="true"><span class="sc-open-l">Read the case study</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div class="sc-txt">
               <h3>Dressing Room</h3>
-              <p>Kits and bats earned, never bought. Skins drawn in Figma, wrapped onto 3D, built in three days.</p>
+              <p>A 3D room where players earn kits and bats by playing. Built in three days.</p>
             </div>
           </a>
 
@@ -138,7 +308,7 @@
             <span class="sc-open" aria-hidden="true"><span class="sc-open-l">Read the case study</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div class="sc-txt">
               <h3>Leaderboards</h3>
-              <p>The board turned a toy into a game: fair ranks, career ladders, a crown for the top.</p>
+              <p>How a Top 50 list gave players a reason to come back.</p>
             </div>
           </a>
 
@@ -148,7 +318,7 @@
               <span class="sc-open" aria-hidden="true"><span class="sc-open-l">Read the case study</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               <div class="sc-txt">
                 <h3>Super10</h3>
-                <p>Ten overs under lights and a field you can see. Live in nine days.</p>
+                <p>A ten-over night match where you can see the fielders. Live in nine days.</p>
               </div>
             </a>
 
@@ -157,7 +327,7 @@
               <span class="sc-open" aria-hidden="true"><span class="sc-open-l">Read the case study</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               <div class="sc-txt">
                 <h3>Identity without<br>accounts</h3>
-                <p>No sign-up, and Safari forgets after a week.</p>
+                <p>How players get their scores back with no sign-up.</p>
               </div>
             </a>
           </div>
@@ -169,7 +339,7 @@
             <span class="sc-open" aria-hidden="true"><span class="sc-open-l">Read the case study</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div class="sc-txt">
               <h3>Rigging the<br>Cricket Shots</h3>
-              <p>Twenty strokes rebuilt from slow-motion clips, reviewed at the millisecond and held by tests.</p>
+              <p>Twenty cricket shots, rebuilt from slow-motion videos and checked one by one.</p>
             </div>
           </a>
 
@@ -178,7 +348,7 @@
             <span class="sc-open" aria-hidden="true"><span class="sc-open-l">Read the case study</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div class="sc-txt">
               <h3>User<br>profiles</h3>
-              <p>Every name on the board opens a profile you can chase. Designed one day, live the next.</p>
+              <p>Tap any player to see their stats and try to beat them. Live in two days.</p>
             </div>
           </a>
 
@@ -187,15 +357,15 @@
             <span class="sc-open" aria-hidden="true"><span class="sc-open-l">Read the case study</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M.8 5h15.4M11.7 1.1 16.2 5l-4.5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <div class="sc-txt">
               <h3>UI revamp</h3>
-              <p>Every feature added a button. How the screens drifted into clutter, and the redraw.</p>
+              <p>Every new feature added a button and the screens got crowded. I redrew them all.</p>
             </div>
           </a>
         </div>
 
         <div class="ticker" data-r>
           <div class="ticker-track">
-            <ul><li>Seven stories</li><li>One game</li><li>479 players</li><li>765 commits</li><li>Designed in Figma</li><li>Built with Claude Code</li></ul>
-            <ul aria-hidden="true"><li>Seven stories</li><li>One game</li><li>479 players</li><li>765 commits</li><li>Designed in Figma</li><li>Built with Claude Code</li></ul>
+            <ul><li>7 case studies</li><li>One game</li><li>7,648 players on CrazyGames</li><li>622 on its own link</li><li>765 commits</li><li>Designed in Figma</li><li>Built with Claude Code</li></ul>
+            <ul aria-hidden="true"><li>7 case studies</li><li>One game</li><li>7,648 players on CrazyGames</li><li>622 on its own link</li><li>765 commits</li><li>Designed in Figma</li><li>Built with Claude Code</li></ul>
           </div>
         </div>
       </div>
@@ -204,12 +374,10 @@
 
   <section class="sec build" aria-labelledby="build-h">
     <div class="wrap">
-      <div class="sec-head split">
-        <div>
-          <p class="label" data-r>The build</p>
-          <h2 class="h2 hl" id="build-h" data-r style="--d:.06s">Seven weeks, <b>765 commits</b></h2>
-        </div>
-        <p class="lede" data-r style="--d:.12s">Commits each week, and what reached players underneath. I designed in Figma, directed Claude Code, and tested every change on my own phone.</p>
+      <div class="sec-head">
+        <p class="label" data-r>How it was built, from 7 Sep</p>
+        <h2 class="h2 hl" id="build-h" data-r style="--d:.06s">7 weeks, <b>765 commits</b></h2>
+        <p class="lede" data-r style="--d:.12s">The bars show code updates (commits) each week. Below them is what was added to the game. I designed in Figma, built with Claude Code, and tested every change on my own phone.</p>
       </div>
       <div class="weeks" data-r role="img" aria-label="Commits per week: 80, 138, 68, 96, 148, 155, 72, and 8 so far this week">
         <div><b>80</b><i style="--v:80"></i></div>
@@ -222,14 +390,14 @@
         <div><b>8</b><i style="--v:8"></i></div>
       </div>
       <div class="rail" data-r>
-        <div><time datetime="2026-09-07">7 Sep</time><ul><li>Five overs in a browser, swipe batting, and a public link, all on day one</li></ul></div>
-        <div><time datetime="2026-09-14">14 Sep</time><ul><li>Analytics go in</li><li>Career boards and My Stats</li></ul></div>
-        <div><time datetime="2026-09-21">21 Sep</time><ul><li>The career key</li><li>Rivals: one link, one match</li></ul></div>
-        <div><time datetime="2026-09-28">28 Sep</time><ul><li>Test Marathon starts</li></ul></div>
-        <div><time datetime="2026-10-05">5 Oct</time><ul><li>The Marathon reaches players</li></ul></div>
+        <div><time datetime="2026-09-07">7 Sep</time><ul><li>A five-over game with swipe batting and a public link, all on day one</li></ul></div>
+        <div><time datetime="2026-09-14">14 Sep</time><ul><li>Started counting players</li><li>Career boards and My Stats</li></ul></div>
+        <div><time datetime="2026-09-21">21 Sep</time><ul><li>The career key</li><li>Rivals: play a friend with one link</li></ul></div>
+        <div><time datetime="2026-09-28">28 Sep</time><ul><li>Work on Test Marathon starts</li></ul></div>
+        <div><time datetime="2026-10-05">5 Oct</time><ul><li>Test Marathon goes live</li></ul></div>
         <div><time datetime="2026-10-12">12 Oct</time><ul><li>The Dressing Room</li><li>Career passwords</li></ul></div>
         <div><time datetime="2026-10-19">19 Oct</time><ul><li>Player profiles</li><li>Super10&rsquo;s coming-soon card</li></ul></div>
-        <div><time datetime="2026-10-26">26 Oct</time><ul><li>Still shipping</li></ul></div>
+        <div><time datetime="2026-10-26">26 Oct</time><ul><li>Still adding more</li></ul></div>
       </div>
     </div>
   </section>
@@ -246,7 +414,7 @@
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="link" href="../../#sx-work">All my work</a>
         </div>
-        <p class="foot-note">Numbers from GoatCounter, 16 Sep &ndash; 27 Oct 2026. It counts an event once per player per day, so most figures are player-days; the player count is exact.</p>
+        <p class="foot-note">CrazyGames numbers are from its developer dashboard. Players, plays and clicks are for 4 &ndash; 13 Dec 2026, and the rest go up to 14 Dec. I read the daily numbers from its charts, so they are close but not exact. All other numbers are from GoatCounter, 16 Sep &ndash; 31 Dec 2026. It counts each player once a day. A new browser counts as a new player, so about 100 of the 622 are older players counted again when the game moved to a new address in October.</p>
       </div>
       <div class="foot-play" aria-hidden="true">
         <div class="ph"><img src="../../public/img/hitman/screens/gameplay-2.webp" alt="" width="603" height="1311" loading="lazy"></div>
