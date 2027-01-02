@@ -122,17 +122,21 @@
   if (!M || !M.inView || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const rise = { type: 'spring', visualDuration: .3, bounce: .3 };
   const counted = (el, to) => { const full = el.textContent; el.setAttribute('aria-label', full); return n => { el.textContent = n >= to ? full : Math.round(n); }; };
-  // things that light up one after another, with a number that follows them
-  const light = (block, els, gap, num, step) => {
-    const to = +num.dataset.n, lit = to / step, set = counted(num, to);
-    els.forEach(el => { el.style.opacity = 0; });
-    M.inView(block, () => {
-      M.animate(els, { opacity: [0, 1], scale: [.4, 1] }, { ...rise, delay: M.stagger(gap) });
-      M.animate(0, to, { duration: lit * gap, ease: 'linear', onUpdate: set, onComplete: () => set(to) });
-    }, { amount: .3 });
-  };
-  light($('.own-stand'), $$('.own-stand rect'), .016, $('.own-mid [data-n]'), 1);
-  light($('.own-set'), $$('.own-set svg'), .05, $('.own-dev [data-n]'), 5);
+  // the stand fills seat by seat, and the number keeps to the seats that are lit
+  const seats = $$('.own-stand rect'), many = $('.own-mid [data-n]'), share = counted(many, 47);
+  seats.forEach(el => { el.style.opacity = 0; });
+  M.inView($('.own-stand'), () => {
+    M.animate(seats, { opacity: [0, 1], scale: [.4, 1] }, { ...rise, delay: M.stagger(.016) });
+    M.animate(0, 47, { duration: 47 * .016, ease: 'linear', onUpdate: share, onComplete: () => share(47) });
+  }, { amount: .3 });
+
+  // the devices grow to their size from the line they stand on, biggest first; the two phones bring the number to 66, then 95
+  const phones = counted($('.own-dev [data-n]'), 95), kit = [['.dv-ip', 0, 66], ['.dv-an', 66, 95], ['.dv-pc']];
+  kit.forEach(([d]) => { $(d).style.opacity = 0; });
+  M.inView($('.own-scene'), () => kit.forEach(([d, from, to], i) => {
+    M.animate($(d), { opacity: [0, 1], scale: [.45, 1] }, { type: 'spring', visualDuration: .5, bounce: .22, delay: i * .28 });
+    if (to) M.animate(from, to, { duration: .28, delay: i * .28, ease: 'linear', onUpdate: n => { if (n > from) phones(n); }, onComplete: () => phones(to) });
+  }), { amount: .3 });
 
   // the total is the height of the line where it has got to
   const svg = $('svg', plot), end = $('.own-end'), tags = $$('.own-tag'), total = $('.own-climb [data-n]'), set = counted(total, 622);
